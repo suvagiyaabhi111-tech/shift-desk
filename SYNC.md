@@ -17,7 +17,7 @@ Shift Desk can keep one shared copy of your data so that a change on one PC show
 - **Encrypted in transit.** Everything goes over HTTPS, and Supabase encrypts stored data.
 - **The page may only talk to itself and Supabase.** A content security policy in `index.html` blocks connections anywhere else.
 - **Anything arriving from the cloud or from an imported backup is checked** like typed input: no `javascript:` links, only normal images, every entry its own id.
-- **Keep card numbers out.** Do not type full card numbers or security codes into notes, tasks or tile names.
+- **Card guard.** Notes, tasks and shortcut names cannot hold a payment card number. A 13 to 19 digit number that passes the card check-digit test is cut down to its last four digits as you type, and the same is done to anything already saved, imported or arriving from the cloud. A long reference number can occasionally be masked by mistake. Still keep card numbers and security codes out of Shift Desk.
 
 ## Joining two PCs that both changed things
 

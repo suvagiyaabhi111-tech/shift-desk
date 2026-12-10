@@ -705,6 +705,18 @@ function dedupe(s) {
   return {...s, items: once(s.items, i => norm(i.name) + '|' + i.target.toLowerCase()), todos: once(s.todos, t => norm(t.text) && norm(t.text) + '|' + !!t.daily),
     notes: once(s.notes, n => n.text.trim() && n.text.trim())};
 }
+// Card guard: payment card numbers do not belong in notes or tasks. A run of 13 to 19 digits (single spaces or dashes allowed between them)
+// that passes the card check-digit test is cut down to its last four digits. shortcut: a long reference number can pass the test by chance and be masked too.
+const luhn = d => { let sum = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt && (n *= 2) > 9) n -= 9; sum += n; alt = !alt; } return sum % 10 === 0; };
+function maskCards(text) {
+  let hit = 0;
+  const out = String(text ?? '').replace(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, m => {
+    const d = m.replace(/\D/g, '');
+    if (d.length < 13 || d.length > 19 || /^(\d)\1+$/.test(d) || !luhn(d)) return m;
+    hit++; return '•••• ' + d.slice(-4);
+  });
+  return {text: out, hit};
+}
 // Whatever arrives from the cloud or from a backup file gets the same checks as typing: no javascript: links, no odd images, every entry its own id.
 const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const str = v => typeof v === 'string' ? v : '';
@@ -714,12 +726,12 @@ function cleanShared(j, defaults) {
   const list = k => (Array.isArray(j[k]) ? j[k] : []).filter(x => x && typeof x === 'object' && !Array.isArray(x));
   const withId = x => { let id = str(x.id); if (!id || seen.has(id)) id = rid(); seen.add(id); return id; };
   const items = list('items').map(i => {
-    const o = {...i, id: withId(i), name: str(i.name), target: cleanTarget(i.target), group: str(i.group), via: ['excel', 'word', 'ppt'].includes(i.via) ? i.via : ''};
+    const o = {...i, id: withId(i), name: maskCards(str(i.name)).text, target: cleanTarget(i.target), group: maskCards(str(i.group)).text, via: ['excel', 'word', 'ppt'].includes(i.via) ? i.via : ''};
     if (!IMG.test(i.icon || '')) delete o.icon;
     return o;
   }).filter(i => i.target);
-  const todos = list('todos').map(t => ({id: withId(t), text: str(t.text), daily: !!t.daily, doneOn: str(t.doneOn)}));
-  const notes = list('notes').map(n => ({id: withId(n), text: str(n.text), at: str(n.at) || new Date(0).toISOString()}));
+  const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn)}));
+  const notes = list('notes').map(n => ({id: withId(n), text: maskCards(str(n.text)).text, at: str(n.at) || new Date(0).toISOString()}));
   const r = j.roster; let roster = null;
   if (r && typeof r === 'object' && Array.isArray(r.dates) && Array.isArray(r.people)) {
     const dates = r.dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
@@ -790,6 +802,7 @@ function toast(msg, act) {
   $('#toasts').append(t);
   setTimeout(() => t.remove(), act ? 8000 : 4000);
 }
+const cardToast = () => toast('That looked like a card number, so only its last four digits were kept. Do not store card numbers in Shift Desk.');
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
     const t = h('textarea', {value: text, style: 'position:fixed;opacity:0'}); document.body.append(t); t.select();
@@ -926,6 +939,7 @@ $('#formItem').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#fName').value.trim(), target = cleanTarget($('#fTarget').value), id = $('#dlg-item').dataset.id;
   if (!name) return void ($('#fErr').textContent = 'Give the shortcut a name');
+  if (maskCards(name).hit || maskCards($('#fGroup').value).hit) return void ($('#fErr').textContent = 'That looks like a card number. Shift Desk does not store card numbers, so use a name without it');
   if (!target) return void ($('#fErr').textContent = 'Enter a web link, or a path like C:\\Reports or \\\\server\\share');
   const next = {name, target, group: $('#fGroup').value.trim(), via: isUrl(target) ? $('#fVia').value : '', icon: iconDraft || undefined};
   const cur = S.items.find(i => i.id === id);
@@ -975,7 +989,8 @@ function renderTasks() {
   const input = h('input', {class: 'field', id: 'taskIn', placeholder: 'Add a task', 'aria-label': 'New task', autocomplete: 'off'});
   const daily = h('input', {type: 'checkbox', class: 'chk', id: 'taskDaily'});
   box.append(h('form', {class: 'add', onsubmit: e => {
-    e.preventDefault(); const v = input.value.trim(); if (!v) return;
+    e.preventDefault(); let v = input.value.trim(); if (!v) return;
+    const card = maskCards(v); if (card.hit) { v = card.text; cardToast(); }
     S.todos.push({id: uid(), text: v, daily: daily.checked, doneOn: ''}); save(); renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily.checked;
   }}, input, h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'))),
     h('label', {class: 'opt daily'}, daily, 'Repeat every day'));
@@ -997,7 +1012,7 @@ function renderNotes() {
   box.append(h('div', {class: 'notes'}, S.notes.map(n => {
     const meta = h('span', {class: 'meta'}, stamp(n.at));
     return h('div', {class: 'note'},
-      h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { n.text = e.target.value; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
+      h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } n.text = card.text; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
       h('div', {class: 'note-foot'}, meta, h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
   })));
 }
@@ -1365,7 +1380,12 @@ $('#btnSignOut').onclick = () => signOut(false);
 $('#btnSignOutAll').onclick = () => signOut(true);
 
 // Show the dashboard. Without a cloud copy configured this is all that ever happens, and Shift Desk works as it always did.
-function start() { renderAll(); route(); started = true; }
+function scrubCards() { // card numbers already saved on this PC get the same treatment as new ones
+  let hit = 0; const fix = (o, k) => { const r = maskCards(o[k]); if (r.hit) { o[k] = r.text; hit += r.hit; } };
+  S.notes.forEach(n => fix(n, 'text')); S.todos.forEach(t => fix(t, 'text')); S.items.forEach(i => { fix(i, 'name'); fix(i, 'group'); });
+  if (hit) { save(); toast(`Found ${hit === 1 ? 'a card number' : hit + ' card numbers'} in your saved data and kept only the last four digits`); }
+}
+function start() { scrubCards(); renderAll(); route(); started = true; }
 function cloudBoot() {
   if (!cloudOn) return start();
   if (!sess) return gate('signin');
