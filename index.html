@@ -521,6 +521,7 @@ button.pc:hover{background:var(--raised)}
   <h2 id="sendTitle">Send a note</h2>
   <p class="muted">Only the person you choose can read it. It is deleted when they tap Done, or after 14 days. Keep guest names and card numbers out of it.</p>
   <p class="muted" id="sendNone" hidden>No colleague has signed in yet. Each colleague shows up here after they sign in once.</p>
+  <p class="muted" id="sendAs"></p>
   <div id="sendToBox"><label class="lbl" for="sendTo">To</label><select class="field" id="sendTo"></select></div>
   <div id="sendBodyBox"><label class="lbl" for="sendBody">Note</label><textarea class="field" id="sendBody" rows="5" maxlength="1000" placeholder="Write a note"></textarea></div>
   <p id="sendErr" class="err" role="alert"></p>
@@ -1722,11 +1723,18 @@ async function dropNote(m, msg) {
     INB.rows = INB.rows.filter(x => x.id !== m.id); inbSave(); renderNotes(); toast(msg);
   } catch (x) { if (x instanceof AuthError) gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
 }
-function openSend() {
-  const others = Object.entries(INB.names).filter(([id]) => id !== sess.uid).sort((a, b) => a[1].localeCompare(b[1]));
+function fillSend() { // the list is read again each time the window opens, so a colleague who just signed in is there without waiting
+  const others = Object.entries(INB.names).filter(([id]) => id !== sess.uid).sort((a, b) => a[1].localeCompare(b[1])), was = $('#sendTo').value;
   $('#sendTo').replaceChildren(h('option', {value: ''}, 'Choose a person'), ...others.map(([id, n]) => h('option', {value: id}, n))); // no one is picked for you, so a note cannot go to the wrong person by default
+  if (others.some(([id]) => id === was)) $('#sendTo').value = was;
   $('#sendNone').hidden = others.length > 0; $('#sendToBox').hidden = $('#sendBodyBox').hidden = !others.length; $('#btnSendGo').disabled = !others.length;
-  $('#sendBody').value = ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(others.length ? '#sendTo' : '#btnSendGo').focus();
+  $('#sendAs').textContent = INB.names[sess.uid] ? `Colleagues see you as ${INB.names[sess.uid]}. You can change this in Settings.` : '';
+  return others.length;
+}
+function openSend() {
+  $('#sendTo').replaceChildren(); const n = fillSend();
+  $('#sendBody').value = ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(n ? '#sendTo' : '#btnSendGo').focus();
+  loadInbox().then(() => { if ($('#dlg-send').open) fillSend(); }).catch(() => {});
 }
 $('#sendBody').addEventListener('input', e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } });
 $('#formSend').addEventListener('submit', async e => {
