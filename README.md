@@ -11,6 +11,8 @@ It is one page, `index.html`, and runs in the browser. Open it in Chrome and cho
 - **Envelope designs follow you.** Group envelopes saves its groups (name, keywords, text lines, which logo) and its logos in Shift Desk's own data, so with sync on they are the same on every PC. Guest names, saved room lists and printer alignment never leave the PC. See [SYNC.md](SYNC.md). Edit them inside Shift Desk: opened on its own, the page has nothing to sync with.
 - **Look of the tools.** The three tools share one stylesheet, `tools/shiftdesk.css` (colours, type, corners, the same as Shift Desk), with the two fonts in `tools/fonts/`, and `tools/shiftdesk.js`, which makes them follow Shift Desk's light or dark setting when they are inside it. On their own they follow the system setting. The printed welcome cards and envelopes do not use this stylesheet and print exactly as before; the checker's housekeeping printout is always on white.
 
+- **Colleagues.** Each person signs in with their own account and has their own dashboard. The editor keeps a **Shared list** of links with icons; colleagues tick the ones they want and those tiles stay linked, so a fixed link reaches everyone. The list is in the private Supabase project, not in this repository. See [SYNC.md](SYNC.md).
+
 ## Where your data lives
 
 - **With sync turned on (the default in this repository):** shortcuts, tasks, notes, the roster and the team name are saved in your own private Supabase project, so a change on one PC shows up on your other PCs. Each PC asks for your email and password once, then for a PIN every time Shift Desk is opened. See [SYNC.md](SYNC.md) for how it works, how it is protected and how to set it up.

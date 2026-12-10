@@ -25,6 +25,18 @@ Shortcuts, tasks, notes, the roster, the team name and logo, and the shortcut ic
 - **Anything arriving from the cloud or from an imported backup is checked** like typed input: no `javascript:` links, only normal images, every entry its own id. Envelope logos may also be SVG files, which are only ever shown as a picture.
 - **Card guard.** Notes, tasks and shortcut names cannot hold a payment card number. A 13 to 19 digit number that passes the card check-digit test is cut down to its last four digits as you type, and the same is done to anything already saved, imported or arriving from the cloud. A long reference number can occasionally be masked by mistake. Still keep card numbers and security codes out of Shift Desk.
 
+## Colleagues and the shared list
+
+Each person has their own account and their own dashboard. Nobody can sign themselves up, so you add each colleague by hand: Supabase dashboard, Authentication, Users, Add user, their email and a password, with Auto Confirm User ticked. They sign in once on their PC and choose their own PIN. The database gives each account a private row, so shortcuts, tasks, notes and the roster of one person are never shown to another (the owner of the Supabase project can still read every row in the Supabase dashboard).
+
+**On a PC that several people use:** use Settings, Sign out of this PC when you finish. That removes your data from the PC. If someone signs in with a different account without signing out first (for example through "Forgot the PIN?"), Shift Desk clears what the last person left on the PC before it loads the new account, and asks for a new PIN, so one person's data never ends up in another person's account.
+
+**The shared list** is one list of links, with their icons, that you keep for everyone. A colleague presses **Shared list** above their shortcuts and ticks the links they want. A ticked link becomes a tile on their own dashboard that stays linked: if you fix the link or change the icon in the list, every dashboard that uses it changes the next time Shift Desk syncs (about a minute). Name, link, "open with" and icon come from the list. The group and the position of the tile stay the colleague's. Unticking takes the tile away again, and removing a link from the list takes it off every dashboard. Colleagues can still add their own private shortcuts.
+
+Only the editor changes the list. In the Shared list window the editor also sees edit and remove buttons, **New shared link**, and **Share your own shortcuts**, which puts some of their own tiles on the list. Every signed-in colleague can read the whole list (names and links, not the documents behind them: SharePoint still asks them to sign in). Keep a link off the list if some colleagues should not know it exists. The list lives in your Supabase project, not in this repository.
+
+Setting it up (once): in the SQL Editor paste `supabase/catalog.sql`, change `you@example.com` on the last statement to the email you sign in with, and press Run. It is safe to run again. Until then the Shared list window says the list is not set up and nothing else is affected.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.
@@ -32,7 +44,7 @@ Each PC remembers what the last sync looked like, so when two PCs changed differ
 ## Setting it up (once)
 
 1. Create a free project at supabase.com (the Sydney region is nearest for Australia).
-2. SQL Editor: paste all of `supabase/schema.sql` and press Run. Supabase warns about "destructive operations" because the file starts with `drop policy if exists` lines; on a new project they remove nothing.
+2. SQL Editor: paste all of `supabase/schema.sql` and press Run. For colleagues and the shared list also run `supabase/catalog.sql` (see below). Supabase warns about "destructive operations" because the file starts with `drop policy if exists` lines; on a new project they remove nothing.
 3. Authentication, Users, Add user: your email and a long password, with Auto Confirm User ticked.
 4. Authentication, Sign In / Providers: turn off "Allow new users to sign up".
 5. Project Settings, API Keys: copy the Project URL and the publishable key into `cloud-config.js`.
