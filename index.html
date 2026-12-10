@@ -114,6 +114,7 @@ h2{font:500 16px/24px var(--font)}
 .icon-btn:hover{background:var(--raised);color:var(--text)}
 .icon-btn[aria-pressed="true"]{color:var(--accent)}
 .field{width:100%;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text)}
+.field:disabled{background:var(--raised);color:var(--text-2)}
 textarea.field{height:auto;padding:8px 12px;resize:vertical}
 .field:focus-visible{outline-offset:-1px;border-color:transparent}
 select.field{padding-right:8px}
@@ -154,6 +155,18 @@ select.field{padding-right:8px}
 .tile:hover .plate{background:var(--surface)}
 .pimg{width:40px;height:40px;object-fit:contain}
 .init{font:500 18px/24px var(--font)}
+.llist{display:flex;flex-direction:column;max-height:min(46vh,380px);overflow:auto}
+.lgroup{margin:12px 0 4px;padding:0 8px;font-size:13px;line-height:16px;color:var(--text-3)}
+.lgroup:first-child{margin-top:0}
+.lrow{display:flex;align-items:center;gap:4px;min-height:44px;padding-right:4px;border-radius:8px;transition:background-color .15s var(--ease)}
+.lrow:hover{background:var(--raised)}
+.lrow .opt{flex:1;min-width:0;gap:12px;padding:4px 8px;color:var(--text)}
+.lname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate.sm{width:36px;height:36px;border-radius:10px}
+.plate.sm .pimg{width:24px;height:24px}
+.plate.sm .ico{width:18px;height:18px}
+.lmine summary{min-height:32px;color:var(--text-2);cursor:pointer}
+.lmine .llist{margin:8px 0}
 .tname{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:13px;line-height:16px;color:var(--text-2)}
 .tact{display:flex;gap:4px}
 .ghint{margin:-4px 0 12px}
@@ -425,6 +438,7 @@ button.pc:hover{background:var(--raised)}
         <div class="sec-head">
           <h2>Shortcuts</h2>
           <div class="sec-actions">
+            <button class="btn" id="btnShared" type="button" data-ico="users" hidden>Shared list</button>
             <button class="btn" id="btnPaste" type="button" data-ico="list-plus">Paste a list</button>
             <button class="btn" id="btnAdd" type="button" data-ico="plus">Add</button>
             <button class="btn ghost" id="btnEdit" type="button" aria-pressed="false" data-ico="pencil">Edit</button>
@@ -471,6 +485,7 @@ button.pc:hover{background:var(--raised)}
 
 <dialog id="dlg-item" aria-labelledby="itemTitle"><form id="formItem" class="dlg" novalidate>
   <h2 id="itemTitle">Add a shortcut</h2>
+  <p id="fLinked" class="muted" hidden>This shortcut comes from the shared list, so you can only change its group here. To take it off your dashboard, untick it in the shared list.</p>
   <div><label class="lbl" for="fName">Name</label><input class="field" id="fName" autocomplete="off" placeholder="OPERA Cloud"></div>
   <div><label class="lbl" for="fTarget">Web link or path</label><input class="field" id="fTarget" autocomplete="off" placeholder="https://… or C:\Reports or \\server\share"></div>
   <div id="viaWrap"><label class="lbl" for="fVia">Open with</label>
@@ -485,6 +500,18 @@ button.pc:hover{background:var(--raised)}
   <p id="fErr" class="err" role="alert"></p>
   <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save</button></div>
 </form></dialog>
+
+<dialog id="dlg-shared" aria-labelledby="sharedTitle"><div class="dlg">
+  <h2 id="sharedTitle">Shared list</h2>
+  <p class="muted" id="sharedNote"></p>
+  <input class="field" id="sharedQ" type="search" autocomplete="off" placeholder="Search" aria-label="Search the shared list">
+  <div id="sharedBody" class="llist"></div>
+  <details id="sharedMine" class="lmine" hidden><summary id="sharedMineSum"></summary>
+    <div id="sharedMineList" class="llist"></div>
+    <div class="sec-actions"><button class="btn" id="btnShareSel" type="button">Share selected</button></div></details>
+  <p id="sharedErr" class="err" role="alert"></p>
+  <div class="dlg-foot"><button class="btn" id="btnSharedNew" type="button" data-ico="plus" hidden>New shared link</button><button class="btn primary" type="button" data-close>Done</button></div>
+</div></dialog>
 
 <dialog id="dlg-paste" aria-labelledby="pasteTitle"><form id="formPaste" class="dlg" novalidate>
   <h2 id="pasteTitle">Paste a list</h2>
@@ -815,14 +842,18 @@ function maskCards(text) {
 const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const ENV_IMG = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/, ENV_ONE = 4e5, ENV_ROOM = 12e5; // envelope logos: one image up to 400 KB of text, all together 1.2 MB
 const str = v => typeof v === 'string' ? v : '';
+const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/; // the id of a link on the shared list
+const VIA = ['excel', 'word', 'ppt'];
+const cleanLink = i => { const o = {name: maskCards(str(i.name)).text, target: cleanTarget(i.target), group: maskCards(str(i.group)).text, via: VIA.includes(i.via) ? i.via : ''}; if (IMG.test(i.icon || '')) o.icon = i.icon; return o; };
 function cleanShared(j, defaults) {
   j = j && typeof j === 'object' ? j : {};
   const seen = new Set(), rid = () => Math.random().toString(36).slice(2, 9);
   const list = k => (Array.isArray(j[k]) ? j[k] : []).filter(x => x && typeof x === 'object' && !Array.isArray(x));
   const withId = x => { let id = str(x.id); if (!id || seen.has(id)) id = rid(); seen.add(id); return id; };
   const items = list('items').map(i => {
-    const o = {...i, id: withId(i), name: maskCards(str(i.name)).text, target: cleanTarget(i.target), group: maskCards(str(i.group)).text, via: ['excel', 'word', 'ppt'].includes(i.via) ? i.via : ''};
+    const o = {...i, ...cleanLink(i), id: withId(i)};
     if (!IMG.test(i.icon || '')) delete o.icon;
+    if (!CAT_ID.test(i.cat || '')) delete o.cat; // a tile taken from the shared list keeps the id of its link
     return o;
   }).filter(i => i.target);
   const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn)}));
@@ -965,10 +996,11 @@ const iconOf = it => { const k = kindOf(it), v = guessVia(it.target); return k =
 const groupMap = () => { const m = new Map(); for (const it of S.items) { const g = it.group || 'General'; if (!m.has(g)) m.set(g, []); m.get(g).push(it); } return m; };
 const regroup = () => S.items.splice(0, S.items.length, ...[...groupMap().values()].flat()); // in place, so an Undo that is still waiting finds the same list
 let dragId = '';
+const fillGroups = names => $('#groupList').replaceChildren(...[...new Set(names.filter(Boolean))].map(g => h('option', {value: g})));
 
 function renderGroups() {
   const box = $('#groups'); box.replaceChildren();
-  $('#groupList').replaceChildren(...[...new Set(S.items.map(i => i.group).filter(Boolean))].map(g => h('option', {value: g})));
+  fillGroups(S.items.map(i => i.group));
   $('#gHint').textContent = !S.items.length ? '' : editing ? 'Drag a tile to move it, or click it and press Ctrl with the left or right arrow. The arrows on a group move the group.' : 'Double-click a tile to open it';
   if (!S.items.length) {
     box.append(h('div', {class: 'card empty', style: 'grid-column:1/-1'},
@@ -1042,15 +1074,19 @@ async function openItem(it) {
   else toast(await copy(it.target) ? 'Path copied. Press Ctrl+L in File Explorer and paste it' : 'Could not copy the path');
 }
 
-function openItemDlg(it) {
-  const d = $('#dlg-item');
-  d.dataset.id = it?.id || ''; viaTouched = !!it;
-  $('#itemTitle').textContent = it ? 'Edit shortcut' : 'Add a shortcut';
-  $('#fName').value = it?.name || ''; $('#fTarget').value = it?.target || ''; $('#fGroup').value = it?.group ?? (S.items.at(-1)?.group || '');
+// mode '' is your own shortcut, 'shared' is a link on the shared list (the editor only), and a tile taken from the shared list only lets its group change
+function openItemDlg(it, shared) {
+  const d = $('#dlg-item'), linked = !shared && !!it?.cat;
+  d.dataset.id = it?.id || ''; d.dataset.mode = shared ? 'shared' : linked ? 'linked' : ''; viaTouched = !!it;
+  $('#itemTitle').textContent = shared ? (it ? 'Edit shared link' : 'Add to the shared list') : it ? 'Edit shortcut' : 'Add a shortcut';
+  $('#fName').value = it?.name || ''; $('#fTarget').value = it?.target || ''; $('#fGroup').value = it?.group ?? (shared ? '' : S.items.at(-1)?.group || '');
   $('#fVia').value = it?.via || ''; $('#fErr').textContent = ''; syncVia();
+  for (const id of ['fName', 'fTarget', 'fVia', 'btnIcon', 'btnIconX']) $('#' + id).disabled = linked;
+  $('#fLinked').hidden = !linked; if (shared) fillGroups(CAT.rows.map(r => r.group));
   iconDraft = it?.icon || ''; drawIcon();
-  d.showModal(); $('#fName').focus();
+  d.showModal(); $((linked ? '#fGroup' : '#fName')).focus();
 }
+$('#dlg-item').addEventListener('close', () => fillGroups(S.items.map(i => i.group)));
 let iconDraft = '';
 function drawIcon() { const t = cleanTarget($('#fTarget').value); $('#iconPrev').replaceChildren(plateNode({name: $('#fName').value, target: t, via: isUrl(t) ? $('#fVia').value : '', icon: iconDraft})); }
 async function shrink(file, maxW, maxH) { // a small PNG data URL, so images stay light in storage
@@ -1066,7 +1102,7 @@ const setIcon = f => shrink(f, 96, 96).then(u => { iconDraft = u; drawIcon(); },
 $('#btnIcon').onclick = () => $('#iconFile').click();
 $('#btnIconX').onclick = () => { iconDraft = ''; drawIcon(); };
 $('#iconFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) setIcon(f); };
-$('#dlg-item').addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); setIcon(f); } });
+$('#dlg-item').addEventListener('paste', e => { if ($('#fName').disabled) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); setIcon(f); } });
 $('#fName').addEventListener('input', drawIcon);
 $('#fVia').addEventListener('change', drawIcon);
 function syncVia() { $('#viaWrap').hidden = !isUrl(cleanTarget($('#fTarget').value)); }
@@ -1074,12 +1110,14 @@ $('#fTarget').addEventListener('input', () => { syncVia(); drawIcon(); const t =
 $('#fVia').addEventListener('change', () => { viaTouched = true; });
 $('#formItem').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('#fName').value.trim(), target = cleanTarget($('#fTarget').value), id = $('#dlg-item').dataset.id;
+  const name = $('#fName').value.trim(), target = cleanTarget($('#fTarget').value), id = $('#dlg-item').dataset.id, mode = $('#dlg-item').dataset.mode;
   if (!name) return void ($('#fErr').textContent = 'Give the shortcut a name');
   if (maskCards(name).hit || maskCards($('#fGroup').value).hit) return void ($('#fErr').textContent = 'That looks like a card number. Shift Desk does not store card numbers, so use a name without it');
   if (!target) return void ($('#fErr').textContent = 'Enter a web link, or a path like C:\\Reports or \\\\server\\share');
   const next = {name, target, group: $('#fGroup').value.trim(), via: isUrl(target) ? $('#fVia').value : '', icon: iconDraft || undefined};
+  if (mode === 'shared') return void saveShared(id, next);
   const cur = S.items.find(i => i.id === id);
+  if (mode === 'linked' && cur) { delete next.name; delete next.target; delete next.via; delete next.icon; } // those belong to the shared list
   if (cur) { const moved = (cur.group || '') !== next.group; Object.assign(cur, next); if (moved) { S.items.splice(S.items.indexOf(cur), 1); S.items.push(cur); } }
   else S.items.push({id: uid(), ...next});
   regroup(); save(); $('#dlg-item').close(); renderGroups();
@@ -1292,7 +1330,7 @@ $('#logoFile').onchange = e => {
 
 /* ----- cloud: sign-in, PIN lock and sync ----- */
 // shortcut: one account, one row of data. The whole shared copy is saved as one piece, so a very large logo or many tile icons make every save bigger.
-const SKEY = 'shiftdesk.session', MKEY = 'shiftdesk.sync', PKEY = 'shiftdesk.pin', UNL = 'shiftdesk.unlocked', EKEY = 'shiftdesk.email';
+const SKEY = 'shiftdesk.session', MKEY = 'shiftdesk.sync', PKEY = 'shiftdesk.pin', UNL = 'shiftdesk.unlocked', EKEY = 'shiftdesk.email', CKEY = 'shiftdesk.catalog';
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const freshMeta = () => ({uid: '', version: 0, dirty: false, base: null, sent: ''});
@@ -1327,7 +1365,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? 'The shiftdesk_state table is missing. Run supabase/schema.sql in the Supabase SQL Editor.' : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The ${path.split('?')[0]} table is missing. Run the files in the supabase folder (schema.sql, then catalog.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1386,7 +1424,9 @@ $('#gateForm').addEventListener('submit', async e => {
       const r = await gotrue('/token?grant_type=password', {email, password: pass});
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
-      if (meta.uid && meta.uid !== sess.uid) { meta = freshMeta(); lsSet(MKEY, meta); } // a different account: meet the cloud copy as new
+      if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat();
+      }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
       const a = $('#gPin').value, b = $('#gPin2').value;
@@ -1414,7 +1454,7 @@ function statusText() {
     choose: 'Choose how to combine this PC with your cloud copy', idle: 'Not synced yet'}[sync.state];
 }
 function drawSync() {
-  const b = $('#syncBtn'); b.hidden = $('#btnLock').hidden = !cloudOn || locked;
+  const b = $('#syncBtn'); b.hidden = $('#btnLock').hidden = $('#btnShared').hidden = !cloudOn || locked;
   const [icon, label] = SYNC_UI[sync.state === 'ok' && meta.dirty ? 'syncing' : sync.state];
   $('#syncIcon').replaceChildren(ico(icon, 16)); $('#syncText').textContent = label;
   b.classList.toggle('spin', icon === 'refresh-cw' && sync.state !== 'ok'); b.classList.toggle('err', sync.state === 'error' || sync.state === 'offline');
@@ -1479,6 +1519,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
+    if (pullFirst || !meta.version) await loadCatalog(); // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -1495,6 +1536,122 @@ setInterval(() => { if (!locked && !document.hidden) run(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked && Date.now() - lastPull > 15000) run(true); });
 addEventListener('online', () => run(true));
 addEventListener('offline', () => { if (!locked) setSync('offline'); });
+
+/* ----- the shared list: links the editor keeps for everyone, with their icons ----- */
+// A tile taken from the list is saved in your own copy with the id of its link (cat). The list wins on the name, link, "open with" and icon, so a fix reaches
+// every dashboard; the group and the place on the dashboard stay yours. shortcut: the whole list is read again when it changes, so a list of a few hundred links with big icons is slow. Upgrade then.
+const noCat = () => ({rows: [], sig: '', admin: false, uid: '', ok: false, msg: ''});
+const catRow = r => { const c = cleanLink({...r, group: r.grp ?? r.group}); return CAT_ID.test(r.id || '') && c.name && c.target ? {id: r.id, ...c} : null; };
+let CAT = {...noCat(), ...(cloudOn ? lsGet(CKEY) : null), msg: ''}, adminAsked = '';
+CAT.rows = (Array.isArray(CAT.rows) ? CAT.rows : []).map(catRow).filter(Boolean);
+const catSave = () => lsSet(CKEY, {rows: CAT.rows, sig: CAT.sig, admin: CAT.admin, uid: CAT.uid, ok: CAT.ok});
+const CAT_ICON_MAX = 8e4;
+async function loadCatalog(force) {
+  const before = JSON.stringify([CAT.sig, CAT.ok, CAT.admin, CAT.msg]);
+  try {
+    if (CAT.uid !== sess.uid) { CAT = {...noCat(), uid: sess.uid}; adminAsked = ''; }
+    const list = async q => { const r = (await rest('shiftdesk_catalog?' + q)).data; if (!Array.isArray(r)) throw new Error('The shared list answered in an unexpected way'); return r; };
+    const sig = (await list('select=id,updated_at&order=id')).map(r => r.id + r.updated_at).join();
+    if (force || !CAT.ok || sig !== CAT.sig) { CAT.rows = (await list('select=id,name,target,grp,via,icon&order=id')).map(catRow).filter(Boolean); CAT.sig = sig; }
+    if (adminAsked !== sess.uid) { CAT.admin = !!(await rest('shiftdesk_admins?select=user_id')).data?.length; adminAsked = sess.uid; }
+    CAT.ok = true; CAT.msg = '';
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    CAT.msg = e instanceof TypeError ? '' : e.message; // offline: the copy kept on this PC stays in use
+  }
+  catSave(); applyCatalog();
+  if ($('#dlg-shared').open && before !== JSON.stringify([CAT.sig, CAT.ok, CAT.admin, CAT.msg])) renderShared();
+}
+function applyCatalog() { // make the tiles taken from the list match it
+  if (!CAT.ok) return; // never act on a list that has not loaded
+  if ($('#dlg-item').open) { pullLater = true; return; } // not while one of those tiles is being edited
+  const by = new Map(CAT.rows.map(r => [r.id, r])), gone = []; let changed = false;
+  for (let i = S.items.length - 1; i >= 0; i--) {
+    const it = S.items[i], r = it.cat && by.get(it.cat);
+    if (!it.cat) continue;
+    if (!r) { gone.push(it.name); S.items.splice(i, 1); changed = true; continue; }
+    for (const k of ['name', 'target', 'via']) if (it[k] !== r[k]) { it[k] = r[k]; changed = true; }
+    if ((it.icon || '') !== (r.icon || '')) { if (r.icon) it.icon = r.icon; else delete it.icon; changed = true; }
+  }
+  if (!changed) return;
+  save(); refreshUi();
+  if (gone.length) toast(gone.length === 1 ? `“${gone[0]}” was taken off the shared list, so it left your dashboard` : `${gone.length} shortcuts were taken off the shared list, so they left your dashboard`);
+}
+
+const onMine = id => S.items.some(i => i.cat === id);
+function addShared(id) {
+  const r = CAT.rows.find(x => x.id === id); if (!r || onMine(id)) return;
+  S.items.push({id: uid(), cat: id, name: r.name, target: r.target, group: r.group, via: r.via, ...(r.icon && {icon: r.icon})});
+  regroup(); save(); renderGroups();
+}
+function dropShared(id) {
+  const i = S.items.findIndex(x => x.cat === id);
+  if (i >= 0) removeAt(S.items, i, `“${S.items[i].name}”`, () => { renderGroups(); for (const c of $$('#sharedBody .chk')) c.checked = onMine(c.dataset.id); });
+}
+const lrow = (r, extra) => h('div', {class: 'lrow'},
+  h('label', {class: 'opt'}, h('input', {type: 'checkbox', class: 'chk', 'data-id': r.id, checked: extra ? false : onMine(r.id), onchange: extra ? null : e => e.target.checked ? addShared(r.id) : dropShared(r.id)}),
+    h('span', {class: 'plate sm'}, plateNode(r)), h('span', {class: 'lname', title: r.name}, r.name)),
+  !extra && CAT.admin && h('span', {class: 'tact'},
+    h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Edit ${r.name}`, onclick: () => openItemDlg(r, true)}, ico('pencil')),
+    h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Remove ${r.name} from the shared list`, onclick: () => delShared(r)}, ico('trash-2'))));
+function renderShared() {
+  const q = $('#sharedQ').value.trim().toLowerCase(), groups = new Map();
+  const rows = CAT.rows.filter(r => !q || `${r.name} ${r.group}`.toLowerCase().includes(q));
+  for (const r of rows.sort((a, b) => (a.group || 'General').localeCompare(b.group || 'General') || a.name.localeCompare(b.name))) { const g = r.group || 'General'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+  $('#sharedNote').textContent = CAT.msg || (!CAT.ok ? 'The shared list has not loaded yet. Check the internet connection.' : CAT.admin
+    ? 'You edit this list. A change you make here reaches every dashboard that uses the link. Colleagues tick a link to add it to their own dashboard.'
+    : 'Tick a link to add it to your dashboard. When the link changes here, your tile changes with it.');
+  $('#sharedBody').replaceChildren(...(groups.size ? [...groups].flatMap(([g, l]) => [h('div', {class: 'lgroup'}, g), ...l.map(r => lrow(r))]) : [h('p', {class: 'muted', style: 'padding:8px'}, !CAT.ok ? '' : q ? 'Nothing matches that' : 'Nothing on the shared list yet')]));
+  $('#btnSharedNew').hidden = !CAT.admin;
+  const own = CAT.admin ? S.items.filter(i => !i.cat) : [], keep = new Set($$('#sharedMineList .chk:checked').map(c => c.dataset.id));
+  $('#sharedMine').hidden = !own.length; $('#sharedMineSum').textContent = `Share your own shortcuts (${own.length})`;
+  $('#sharedMineList').replaceChildren(...own.map(i => { const row = lrow(i, true); row.querySelector('.chk').checked = keep.has(i.id); return row; }));
+}
+const sharedFail = x => {
+  if (x instanceof AuthError) { $('#dlg-shared').close(); return gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); }
+  $('#sharedErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message;
+};
+const denied = () => new Error('The cloud did not accept that. Only the editor of the shared list can change it, and the shared list must be set up (see SYNC.md).');
+async function saveShared(id, next) { // the editor saves one link of the shared list
+  const btn = $('#formItem [type=submit]'), err = m => { $('#fErr').textContent = m; };
+  if (next.name.length > 120 || next.target.length > 2000 || next.group.length > 80) return err('That name, link or group is too long');
+  if ((next.icon || '').length > CAT_ICON_MAX) return err('That image is too big. Choose a smaller one');
+  const body = {name: next.name, target: next.target, grp: next.group, via: next.via, icon: next.icon || ''};
+  btn.disabled = true;
+  try {
+    const res = id ? await rest(`shiftdesk_catalog?id=eq.${id}&select=id`, {method: 'PATCH', body, prefer: 'return=representation'}) : await rest('shiftdesk_catalog?select=id', {method: 'POST', body, prefer: 'return=representation'});
+    if (!res.data?.length) throw denied();
+    $('#dlg-item').close(); await loadCatalog(true); renderShared(); toast(id ? 'Saved. Everyone who uses it gets the change' : 'Added to the shared list');
+  } catch (x) { if (x instanceof AuthError) { $('#dlg-item').close(); sharedFail(x); } else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+  finally { btn.disabled = false; }
+}
+async function delShared(r) {
+  if (!await confirmBox(`Remove “${r.name}” from the shared list?`, 'It also leaves the dashboard of everyone who added it.', 'Remove')) return;
+  try {
+    if (!(await rest(`shiftdesk_catalog?id=eq.${r.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'})).data?.length) throw denied();
+    await loadCatalog(true); renderShared();
+  } catch (x) { sharedFail(x); }
+}
+async function shareTiles() { // the editor puts some of their own shortcuts on the shared list, and those tiles become the list's links
+  const ids = new Set($$('#sharedMineList .chk:checked').map(c => c.dataset.id)), own = S.items.filter(i => ids.has(i.id));
+  if (!own.length) return void ($('#sharedErr').textContent = 'Tick the shortcuts to share first');
+  $('#sharedErr').textContent = '';
+  const key = i => norm(i.name) + '|' + i.target.toLowerCase(), have = new Map(CAT.rows.map(r => [key(r), r.id])), fresh = own.filter(i => !have.has(key(i)));
+  try {
+    if (fresh.length) {
+      const res = await rest('shiftdesk_catalog?select=id', {method: 'POST', prefer: 'return=representation',
+        body: fresh.map(i => ({name: i.name, target: i.target, grp: i.group || '', via: i.via || '', icon: (i.icon || '').length <= CAT_ICON_MAX ? i.icon || '' : ''}))});
+      if (res.data?.length !== fresh.length) throw denied();
+      fresh.forEach((i, n) => have.set(key(i), res.data[n].id));
+    }
+    for (const i of own) i.cat = have.get(key(i));
+    save(); await loadCatalog(true); renderGroups(); renderShared(); toast(`Shared ${own.length} ${own.length === 1 ? 'shortcut' : 'shortcuts'} with your colleagues`);
+  } catch (x) { sharedFail(x); }
+}
+$('#btnShared').onclick = () => { $('#sharedErr').textContent = ''; $('#sharedQ').value = ''; renderShared(); $('#dlg-shared').showModal(); run(true); };
+$('#sharedQ').addEventListener('input', renderShared);
+$('#btnSharedNew').onclick = () => openItemDlg(null, true);
+$('#btnShareSel').onclick = shareTiles;
 
 /* settings */
 function fillCloud() {
@@ -1513,7 +1670,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
