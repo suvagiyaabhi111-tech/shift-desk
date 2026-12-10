@@ -580,6 +580,9 @@ button.pc:hover{background:var(--raised)}
     <p class="muted" id="cloudState"></p>
     <div class="sec-actions"><button class="btn" type="button" id="btnSyncNow" data-ico="refresh-cw">Sync now</button><button class="btn" type="button" id="btnLockNow" data-ico="lock">Lock now</button><button class="btn" type="button" id="btnPin">Change PIN</button></div>
     <div id="setPersonBox" hidden><label class="lbl" for="setPerson">Name your colleagues see</label><input class="field" id="setPerson" autocomplete="off" maxlength="40"></div>
+    <div id="setAlertBox" hidden><label class="opt"><input type="checkbox" class="chk" id="setAlert"> Sound and pop-up when a note arrives on this PC</label>
+      <div class="sec-actions"><button class="btn" type="button" id="btnAllowPop" hidden>Allow pop-ups on this PC</button></div>
+      <p class="muted" id="alertNote"></p></div>
     <div><label class="lbl" for="setLock">Lock again after no activity for</label>
       <select class="field" id="setLock" style="width:auto"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
     <div class="sec-actions"><button class="btn" type="button" id="btnSignOut">Sign out of this PC</button><button class="btn" type="button" id="btnSignOutAll">Sign out everywhere</button></div>
@@ -985,6 +988,11 @@ function toast(msg, act) {
   $('#toasts').append(t);
   setTimeout(() => t.remove(), act ? 8000 : 4000);
 }
+let noteCount = 0; // notes waiting for you: shown in the tab title and on the app icon until you tap Done
+function drawBadge() {
+  document.title = (noteCount ? `(${noteCount}) ` : '') + document.title.replace(/^\(\d+\) /, '');
+  try { (noteCount ? navigator.setAppBadge?.(noteCount) : navigator.clearAppBadge?.())?.catch(() => {}); } catch {}
+}
 const cardToast = () => toast('That looked like a card number, so only its last four digits were kept. Do not store card numbers in Shift Desk.');
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
@@ -1277,7 +1285,7 @@ function renderDetail(R, me, off) {
 /* ----- settings, backup, theme ----- */
 function renderBar() {
   $('#brandName').textContent = S.name || 'Shift Desk';
-  document.title = S.name ? `${S.name} · Shift Desk` : 'Shift Desk';
+  document.title = S.name ? `${S.name} · Shift Desk` : 'Shift Desk'; drawBadge();
   $('#logo').hidden = !S.logo; if (S.logo) $('#logo').src = S.logo;
   if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
   $$('#segTheme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.theme)));
@@ -1395,7 +1403,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { for (const id of ['groups', 'today', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { for (const id of ['groups', 'today', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -1689,24 +1697,50 @@ async function saveName(name) { // false when a colleague already uses it
   const res = await rest('shiftdesk_people?on_conflict=user_id&select=user_id', {method: 'POST', body: {name}, prefer: 'resolution=merge-duplicates,return=representation'});
   return res.status !== 409 && !!res.data?.length;
 }
-async function loadInbox() {
+const waiting = () => INB.rows.filter(m => m.to === sess.uid).length;
+async function loadInbox(light) { // light: just the notes, about every 20 seconds. The names are read again only when one is missing
   const key = () => JSON.stringify([INB.rows, INB.names, INB.ok, INB.msg]), before = key();
   try {
     if (INB.uid !== sess.uid) INB = {...noInbox(), uid: sess.uid};
     const wasOk = INB.ok, get = async q => { const r = (await rest(q)).data; if (!Array.isArray(r)) throw new Error('The cloud answered in an unexpected way'); return r; };
-    if (purgedFor !== sess.uid) { await rest('rpc/shiftdesk_purge', {method: 'POST', body: {}}); purgedFor = sess.uid; }
-    const people = await get('shiftdesk_people?select=user_id,name'), msgs = await get('shiftdesk_messages?select=id,from_id,to_id,body,created_at&order=created_at.desc&limit=100');
-    INB.names = Object.fromEntries(people.filter(p => CAT_ID.test(str(p?.user_id)) && str(p.name)).map(p => [p.user_id, p.name.slice(0, 40)]));
-    if (!INB.names[sess.uid]) for (const n of [baseName(), baseName() + ' 2', baseName() + ' 3']) if (await saveName(n)) { INB.names[sess.uid] = n; break; }
+    if (!light && purgedFor !== sess.uid) { await rest('rpc/shiftdesk_purge', {method: 'POST', body: {}}); purgedFor = sess.uid; }
+    const msgs = await get('shiftdesk_messages?select=id,from_id,to_id,body,created_at&order=created_at.desc&limit=100');
+    if (!light || !INB.names[sess.uid] || msgs.some(m => !INB.names[m?.from_id] || !INB.names[m?.to_id])) {
+      const people = await get('shiftdesk_people?select=user_id,name');
+      INB.names = Object.fromEntries(people.filter(p => CAT_ID.test(str(p?.user_id)) && str(p.name)).map(p => [p.user_id, p.name.slice(0, 40)]));
+      if (!INB.names[sess.uid]) for (const n of [baseName(), baseName() + ' 2', baseName() + ' 3']) if (await saveName(n)) { INB.names[sess.uid] = n; break; }
+    }
     INB.rows = msgs.map(msgRow).filter(Boolean); INB.ok = true; INB.msg = '';
     const mine = INB.rows.filter(m => m.to === sess.uid), fresh = mine.filter(m => !INB.seen.includes(m.id)); INB.seen = mine.map(m => m.id);
-    if (wasOk && fresh.length) toast(fresh.length === 1 ? `New note from ${nameOf(fresh[0].from)}` : `${fresh.length} new notes from your colleagues`);
+    noteCount = mine.length; drawBadge();
+    if (wasOk && fresh.length) { if (!locked) toast(fresh.length === 1 ? `New note from ${nameOf(fresh[0].from)}` : `${fresh.length} new notes from your colleagues`); alertNew(fresh); }
   } catch (e) {
     if (e instanceof AuthError) throw e;
     INB.msg = e instanceof TypeError ? '' : e.message; // offline: what this PC last saw stays
   }
   inbSave(); if (before !== key()) refreshUi();
 }
+// A new note makes a sound and, when Shift Desk is in the background, a pop-up. The pop-up names the sender and never shows the note: anyone at the desk can see it.
+const ALKEY = 'shiftdesk.alert', alertsOn = () => lsGet(ALKEY) !== 0;
+function ding() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
+    [[880, 0], [1175, .14]].forEach(([hz, d]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = hz; o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.12, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .3); o.start(t + d); o.stop(t + d + .32); });
+    setTimeout(() => c.close(), 900);
+  } catch {}
+}
+function alertNew(fresh) {
+  if (!alertsOn()) return;
+  ding();
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus() && !locked)) return;
+  const who = [...new Set(fresh.map(m => nameOf(m.from)))].join(', ');
+  try {
+    const n = new Notification('Shift Desk', {body: fresh.length === 1 ? `${who} sent you a note` : `${fresh.length} new notes from ${who}`, tag: 'shiftdesk-note', icon: 'icons/icon-192.png'});
+    n.onclick = () => { window.focus(); n.close(); if (!locked) { location.hash = '#home'; $('#notes').scrollIntoView({block: 'center'}); } };
+  } catch {}
+}
+setInterval(() => { if (cloudOn && sess && INB.ok && !busy) loadInbox(true).catch(() => {}); }, 20000);
 const sentAt = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}); return ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`; };
 const talkNote = m => {
   const mine = m.from === sess.uid;
@@ -1720,7 +1754,7 @@ const talkNote = m => {
 async function dropNote(m, msg) {
   try {
     await rest(`shiftdesk_messages?id=eq.${m.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
-    INB.rows = INB.rows.filter(x => x.id !== m.id); inbSave(); renderNotes(); toast(msg);
+    INB.rows = INB.rows.filter(x => x.id !== m.id); noteCount = waiting(); drawBadge(); inbSave(); renderNotes(); toast(msg);
   } catch (x) { if (x instanceof AuthError) gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
 }
 function fillSend() { // the list is read again each time the window opens, so a colleague who just signed in is there without waiting
@@ -1766,8 +1800,14 @@ function fillCloud() {
   $('#cloudState').textContent = `Signed in as ${sess?.email || 'your account'}. ${statusText()}.`;
   $('#setLock').value = String(S.lockMin ?? 30);
   $('#setPersonBox').hidden = !INB.ok; $('#setPerson').value = INB.names[sess?.uid] || '';
+  const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+  $('#setAlertBox').hidden = !INB.ok; $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
+  $('#alertNote').textContent = perm === 'denied' ? 'Chrome is blocking pop-ups for Shift Desk. Click the padlock next to the address and allow Notifications.' : perm === 'unsupported' ? 'This browser cannot show pop-ups. The sound and the count still work.'
+    : 'A pop-up shows when Shift Desk is in the background. It names who sent the note and never shows what it says.';
   $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
 }
+$('#setAlert').onchange = e => lsSet(ALKEY, e.target.checked ? 1 : 0);
+$('#btnAllowPop').onclick = async () => { try { await Notification.requestPermission(); } catch {} fillCloud(); };
 $('#btnSyncNow').onclick = async () => { await run(true); toast(statusText()); };
 $('#btnLockNow').onclick = () => { $('#dlg-settings').close(); lock(); };
 $('#btnPin').onclick = () => { $('#dlg-settings').close(); gate('pin-set', '', true); };
