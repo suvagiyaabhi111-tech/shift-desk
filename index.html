@@ -1545,8 +1545,8 @@ function drawPop() {
   if (!pQ.trim()) return closePop();
   const list = found(pQ);
   if (!list.some(r => r.r === pSel)) pSel = list[0]?.r || '';
-  pop.replaceChildren(...(list.length ? [keysRow(list, pSel, pickPop, 12), roomCard(roomNo.get(pSel), pickPop),
-    h('div', {class: 'pop-foot'}, h('button', {class: 'btn sm', type: 'button', onclick: openInRooms}, 'Open in Rooms', ico('arrow-up-right', 14)))]
+  pop.replaceChildren(...(list.length ? [list.length > 1 && keysRow(list, pSel, pickPop, 12), roomCard(roomNo.get(pSel), pickPop),
+    h('div', {class: 'pop-foot'}, h('button', {class: 'btn sm', type: 'button', onclick: openInRooms}, 'Open in Rooms', ico('arrow-up-right', 14)))].filter(Boolean)
     : [h('p', {class: 'muted'}, `No room matches “${pQ.trim()}”`)]));
   pop.hidden = false; rq.setAttribute('aria-expanded', 'true');
 }
@@ -1588,7 +1588,7 @@ function renderRooms() {
   if (!RD) return;
   const list = found(rQ), q = rQ.trim();
   $('#roomsSub').textContent = `${RD.rooms.length} rooms on ${floors.length} floors`;
-  $('#rKeys').replaceChildren(...(list.length ? [keysRow(list, rSel, pickRoom, 60)] : [])); $('#rKeys').hidden = !list.length;
+  $('#rKeys').replaceChildren(...(list.length > 1 ? [keysRow(list, rSel, pickRoom, 60)] : [])); $('#rKeys').hidden = list.length < 2; // one match needs no row of keys
   $('#rNone').hidden = !q || !!list.length; $('#rNone').textContent = `No room matches “${q}”`;
   const room = roomNo.get(rSel);
   $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', 'aria-pressed': String(f === rFloor), onclick: () => { rFloor = f; renderRooms(); }}, String(f))));
