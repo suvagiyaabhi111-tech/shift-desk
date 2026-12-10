@@ -37,6 +37,16 @@ Only the editor changes the list. In the Shared list window the editor also sees
 
 Setting it up (once): in the SQL Editor paste `supabase/catalog.sql`, change `you@example.com` on the last statement to the email you sign in with, and press Run. It is safe to run again. Until then the Shared list window says the list is not set up and nothing else is affected.
 
+## A note for one colleague
+
+In **Handover notes**, **Send** writes a note to one named colleague. It shows in their Notes card as "From <your name>" with a Done button, and nowhere else: not in anyone else's notes, and not in your own saved data. Your other notes stay private to you, as before. While a note waits, you see it under your notes as "Sent to <name>", and the undo button takes it back.
+
+- **Names.** Each person is shown by a name. It starts as the name from the roster ("Who are you" in Shift Desk) or the first part of their login, and each person can change it in Settings, Sync and security. Two people cannot share a name. A colleague appears in the Send list after they have signed in once.
+- **How long a note lives.** Until the person taps Done or you take it back, and never longer than 14 days. After 14 days the database hides it, and it is deleted for real the next time anyone signs in.
+- **Who can read it.** Only the sender and the person it is for (row level security in `supabase/messages.sql`). Nobody can change a note after it is sent. The owner of the Supabase project can still read every row in the Supabase dashboard.
+- **Guest names.** A note travels through the cloud, unlike the room lists in Group envelopes. Keep guest names and card numbers out of notes. The Send window says so, and a card number is cut down to its last four digits.
+- **Setting it up (once):** paste `supabase/messages.sql` into the Supabase SQL Editor and press Run. It is safe to run again. Until then the Send button does not appear and nothing else changes.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.
@@ -44,7 +54,7 @@ Each PC remembers what the last sync looked like, so when two PCs changed differ
 ## Setting it up (once)
 
 1. Create a free project at supabase.com (the Sydney region is nearest for Australia).
-2. SQL Editor: paste all of `supabase/schema.sql` and press Run. For colleagues and the shared list also run `supabase/catalog.sql` (see below). Supabase warns about "destructive operations" because the file starts with `drop policy if exists` lines; on a new project they remove nothing.
+2. SQL Editor: paste all of `supabase/schema.sql` and press Run. For colleagues and the shared list also run `supabase/catalog.sql` and `supabase/messages.sql` (see below). Supabase warns about "destructive operations" because the file starts with `drop policy if exists` lines; on a new project they remove nothing.
 3. Authentication, Users, Add user: your email and a long password, with Auto Confirm User ticked.
 4. Authentication, Sign In / Providers: turn off "Allow new users to sign up".
 5. Project Settings, API Keys: copy the Project URL and the publishable key into `cloud-config.js`.
