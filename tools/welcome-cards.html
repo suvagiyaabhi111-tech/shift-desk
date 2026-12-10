@@ -3,6 +3,7 @@
 <head>
 <!-- Added for Shift Desk: this page may not make any network request, so nothing typed or loaded here can be sent out. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <script src="shiftdesk.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Novotel Perth Langley - VIP Welcome Cards Generator</title>
@@ -255,6 +256,35 @@
             .handwritten-space span { display: none; }
             .salutation, .message-body, .signature-area { background: transparent; cursor: default; }
         }
+    </style>
+    <!-- Added for Shift Desk: the same colours, type and corners as Shift Desk. The card itself and its printing are untouched. -->
+    <link rel="stylesheet" href="shiftdesk.css">
+    <style id="sd-theme">
+        :root:root:root { --novotel-blue: var(--primary); --novotel-accent: var(--accent); --bg-gray: var(--bg); --line-strong: var(--line-2); }
+        body { font-family: var(--font); }
+        .card-a5 { font-family: 'Montserrat', sans-serif; } /* the card keeps its own type, on screen and on paper */
+        @media screen {
+            .navbar { height: 56px; background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); }
+            .nav-brand { font: 500 16px/24px var(--font); color: var(--text); }
+            .nav-brand .ico { color: var(--text-2); }
+            .nav-tabs { height: auto; align-self: center; padding: 4px; border-radius: 12px; background: var(--raised); }
+            .tab-btn { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; color: var(--text-2); }
+            .tab-btn:hover { color: var(--text); background: transparent; }
+            .tab-btn.active { color: var(--text); background: var(--surface); box-shadow: var(--sh-1); border: 0; }
+            .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+            .nav-hotel { color: var(--text-3); opacity: 1; }
+            label { font-size: 13px; line-height: 16px; color: var(--text-2); }
+            input, select { height: 36px; }
+            input:focus-visible, select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+            .btn { height: 36px; font-size: 14px; }
+            .btn-primary:hover { background: var(--primary-hover); }
+            .btn-primary { background: var(--primary); color: var(--on-primary); }
+            .btn-danger { color: var(--danger); border-color: var(--line-2); }
+            .btn-danger:hover, .btn-icon:hover { background: var(--danger-bg); color: var(--danger); }
+            .preview-area { background: var(--raised); }
+        }
+    </style>
+    <style>
     </style>
 </head>
 <body>

@@ -1215,6 +1215,7 @@ function renderBar() {
   $('#logo').hidden = !S.logo; if (S.logo) $('#logo').src = S.logo;
   if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
   $$('#segTheme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.theme)));
+  toolsTheme();
 }
 function fillSettings() {
   $('#setName').value = S.name; $('#setOff').value = S.offCodes;
@@ -1613,6 +1614,9 @@ function showTool(file) { // a tool loads when its tab is first opened and then 
   }
   for (const [k, f] of toolFrames) f.hidden = k !== file;
 }
+// The tools follow Shift Desk's light or dark setting. Opened from a file on this PC they cannot read this page, so they are told by message instead.
+function toolsTheme(only) { for (const f of toolFrames.values()) if (!only || f.contentWindow === only) f.contentWindow?.postMessage({shiftdeskTheme: document.documentElement.dataset.theme || ''}, '*'); }
+addEventListener('message', e => { if (e.data?.shiftdeskHello) toolsTheme(e.source); });
 
 /* ----- wiring ----- */
 $('#btnAdd').onclick = () => openItemDlg();

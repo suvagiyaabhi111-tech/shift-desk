@@ -1,4 +1,4 @@
-Fonts embedded in index.html
+Fonts embedded in index.html, and the same two files in tools/fonts/
 
 === Figtree ===
 Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree) Figtree-Italic[wght].ttf: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)

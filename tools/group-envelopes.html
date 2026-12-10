@@ -3,6 +3,7 @@
 <head>
 <!-- Added for Shift Desk: this page may not make any network request, so nothing typed or loaded here can be sent out. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="shiftdesk.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -331,6 +332,37 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
   #print-root{display:block!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.print-test #print-root .page:not(:first-child){display:none!important}
+}
+</style>
+<!-- Added for Shift Desk: the same colours, type and corners as Shift Desk. The printed envelope is untouched. -->
+<link rel="stylesheet" href="shiftdesk.css">
+<style id="sd-theme">
+:root:root:root{
+  --desk:var(--bg);--panel:var(--surface);--field:var(--surface);--hover:var(--raised);
+  --ink:var(--text);--ink-2:var(--text-2);--ink-3:var(--text-3);
+  --warn:var(--warn-text);--warn-soft:var(--warn-bg);--danger-soft:var(--danger-bg);
+  --accent-hover:var(--primary-hover);--scrim:color-mix(in srgb,var(--bg) 82%,transparent);
+  --ui:var(--font);--brand:var(--font);--topbar:56px;
+}
+.in-app #btn-theme{display:none}
+@media screen{
+  .brand h1,.sec h2,.count strong,.source .title,.lb-head h3,.dlg h2,.set-head h2,.tab-panel h3,.drop div{font-weight:500}
+  .brand h1{font-size:16px;line-height:24px}
+  .brand p{margin-top:0}
+  .brand svg{color:var(--text-2)}
+  .off-label,.status-chip,.line-lbl{font-weight:500}
+  .seq,.tag input{font-family:var(--mono);font-weight:500}
+  .btn{font-weight:500;font-size:14px}
+  .btn.primary{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+  .btn.primary:hover:not(:disabled){background:var(--primary-hover);border-color:transparent}
+  .btn.link{color:var(--accent);font-weight:500}
+  .btn.sm{height:28px;border-radius:8px}
+  .input,.name-in,.tag input,.source,.logo-tile,.thumb{border-radius:8px}
+  .field>.lbl,.toolbar label.sort,.toolbar .lbl-inline{font-weight:500}
+  .adder summary{font-weight:500}
+  .seg input:checked+span{background:var(--accent-soft);color:var(--accent)}
+  .seg span{font-weight:500}
+  .switch{font-weight:500}
 }
 </style>
 <style id="page-style">@page{size:220mm 110mm;margin:0}</style>
@@ -1275,6 +1307,7 @@ function infoTitle(item) {
    Rendering the app
    ===================================================================== */
 function applyTheme() {
+  if (document.documentElement.classList.contains('in-app')) return; // inside Shift Desk the theme comes from Shift Desk (shiftdesk.js)
   const t = S.settings.theme;
   if (t === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
