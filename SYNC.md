@@ -9,6 +9,12 @@ Shift Desk can keep one shared copy of your data so that a change on one PC show
 - A small cloud mark in the top band shows **Saved**, **Syncing**, **Offline** (changes are kept on the PC and sync when the connection returns) or **Not synced** (hover or click for the reason).
 - If you open Shift Desk on a PC that already has its own shortcuts and your cloud copy has some too, it asks once: combine both (recommended, deletes nothing), use the cloud copy, or replace the cloud copy with this PC.
 
+## What is in the shared copy
+
+Shortcuts, tasks, notes, the roster, the team name and logo, and the shortcut icon images. The Group envelopes tool adds its saved groups (name, keywords, the envelope text lines and which logo) and its logo library, so every PC has the same designs.
+
+**Never in the shared copy:** guest names, the room lists saved inside envelope groups, printer alignment and print direction, and every other tool setting. Those stay in the browser on that PC. Group names, keywords and envelope text are typed by you and do go into the shared copy, so keep guest names out of them. A logo over 400 KB (1.2 MB for all logos together) stays on the PC it was added on, and the tool says so.
+
 ## How it is protected
 
 - **The password protects the cloud copy.** The database refuses every request that is not signed in as you (row level security, see `supabase/schema.sql`). Nobody else can read or change your row, and nobody can delete it through the web.
@@ -16,7 +22,7 @@ Shift Desk can keep one shared copy of your data so that a change on one PC show
 - **Nothing secret is in this repository.** `cloud-config.js` holds the project address and the publishable key, both public by design. Never put a secret or `service_role` key in it.
 - **Encrypted in transit.** Everything goes over HTTPS, and Supabase encrypts stored data.
 - **The page may only talk to itself and Supabase.** A content security policy in `index.html` blocks connections anywhere else.
-- **Anything arriving from the cloud or from an imported backup is checked** like typed input: no `javascript:` links, only normal images, every entry its own id.
+- **Anything arriving from the cloud or from an imported backup is checked** like typed input: no `javascript:` links, only normal images, every entry its own id. Envelope logos may also be SVG files, which are only ever shown as a picture.
 - **Card guard.** Notes, tasks and shortcut names cannot hold a payment card number. A 13 to 19 digit number that passes the card check-digit test is cut down to its last four digits as you type, and the same is done to anything already saved, imported or arriving from the cloud. A long reference number can occasionally be masked by mistake. Still keep card numbers and security codes out of Shift Desk.
 
 ## Joining two PCs that both changed things

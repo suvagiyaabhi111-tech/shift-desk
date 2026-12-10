@@ -746,8 +746,10 @@ function parseList(text) {
 // Cloud sync. The shared data is a few lists plus a few settings. After each sync a snapshot of short hashes is kept, so the next
 // merge can tell who changed what: a change made on one PC is kept, a delete made on one PC is kept, and when both PCs
 // changed the same entry this PC wins. Settings that only matter to one PC (theme, window, lock time) are never shared.
-const SHARED = ['items', 'todos', 'notes', 'roster', 'me', 'name', 'logo', 'offCodes', 'resetHour'];
-const LISTS = ['items', 'todos', 'notes'];
+// The group envelopes tool keeps its saved designs and logos here so they follow the account to every PC. Never room lists, guest names or printer settings.
+const ENV = ['envGroups', 'envLogos'];
+const SHARED = ['items', 'todos', 'notes', 'roster', 'me', 'name', 'logo', 'offCodes', 'resetHour', ...ENV];
+const LISTS = ['items', 'todos', 'notes', ...ENV];
 const sharedOf = s => Object.fromEntries(SHARED.map(k => [k, s[k]]));
 const hashOf = v => { // cyrb53: short and fast, and not for secrets
   const s = JSON.stringify(v) ?? ''; let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -811,6 +813,7 @@ function maskCards(text) {
 }
 // Whatever arrives from the cloud or from a backup file gets the same checks as typing: no javascript: links, no odd images, every entry its own id.
 const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const ENV_IMG = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/, ENV_ONE = 4e5, ENV_ROOM = 12e5; // envelope logos: one image up to 400 KB of text, all together 1.2 MB
 const str = v => typeof v === 'string' ? v : '';
 function cleanShared(j, defaults) {
   j = j && typeof j === 'object' ? j : {};
@@ -831,7 +834,16 @@ function cleanShared(j, defaults) {
       shifts: Object.fromEntries(Object.entries(p.shifts && typeof p.shifts === 'object' ? p.shifts : {}).filter(([d, v]) => dates.includes(d) && typeof v === 'string'))}));
     if (dates.length && people.length) roster = {raw: str(r.raw), dates, people, at: str(r.at)};
   }
-  return {items, todos, notes, roster, me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
+  const t = (v, n) => maskCards(str(v).slice(0, n)).text, n = (v, d) => Number.isFinite(v) ? v : d;
+  const design = d => { d = d && typeof d === 'object' ? d : {}; // only the design's own fields: nothing else (a room list, a name) can ride along
+    const lines = (Array.isArray(d.customLines) ? d.customLines : []).filter(l => l && typeof l.id === 'string' && l.id).slice(0, 3).map(l => ({id: l.id.slice(0, 40), label: t(l.label, 60)}));
+    return {logoId: typeof d.logoId === 'string' ? d.logoId.slice(0, 40) : null, logoScale: n(d.logoScale, 100), logoAlign: ['left', 'center', 'right'].includes(d.logoAlign) ? d.logoAlign : 'center',
+      roomLabel: t(d.roomLabel, 60), showName: d.showName !== false, nameLabel: t(d.nameLabel, 60), nameStyle: ['tfl', 'fl', 'tl', 'LF'].includes(d.nameStyle) ? d.nameStyle : 'tfl', extraLine: t(d.extraLine, 200), customLines: lines}; };
+  const envGroups = list('envGroups').slice(0, 100).map(g => ({id: withId(g), name: t(g.name, 120) || 'Group', keywords: t(g.keywords, 300), design: design(g.design), updated: n(g.updated, 0)}));
+  let room = ENV_ROOM; // images total no more than this, so every save stays light
+  const envLogos = list('envLogos').slice(0, 30).filter(l => ENV_IMG.test(l.dataUrl || '') && l.dataUrl.length <= ENV_ONE && (room -= l.dataUrl.length) >= 0)
+    .map(l => ({id: withId(l), name: t(l.name, 120) || 'Logo', dataUrl: l.dataUrl, w: n(l.w, 600), h: n(l.h, 200), added: n(l.added, 0)}));
+  return {items, todos, notes, roster, envGroups, envLogos, me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
     offCodes: typeof j.offCodes === 'string' ? j.offCodes : defaults.offCodes, resetHour: Number.isInteger(j.resetHour) && j.resetHour >= 0 && j.resetHour < 24 ? j.resetHour : defaults.resetHour};
 }
 // Rooms. What a room card shows, as [label, icon, stands out, room it opens]. The last two are optional.
@@ -896,7 +908,7 @@ const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = set
 const CLOUD = window.SHIFTDESK_CLOUD || {}; // set in cloud-config.js. Empty means Shift Desk keeps everything in this browser, as before
 const cloudOn = /^https:\/\/[a-z0-9.-]+$/i.test(CLOUD.url || '') && !!CLOUD.key;
 const KEY = 'shiftdesk.v1';
-const blank = () => ({items: [], todos: [], notes: [], roster: null, me: '', name: '', logo: '', theme: 'auto',
+const blank = () => ({items: [], todos: [], notes: [], roster: null, envGroups: [], envLogos: [], me: '', name: '', logo: '', theme: 'auto',
   offCodes: 'OFF, O, RDO, AL, SL, PH, LV, LEAVE, X, -', resetHour: 6, lastBackup: '', showOff: false, showPast: false, fit: true, lockMin: 30});
 const DEF = {offCodes: blank().offCodes, resetHour: 6, me: '', name: '', logo: '', roster: null};
 let S = blank(), storageOk = true, editing = false, selDay = '', viaTouched = false;
@@ -1259,11 +1271,13 @@ $('#impFile').onchange = async e => {
   let j; try { j = JSON.parse(await f.text()); } catch { return toast('That file is not a Shift Desk backup'); }
   if (!j || !Array.isArray(j.items)) return toast('That file is not a Shift Desk backup');
   if (!await confirmBox('Replace your data?', cloudOn ? 'Importing replaces everything in Shift Desk: shortcuts, tasks, notes, roster and settings, on this PC and in your cloud copy, so your other PCs get it too.' : 'Importing replaces everything in Shift Desk on this PC: shortcuts, tasks, notes, roster and settings.', 'Replace')) return;
+  const was = S;
   S = Object.assign(blank(), cleanShared(j, DEF)); // a file from outside gets the same checks as typing: no javascript: links, no odd images, every entry its own id
   if (['auto', 'light', 'dark'].includes(j.theme)) S.theme = j.theme;
   for (const k of ['showOff', 'showPast', 'fit']) if (typeof j[k] === 'boolean') S[k] = j[k];
   S.lastBackup = str(j.lastBackup);
-  save(); $('#dlg-settings').close(); renderAll(); toast('Backup imported');
+  for (const k of ENV) if (!(k in j)) S[k] = was[k]; // a backup from before envelope designs existed leaves them alone
+  save(); toolsEnv(); $('#dlg-settings').close(); renderAll(); toast('Backup imported');
 };
 $('#setName').oninput = e => { S.name = e.target.value.trim(); saveSoon(); renderBar(); };
 $('#setOff').oninput = e => { S.offCodes = e.target.value; saveSoon(); renderToday(); renderRoster(); };
@@ -1416,7 +1430,7 @@ const uiBusy = () => !!$('dialog[open]') || typing();
 function refreshUi() { if (locked) return; if (uiBusy()) { uiStale = true; return; } uiStale = false; renderAll(); }
 const done = () => setTimeout(() => { if (locked) return; if (pullLater && !uiBusy()) run(true); if (uiStale && !uiBusy()) refreshUi(); }, 0);
 document.addEventListener('focusout', done); document.addEventListener('close', done, true);
-function applyShared(o) { for (const k of SHARED) S[k] = o[k]; regroup(); save(); refreshUi(); }
+function applyShared(o) { for (const k of SHARED) S[k] = o[k]; regroup(); save(); refreshUi(); toolsEnv(); }
 function remember(version, remote, dirty) { meta = {uid: sess?.uid || meta.uid, version, dirty, base: snapshot(remote), sent: hashOf(remote)}; lsSet(MKEY, meta); }
 afterSave = () => {
   if (!cloudOn || locked || !sess) return;
@@ -1429,6 +1443,7 @@ const askFirst = (loc, rem) => new Promise(res => {
   d.returnValue = ''; // Esc counts as the safe choice, combine
   setSync('choose'); d.showModal(); d.addEventListener('close', () => res(d.returnValue || 'merge'), {once: true});
 });
+const withEnv = (remote, raw) => { for (const k of ENV) if (!raw || !Array.isArray(raw[k])) remote[k] = S[k]; return remote; }; // a copy saved by an older version has no envelope keys: unknown, not deleted
 async function firstSync() { // this PC has not met the cloud copy yet
   const got = await rest('shiftdesk_state?select=data,version'), row = got.data?.[0], local = sharedOf(S);
   if (!row) {
@@ -1436,7 +1451,7 @@ async function firstSync() { // this PC has not met the cloud copy yet
     if (ins.status === 409) return firstSync(); // it was created a moment ago from another PC
     return remember(ins.data[0].version, local, false);
   }
-  const remote = cleanShared(row.data, DEF), empty = !S.items.length && !S.todos.length && !S.notes.length && !S.roster;
+  const remote = withEnv(cleanShared(row.data, DEF), row.data), empty = !S.items.length && !S.todos.length && !S.notes.length && !S.roster;
   const nothing = x => !x.items.length && !x.todos.length && !x.notes.length && !x.roster;
   const how = empty || hashOf(local) === hashOf(remote) ? 'cloud' : nothing(remote) ? 'merge' : await askFirst(local, remote); // only ask when both sides have something
   if (how === 'local') remember(row.version, remote, true);
@@ -1449,7 +1464,7 @@ async function pull() { // fetch the cloud copy if it moved, and join it with wh
   if (v == null) { meta.version = 0; lsSet(MKEY, meta); return firstSync(); } // the cloud copy is gone: save this PC's copy as the new one
   if (v === meta.version) { pullLater = false; return; }
   const row = (await rest('shiftdesk_state?select=data,version')).data?.[0]; if (!row) return;
-  const remote = cleanShared(row.data, DEF);
+  const remote = withEnv(cleanShared(row.data, DEF), row.data);
   if (!meta.dirty && meta.base) { // nothing to keep from this PC: take the cloud copy as it is
     if (uiBusy()) { pullLater = true; return; } // not while someone is typing or has a window open
     pullLater = false; remember(row.version, remote, false); applyShared(remote);
@@ -1616,7 +1631,16 @@ function showTool(file) { // a tool loads when its tab is first opened and then 
 }
 // The tools follow Shift Desk's light or dark setting. Opened from a file on this PC they cannot read this page, so they are told by message instead.
 function toolsTheme(only) { for (const f of toolFrames.values()) if (!only || f.contentWindow === only) f.contentWindow?.postMessage({shiftdeskTheme: document.documentElement.dataset.theme || ''}, '*'); }
-addEventListener('message', e => { if (e.data?.shiftdeskHello) toolsTheme(e.source); });
+// Group envelopes keeps its designs and logos in Shift Desk's own data, so they sync like everything else. It sends them on every change and is sent the current copy when it opens and after every sync.
+function toolsEnv(only) { const w = toolFrames.get('group-envelopes')?.contentWindow; if (w && (!only || w === only)) w.postMessage({shiftdeskEnv: {groups: S.envGroups, logos: S.envLogos}}, '*'); }
+function saveEnv(p) {
+  const c = cleanShared({envGroups: p?.groups, envLogos: p?.logos}, DEF);
+  S.envGroups = c.envGroups; S.envLogos = c.envLogos; save(); toolsEnv(); // the answer lets the tool see what was kept
+}
+addEventListener('message', e => {
+  if (e.data?.shiftdeskHello) { toolsTheme(e.source); toolsEnv(e.source); }
+  else if (e.data?.shiftdeskEnvSave && !locked && e.source && e.source === toolFrames.get('group-envelopes')?.contentWindow) saveEnv(e.data.shiftdeskEnvSave);
+});
 
 /* ----- wiring ----- */
 $('#btnAdd').onclick = () => openItemDlg();
