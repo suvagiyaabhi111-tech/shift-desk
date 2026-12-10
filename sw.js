@@ -1,7 +1,7 @@
 // Lets Shift Desk open with no connection once it has been opened online. Used only when the app is served from a web address.
 // shortcut: network first, so on a very slow connection the page waits for the network before it falls back to the saved copy. Add a timeout if that bites.
-const CACHE = 'shift-desk-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cloud-config.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const CACHE = 'shift-desk-v3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'cloud-config.js', 'rooms-data.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting())));
