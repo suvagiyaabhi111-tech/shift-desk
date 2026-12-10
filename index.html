@@ -211,6 +211,10 @@ select.field{padding-right:8px}
 .note:focus-within{outline:2px solid var(--accent)}
 .note textarea{display:block;width:100%;min-height:44px;max-height:240px;padding:4px 0;border:0;outline:0;resize:none;background:transparent;color:var(--text);field-sizing:content}
 .note-foot{display:flex;align-items:center;justify-content:space-between}
+.note.in{box-shadow:inset 3px 0 0 var(--accent)}
+.note.out{color:var(--text-2)}
+.note-from{margin-bottom:4px;font-size:13px;line-height:16px;color:var(--text-2)}
+.note-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* roster */
 .rctl{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
@@ -513,6 +517,16 @@ button.pc:hover{background:var(--raised)}
   <div class="dlg-foot"><button class="btn" id="btnSharedNew" type="button" data-ico="plus" hidden>New shared link</button><button class="btn primary" type="button" data-close>Done</button></div>
 </div></dialog>
 
+<dialog id="dlg-send" aria-labelledby="sendTitle"><form id="formSend" class="dlg" novalidate>
+  <h2 id="sendTitle">Send a note</h2>
+  <p class="muted">Only the person you choose can read it. It is deleted when they tap Done, or after 14 days. Keep guest names and card numbers out of it.</p>
+  <p class="muted" id="sendNone" hidden>No colleague has signed in yet. Each colleague shows up here after they sign in once.</p>
+  <div id="sendToBox"><label class="lbl" for="sendTo">To</label><select class="field" id="sendTo"></select></div>
+  <div id="sendBodyBox"><label class="lbl" for="sendBody">Note</label><textarea class="field" id="sendBody" rows="5" maxlength="1000" placeholder="Write a note"></textarea></div>
+  <p id="sendErr" class="err" role="alert"></p>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnSendGo">Send</button></div>
+</form></dialog>
+
 <dialog id="dlg-paste" aria-labelledby="pasteTitle"><form id="formPaste" class="dlg" novalidate>
   <h2 id="pasteTitle">Paste a list</h2>
   <p class="muted">One shortcut per line: name | web link or path | group. The group is optional. Rows copied from Excel work too.</p>
@@ -564,6 +578,7 @@ button.pc:hover{background:var(--raised)}
   <div class="sec" id="secCloud" hidden><h3>Sync and security</h3>
     <p class="muted" id="cloudState"></p>
     <div class="sec-actions"><button class="btn" type="button" id="btnSyncNow" data-ico="refresh-cw">Sync now</button><button class="btn" type="button" id="btnLockNow" data-ico="lock">Lock now</button><button class="btn" type="button" id="btnPin">Change PIN</button></div>
+    <div id="setPersonBox" hidden><label class="lbl" for="setPerson">Name your colleagues see</label><input class="field" id="setPerson" autocomplete="off" maxlength="40"></div>
     <div><label class="lbl" for="setLock">Lock again after no activity for</label>
       <select class="field" id="setLock" style="width:auto"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
     <div class="sec-actions"><button class="btn" type="button" id="btnSignOut">Sign out of this PC</button><button class="btn" type="button" id="btnSignOutAll">Sign out everywhere</button></div>
@@ -1181,20 +1196,20 @@ function renderTasks() {
 /* ----- notes ----- */
 function renderNotes() {
   const box = $('#notes'); box.replaceChildren();
+  const talk = cloudOn && sess ? INB.rows.filter(m => m.to === sess.uid || m.from === sess.uid) : [];
   box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Handover notes'),
-    h('button', {class: 'btn sm', type: 'button', onclick: () => { S.notes.unshift({id: uid(), text: '', at: new Date().toISOString()}); save(); renderNotes(); $('#notes textarea').focus(); }}, ico('plus'), 'New note')));
-  if (!S.notes.length) return box.append(h('p', {class: 'muted'}, 'No notes yet'));
-  box.append(h('div', {class: 'notes'}, S.notes.map(n => {
+    h('span', {class: 'sec-actions'},
+      cloudOn && INB.ok && h('button', {class: 'btn sm', type: 'button', onclick: openSend}, ico('mail'), 'Send'),
+      h('button', {class: 'btn sm', type: 'button', onclick: () => { S.notes.unshift({id: uid(), text: '', at: new Date().toISOString()}); save(); renderNotes(); $('#notes textarea').focus(); }}, ico('plus'), 'New note'))));
+  if (!S.notes.length && !talk.length) return box.append(h('p', {class: 'muted'}, 'No notes yet'));
+  box.append(h('div', {class: 'notes'}, talk.map(talkNote), S.notes.map(n => {
     const meta = h('span', {class: 'meta'}, stamp(n.at));
     return h('div', {class: 'note'},
       h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } n.text = card.text; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
       h('div', {class: 'note-foot'}, meta, h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
   })));
 }
-function stamp(iso) {
-  const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
-  return 'Edited ' + (ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`);
-}
+function stamp(iso) { return 'Edited ' + sentAt(iso); }
 
 /* ----- roster ----- */
 const PROMPT = () => `Read the attached roster image and write it out as a CSV table.
@@ -1365,7 +1380,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The ${path.split('?')[0]} table is missing. Run the files in the supabase folder (schema.sql, then catalog.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1425,7 +1440,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat();
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox();
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -1519,7 +1534,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) await loadCatalog(); // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadInbox(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -1653,11 +1668,96 @@ $('#sharedQ').addEventListener('input', renderShared);
 $('#btnSharedNew').onclick = () => openItemDlg(null, true);
 $('#btnShareSel').onclick = shareTiles;
 
+/* ----- notes sent to one colleague ----- */
+// A note goes to the cloud, not into your own saved data. Only the sender and the one person it is for can read it, for 14 days: the database hides it then
+// and deletes it when anyone signs in. The person it is for clears it with Done, and the sender can take it back. shortcut: the last 100 notes are read about once a minute.
+const IKEY = 'shiftdesk.inbox';
+const noInbox = () => ({rows: [], names: {}, seen: [], uid: '', ok: false, msg: ''});
+const msgRow = m => {
+  const at = str(m.created_at ?? m.at), from = str(m.from_id ?? m.from), to = str(m.to_id ?? m.to), body = maskCards(str(m.body).slice(0, 1000)).text;
+  return CAT_ID.test(str(m.id)) && CAT_ID.test(from) && CAT_ID.test(to) && body.trim() && Number.isFinite(Date.parse(at)) ? {id: m.id, from, to, body, at} : null;
+};
+let INB = {...noInbox(), ...(cloudOn ? lsGet(IKEY) : null), msg: ''}, purgedFor = '';
+INB.rows = (Array.isArray(INB.rows) ? INB.rows : []).map(msgRow).filter(Boolean);
+INB.names = Object.fromEntries(Object.entries(INB.names && typeof INB.names === 'object' ? INB.names : {}).filter(([k, v]) => CAT_ID.test(k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 40)]));
+INB.seen = (Array.isArray(INB.seen) ? INB.seen : []).filter(x => typeof x === 'string').slice(0, 200);
+const inbSave = () => lsSet(IKEY, {rows: INB.rows, names: INB.names, seen: INB.seen, uid: INB.uid, ok: INB.ok});
+const nameOf = id => INB.names[id] || 'A colleague';
+const baseName = () => { const b = maskCards((S.me || (sess?.email || '').split('@')[0] || 'Me').trim().slice(0, 36)).text.trim() || 'Me'; return b.charAt(0).toUpperCase() + b.slice(1); };
+async function saveName(name) { // false when a colleague already uses it
+  const res = await rest('shiftdesk_people?on_conflict=user_id&select=user_id', {method: 'POST', body: {name}, prefer: 'resolution=merge-duplicates,return=representation'});
+  return res.status !== 409 && !!res.data?.length;
+}
+async function loadInbox() {
+  const key = () => JSON.stringify([INB.rows, INB.names, INB.ok, INB.msg]), before = key();
+  try {
+    if (INB.uid !== sess.uid) INB = {...noInbox(), uid: sess.uid};
+    const wasOk = INB.ok, get = async q => { const r = (await rest(q)).data; if (!Array.isArray(r)) throw new Error('The cloud answered in an unexpected way'); return r; };
+    if (purgedFor !== sess.uid) { await rest('rpc/shiftdesk_purge', {method: 'POST', body: {}}); purgedFor = sess.uid; }
+    const people = await get('shiftdesk_people?select=user_id,name'), msgs = await get('shiftdesk_messages?select=id,from_id,to_id,body,created_at&order=created_at.desc&limit=100');
+    INB.names = Object.fromEntries(people.filter(p => CAT_ID.test(str(p?.user_id)) && str(p.name)).map(p => [p.user_id, p.name.slice(0, 40)]));
+    if (!INB.names[sess.uid]) for (const n of [baseName(), baseName() + ' 2', baseName() + ' 3']) if (await saveName(n)) { INB.names[sess.uid] = n; break; }
+    INB.rows = msgs.map(msgRow).filter(Boolean); INB.ok = true; INB.msg = '';
+    const mine = INB.rows.filter(m => m.to === sess.uid), fresh = mine.filter(m => !INB.seen.includes(m.id)); INB.seen = mine.map(m => m.id);
+    if (wasOk && fresh.length) toast(fresh.length === 1 ? `New note from ${nameOf(fresh[0].from)}` : `${fresh.length} new notes from your colleagues`);
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    INB.msg = e instanceof TypeError ? '' : e.message; // offline: what this PC last saw stays
+  }
+  inbSave(); if (before !== key()) refreshUi();
+}
+const sentAt = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}); return ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`; };
+const talkNote = m => {
+  const mine = m.from === sess.uid;
+  return h('div', {class: 'note ' + (mine ? 'out' : 'in')},
+    h('div', {class: 'note-from'}, mine ? `Sent to ${nameOf(m.to)}` : `From ${nameOf(m.from)}`),
+    h('p', {class: 'note-body'}, m.body),
+    h('div', {class: 'note-foot'}, h('span', {class: 'meta'}, mine ? `${sentAt(m.at)}, waiting for Done` : sentAt(m.at)),
+      mine ? h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Take back the note to ${nameOf(m.to)}`, title: 'Take it back', onclick: () => dropNote(m, 'Note taken back')}, ico('undo-2'))
+        : h('button', {class: 'btn ghost sm', type: 'button', onclick: () => dropNote(m, 'Note cleared')}, ico('check'), 'Done')));
+};
+async function dropNote(m, msg) {
+  try {
+    await rest(`shiftdesk_messages?id=eq.${m.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
+    INB.rows = INB.rows.filter(x => x.id !== m.id); inbSave(); renderNotes(); toast(msg);
+  } catch (x) { if (x instanceof AuthError) gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+}
+function openSend() {
+  const others = Object.entries(INB.names).filter(([id]) => id !== sess.uid).sort((a, b) => a[1].localeCompare(b[1]));
+  $('#sendTo').replaceChildren(h('option', {value: ''}, 'Choose a person'), ...others.map(([id, n]) => h('option', {value: id}, n))); // no one is picked for you, so a note cannot go to the wrong person by default
+  $('#sendNone').hidden = others.length > 0; $('#sendToBox').hidden = $('#sendBodyBox').hidden = !others.length; $('#btnSendGo').disabled = !others.length;
+  $('#sendBody').value = ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(others.length ? '#sendTo' : '#btnSendGo').focus();
+}
+$('#sendBody').addEventListener('input', e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } });
+$('#formSend').addEventListener('submit', async e => {
+  e.preventDefault(); const to = $('#sendTo').value, btn = $('#btnSendGo'), err = m => { $('#sendErr').textContent = m; };
+  const card = maskCards($('#sendBody').value.trim()), body = card.text.trim().slice(0, 1000);
+  if (!INB.names[to]) return err('Choose who it is for'); if (!body) return err('Write the note first'); if (card.hit) cardToast();
+  btn.disabled = true;
+  try {
+    const res = await rest('shiftdesk_messages?select=id,from_id,to_id,body,created_at', {method: 'POST', body: {to_id: to, body}, prefer: 'return=representation'}), row = msgRow(res.data?.[0] || {});
+    if (!row) throw new Error('The cloud did not accept that note');
+    INB.rows.unshift(row); inbSave(); $('#dlg-send').close(); renderNotes(); toast(`Sent to ${nameOf(to)}`);
+  } catch (x) {
+    if (x instanceof AuthError) { $('#dlg-send').close(); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); }
+    else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message);
+  } finally { btn.disabled = false; }
+});
+$('#setPerson').onchange = async e => {
+  const n = maskCards(e.target.value.trim().slice(0, 40)).text.trim();
+  if (!n) { e.target.value = INB.names[sess.uid] || ''; return; }
+  try {
+    if (await saveName(n)) { INB.names[sess.uid] = n; inbSave(); renderNotes(); toast(`Colleagues now see you as ${n}`); }
+    else { e.target.value = INB.names[sess.uid] || ''; toast('A colleague already uses that name. Choose another'); }
+  } catch (x) { toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+};
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
   $('#cloudState').textContent = `Signed in as ${sess?.email || 'your account'}. ${statusText()}.`;
   $('#setLock').value = String(S.lockMin ?? 30);
+  $('#setPersonBox').hidden = !INB.ok; $('#setPerson').value = INB.names[sess?.uid] || '';
   $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
 }
 $('#btnSyncNow').onclick = async () => { await run(true); toast(statusText()); };
@@ -1670,7 +1770,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
