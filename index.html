@@ -73,19 +73,10 @@ a{color:inherit}
 
 /* band */
 .bar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff}
-.bar-in{max-width:1600px;margin:0 auto;height:56px;padding:0 32px;display:flex;align-items:center;gap:24px}
-/* the sections sit in a column down the left, so the band keeps only the search and the small status buttons */
-:root{--side:216px}
-body{padding-left:var(--side)}
-.side{position:fixed;inset:0 auto 0 0;z-index:21;display:flex;flex-direction:column;width:var(--side);padding:0 12px 16px;background:var(--brand);color:#fff;overflow-y:auto;border-right:1px solid rgb(255 255 255/.08)}
-.side :focus-visible{outline-color:#fff}
-.side .brand{flex:none;height:56px;padding:0 12px;min-width:0}
-.side #brandName{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.side .logo{max-width:100%}
+.bar-in{max-width:1440px;margin:0 auto;height:56px;padding:0 32px;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:500;font-size:17px;line-height:1}
 .logo{height:32px;padding:4px 8px;border-radius:8px;background:#fff}
-.tabs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.tabs-label{margin:20px 0 4px;padding:0 12px;font:500 12px/16px var(--font);color:rgb(255 255 255/.56)}
+.tabs{display:flex;gap:4px}
 .tab{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;color:rgb(255 255 255/.72);text-decoration:none;font-weight:500;transition:color .15s var(--ease),background-color .15s var(--ease)}
 .tab:hover{color:#fff;background:rgb(255 255 255/.08)}
 .tab[aria-current="page"]{color:#fff;background:rgb(255 255 255/.14)}
@@ -96,7 +87,7 @@ body{padding-left:var(--side)}
 .on-bar:hover{background:rgb(255 255 255/.12);color:#fff}
 
 /* page */
-.wrap{max-width:1600px;margin:0 auto;padding:32px}
+.wrap{max-width:1440px;margin:0 auto;padding:32px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
 h1{font:500 28px/32px var(--font)}
 .sub{margin-top:4px;color:var(--text-2)}
@@ -260,7 +251,7 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .choices{display:flex;flex-direction:column;gap:8px}
 .choices .btn{justify-content:flex-start;height:auto;min-height:36px;padding:8px 12px;white-space:normal;text-align:left}
-body.locked .side,body.locked .bar,body.locked main,body.locked #tools,body.locked #storeWarn{display:none}
+body.locked .bar,body.locked main,body.locked #tools,body.locked #storeWarn{display:none}
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}
 .gate-card{display:flex;flex-direction:column;gap:16px;width:min(380px,100%);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-2)}
 .gate-brand{display:flex;align-items:center;gap:12px;font-weight:500;font-size:17px;line-height:1}
@@ -276,7 +267,7 @@ body.locked .side,body.locked .bar,body.locked main,body.locked #tools,body.lock
 .sbox input{padding-left:36px}
 .keycap{position:absolute;right:8px;top:8px;display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--line-2);border-radius:4px;font:400 12px/16px var(--mono);color:var(--text-3);pointer-events:none}
 .sbox input:focus~.keycap,.sbox input:not(:placeholder-shown)~.keycap{display:none}
-.bar .sbox{flex:0 1 360px;min-width:144px}
+.bar .sbox{flex:0 1 280px;min-width:144px}
 .brand,.tab{white-space:nowrap}
 .bar .sico{color:rgb(255 255 255/.72)}
 .bar .sbox input{height:36px;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.08);color:#fff;transition:background-color .15s var(--ease)}
@@ -318,26 +309,21 @@ button.pc:hover{background:var(--raised)}
 #tools iframe{display:block;width:100%;height:calc(100vh - 56px);border:0;background:var(--surface)}
 
 /* toasts */
-.toasts{position:fixed;left:calc(var(--side) + 24px);bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
+.toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
 .toast{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--toast-bg);color:var(--toast-fg);box-shadow:var(--sh-2);animation:rise .3s var(--ease)}
 .toast button{padding:0;border:0;background:none;color:inherit;font-weight:500;text-decoration:underline;text-underline-offset:2px}
 .store-warn{padding:12px 32px;background:var(--warn-bg);color:var(--warn-text);text-align:center}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1100px){ /* a narrower window: the column shrinks to icons, the name shows as a tooltip */
-  :root{--side:64px}
-  .side .brand{justify-content:center;padding:0}.side #brandName,.side .logo{display:none}
-  .tab{justify-content:center;padding:0}.tab span{display:none}
-  .tabs-label{height:1px;margin:12px 8px;padding:0;background:rgb(255 255 255/.12);font-size:0}
-}
+@media (max-width:1240px){.tab span{display:none}.tab{padding:0 10px}} /* six tabs: icons only on a narrower window, the name shows as a tooltip */
 @media (max-width:720px){
-  .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:64px;left:calc(var(--side) + 16px);right:16px;width:auto}
+  .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:64px;left:16px;right:16px;width:auto}
   #syncText{display:none}
   .bar-in{padding:0 16px;gap:12px}.wrap{padding:24px 16px}
-  .clock::before{display:none}
+  .tab span{display:none}.clock::before{display:none}
   .srow{grid-template-columns:40px minmax(0,1fr) 24px}.srow .swith{grid-column:2/4;grid-row:2}
-  .toasts{left:calc(var(--side) + 16px);bottom:16px}
+  .toasts{left:16px;bottom:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -406,7 +392,7 @@ button.pc:hover{background:var(--raised)}
 
 <p id="storeWarn" class="store-warn" role="alert" hidden>This browser is not saving your changes. Export a backup from Settings before you close the window.</p>
 
-<aside class="side" aria-label="Shift Desk">
+<header class="bar"><div class="bar-in">
   <a class="brand" href="#home">
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2" fill="#fff"/><rect x="11" y="1" width="8" height="8" rx="2" fill="#fff"/><rect x="1" y="11" width="8" height="8" rx="2" fill="#fff"/><rect x="11" y="11" width="8" height="8" rx="2" fill="var(--now)"/></svg>
     <img id="logo" class="logo" alt="" hidden>
@@ -417,9 +403,6 @@ button.pc:hover{background:var(--raised)}
     <a class="tab" href="#rooms" data-tab="rooms" data-ico="bed-double" id="tabRooms" hidden><span>Rooms</span></a>
     <a class="tab" href="#roster" data-tab="roster" data-ico="calendar-days"><span>Roster</span></a>
   </nav>
-</aside>
-
-<header class="bar"><div class="bar-in">
   <div class="sbox" id="rsearch" hidden>
     <span class="sico" data-ico="search"></span>
     <input class="field" id="rq" type="text" role="combobox" aria-expanded="false" aria-controls="rpop" aria-label="Find a room by number or feature" placeholder="Find a room" autocomplete="off" spellcheck="false">
@@ -1362,7 +1345,7 @@ const blankUi = () => { for (const id of ['groups', 'today', 'tasks', 'notes', '
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
-  $$('.side, .bar, main').forEach(e => { e.inert = true; });
+  $$('.bar, main').forEach(e => { e.inert = true; });
   const m = {signin: ['Sign in', 'Use the email and password of your Shift Desk account. You only do this once on each PC.', 'Sign in'],
     'pin-set': ['Choose a PIN for this PC', 'Shift Desk will ask for this PIN each time you open it on this PC. Use 4 to 6 digits.', 'Save PIN'],
     pin: ['Enter your PIN', 'Shift Desk is locked.', 'Unlock']}[mode];
@@ -1379,7 +1362,7 @@ function gate(mode, msg = '', cancel = false) {
 }
 function unlock() {
   locked = false; try { sessionStorage.setItem(UNL, '1'); } catch {}
-  document.body.classList.remove('locked'); $('#gate').hidden = true; $$('.side, .bar, main').forEach(e => { e.inert = false; });
+  document.body.classList.remove('locked'); $('#gate').hidden = true; $$('.bar, main').forEach(e => { e.inert = false; });
   lastActive = Date.now(); start(); drawSync(); run(true);
 }
 function lock() { if (!cloudOn || locked) return; try { sessionStorage.removeItem(UNL); } catch {} gate('pin'); }
@@ -1636,7 +1619,6 @@ if (RD) { $('#tabRooms').hidden = false; $('#rsearch').hidden = false; }
 /* ----- tools: the pages in tools/ open inside Shift Desk, one tab each. They are not part of the synced data ----- */
 const TOOLS = [['Welcome cards', 'welcome-cards', 'id-card'], ['Skip the clean', 'skip-the-clean-checker', 'clipboard-check'], ['Group envelopes', 'group-envelopes', 'mail']];
 const toolFrames = new Map();
-$('.tabs').append(h('span', {class: 'tabs-label', 'aria-hidden': 'true'}, 'Tools'));
 for (const [name, file, icon] of TOOLS) $('.tabs').append(h('a', {class: 'tab', href: '#' + file, 'data-tab': file}, ico(icon), h('span', {}, name)));
 $$('.tab').forEach(a => { a.title = a.getAttribute('aria-label') || a.textContent.trim(); a.setAttribute('aria-label', a.title); }); // the name stays available when only the icon shows
 function showTool(file) { // a tool loads when its tab is first opened and then stays, so what you typed is still there when you come back
