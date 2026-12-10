@@ -346,6 +346,7 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
 }
 .in-app #btn-theme{display:none}
 @media screen{
+  .hero-text .pill{background:var(--accent);color:var(--on-accent)} /* the empty-state button on the envelope preview, which had its own indigo */
   .brand h1,.sec h2,.count strong,.source .title,.lb-head h3,.dlg h2,.set-head h2,.tab-panel h3,.drop div{font-weight:500}
   .brand h1{font-size:16px;line-height:24px}
   .brand p{margin-top:0}
@@ -502,6 +503,7 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
     <p class="hint" style="margin:-6px 0 16px">Separate words with commas. They are matched against the block name and code in the XML.</p>
     <label class="check"><input type="checkbox" id="g-rooms"><span><span id="g-rooms-lbl">Remember the current room list</span><small>For groups that always get the same rooms, like an airline crew. Next time, pick the group and print.</small></span></label>
     <p class="hint" style="margin:0">The logo and envelope text you have now are saved with the group.</p>
+    <p class="hint" id="g-sync-hint" style="margin:8px 0 0" hidden>The name, keywords, envelope text and logo are kept in your Shift Desk account so every PC has them. Keep guest names out of them. The room list is never sent.</p>
     <p class="hint" id="g-lines-hint" hidden>The labels of your lines for each envelope are saved too, but not what you typed on each envelope, so old times never come back by mistake.</p>
     <div class="dlg-actions">
       <button type="button" class="btn danger quiet" id="g-delete">Delete group</button>
@@ -771,13 +773,69 @@ function storeError(e) {
   toast(full ? "Couldn't save: storage is full. Delete some logos or upload smaller images." : "Couldn't save to this browser. Use Settings > Backup to keep a copy.", 'error', 7000);
 }
 const saveSettings = debounce(() => Store.set('settings', S.settings).catch(storeError), 250);
-async function saveGroups() { try { await Store.set('groups', S.groups); } catch (e) { storeError(e); } }
-async function saveLogos() { await Store.set('logos', S.logos); }
+async function saveGroups() { try { await Store.set('groups', S.groups); } catch (e) { storeError(e); } pushEnv(); }
+async function saveLogos() { await Store.set('logos', S.logos); pushEnv(); }
 function saveSession() {
   S.settings.lastGroupId = S.groupId;
   S.settings.lastDesign = clone(S.design);
   saveSettings();
 }
+
+/* =====================================================================
+   Sync through Shift Desk. Only when this page is open inside Shift Desk, which keeps the copy and syncs it between PCs.
+   Shared: each group's name, keywords and design, and the logo library.
+   Never shared: saved room lists (they hold guest names), printer alignment, print direction and every other setting.
+   ===================================================================== */
+const inApp = window.parent !== window;
+const ENV_LOGO_MAX = 400000;   // characters of image data; a bigger logo stays on this computer
+const ENV_LOGO_URL = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+let envReady = false, envSent = '', envPending = null, envWarned = false;
+const text = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const envOut = () => ({
+  groups: S.groups.map(g => ({ id: g.id, name: g.name, keywords: g.keywords || '', design: g.design, updated: g.updated || 0 })),   // no rooms
+  logos: S.logos.filter(l => typeof l.dataUrl === 'string' && l.dataUrl.length <= ENV_LOGO_MAX && ENV_LOGO_URL.test(l.dataUrl))
+    .map(l => ({ id: l.id, name: l.name, dataUrl: l.dataUrl, w: l.w, h: l.h, added: l.added || 0 }))
+});
+const pushEnv = debounce(() => {
+  if (!inApp || !envReady) return;
+  const out = envOut(), key = JSON.stringify(out);
+  if (key === envSent) return;
+  envSent = key;
+  parent.postMessage({ shiftdeskEnvSave: out }, '*');
+  if (!envWarned && S.logos.some(l => !out.logos.some(x => x.id === l.id))) { envWarned = true; toast("A logo can't be synced (too big, or not a standard image file), so it stays on this computer. Use a smaller image to sync it.", 'error', 8000); }
+}, 600);
+// What comes back from Shift Desk is checked again here, since it may have travelled through the cloud or a backup.
+function envIn(raw) {
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x) && typeof x.id === 'string' && x.id) : [];
+  const num = (v, d) => Number.isFinite(v) ? v : d;
+  return {
+    groups: arr(raw && raw.groups).map(g => ({ id: g.id, name: text(g.name, 120) || 'Group', keywords: text(g.keywords, 300), design: freshDesign(g.design && typeof g.design === 'object' ? g.design : {}), updated: num(g.updated, 0) })),
+    logos: arr(raw && raw.logos).filter(l => ENV_LOGO_URL.test(l.dataUrl || '')).map(l => ({ id: l.id, name: text(l.name, 120) || 'Logo', dataUrl: l.dataUrl, w: num(l.w, 600), h: num(l.h, 200), added: num(l.added, 0) }))
+  };
+}
+// Shift Desk holds the shared copy. A group or logo that came from it and is no longer there was deleted on another PC. One that never came
+// from it is new on this PC, so it stays and goes up with the next save. Saved room lists never leave: they are kept here, matched by id.
+async function reconcileEnv(raw) {
+  const env = envIn(raw), before = JSON.stringify([S.groups, S.logos]);
+  const here = new Map(S.groups.map(g => [g.id, g])), ids = new Set(env.groups.map(g => g.id)), lids = new Set(env.logos.map(l => l.id));
+  const groups = env.groups.map(g => ({ ...g, rooms: here.has(g.id) ? here.get(g.id).rooms || null : null, shared: true }));
+  for (const g of S.groups) if (!ids.has(g.id) && !g.shared) groups.push(g);
+  const logos = env.logos.map(l => ({ ...l, shared: true }));
+  for (const l of S.logos) if (!lids.has(l.id) && !l.shared) logos.push(l);
+  for (const l of S.logos) { const n = logos.find(x => x.id === l.id); if (!n || n.dataUrl !== l.dataUrl) { if (logoUrls.has(l.id)) URL.revokeObjectURL(logoUrls.get(l.id)); logoUrls.delete(l.id); } }
+  S.groups = groups; S.logos = logos;
+  if (JSON.stringify([S.groups, S.logos]) !== before) {
+    try { await Store.set('groups', S.groups); await Store.set('logos', S.logos); } catch (e) { storeError(e); }
+    if (S.groupId && !S.groups.some(g => g.id === S.groupId)) S.groupId = null;
+    if (!S.logos.some(l => l.id === S.design.logoId)) S.design.logoId = null;
+    renderAll();
+  }
+  envReady = true; pushEnv();
+}
+if (inApp) addEventListener('message', e => {
+  if (e.source !== parent || !e.data || !e.data.shiftdeskEnv) return;
+  if (envPending === false) reconcileEnv(e.data.shiftdeskEnv); else envPending = e.data.shiftdeskEnv; // the page is still starting: wait for it
+});
 
 /* =====================================================================
    Names and rooms
@@ -1065,6 +1123,7 @@ function openGroupDialog() {
   cb.disabled = !n && !(g && g.rooms && g.rooms.length);
   $('#g-rooms-lbl').textContent = n ? `Remember the current room list (${plural(n, 'room')})` : (g && g.rooms && g.rooms.length ? `Keep the saved room list (${plural(g.rooms.length, 'room')})` : 'Remember the room list (no rooms yet)');
   $('#g-lines-hint').hidden = !(S.design.customLines || []).length;
+  $('#g-sync-hint').hidden = !inApp;
   $('#g-delete').hidden = !g;
   $('#g-saveas').hidden = !g;
   $('#g-save').textContent = g ? 'Save changes' : 'Save group';
@@ -1845,7 +1904,7 @@ function syncSettingsForm() {
     localstorage: 'Saved in this browser with limited space (about 5 MB). Keep logos small and download a backup now and then.',
     memory: 'This browser is not letting the page save anything, so groups and logos are lost when you close it. Open the file in Chrome or Edge, outside private browsing.'
   }[Store.mode];
-  note.textContent = msg;
+  note.textContent = msg + (inApp ? ' Group designs and logos are also kept in your Shift Desk account, so every PC has them. Room lists, guest names and printer alignment stay on this computer.' : '');
   note.className = 'note' + (Store.mode === 'indexeddb' ? '' : ' warn');
 }
 function openSettings(tab) {
@@ -1898,8 +1957,8 @@ async function restoreBackup(file) {
   if (!data || data.app !== 'group-envelope-printer') { toast("That isn't a backup from this app.", 'error', 6000); return; }
   const groups = Array.isArray(data.groups) ? data.groups : [], logos = Array.isArray(data.logos) ? data.logos : [];
   if (!(await confirmBox('Restore from backup?', `This adds ${plural(groups.length, 'group')} and ${plural(logos.length, 'logo')}. Groups and logos that are already here are updated, everything else stays.`, 'Restore'))) return;
-  for (const l of logos) { const i = S.logos.findIndex(x => x.id === l.id); if (i >= 0) S.logos[i] = l; else S.logos.push(l); logoUrls.delete(l.id); }
-  for (const g of groups) { const i = S.groups.findIndex(x => x.id === g.id); if (i >= 0) S.groups[i] = g; else S.groups.push(g); }
+  for (const l of logos) { delete l.shared; const i = S.logos.findIndex(x => x.id === l.id); if (i >= 0) S.logos[i] = l; else S.logos.push(l); logoUrls.delete(l.id); }
+  for (const g of groups) { delete g.shared; const i = S.groups.findIndex(x => x.id === g.id); if (i >= 0) S.groups[i] = g; else S.groups.push(g); }
   if (data.settings && typeof data.settings === 'object') {
     S.settings = { ...clone(DEFAULT_SETTINGS), ...data.settings, layout: { ...DEFAULT_LAYOUT, ...(data.settings.layout || {}) } };
   }
@@ -1908,10 +1967,11 @@ async function restoreBackup(file) {
   toast('Backup restored.');
 }
 async function eraseAll() {
-  if (!(await confirmBox('Erase all saved data?', 'Every saved group, logo and setting in this browser is deleted. Download a backup first if you might need them.', 'Erase everything', true))) return;
+  if (!(await confirmBox('Erase all saved data?', (inApp ? 'Every saved group, logo and setting is deleted from this computer and from your Shift Desk account, so on every PC. Download a backup first if you might need them.' : 'Every saved group, logo and setting in this browser is deleted. Download a backup first if you might need them.'), 'Erase everything', true))) return;
   S.groups = []; S.logos = []; S.settings = clone(DEFAULT_SETTINGS); S.groupId = null; S.design = freshDesign();
   logoUrls.forEach(u => URL.revokeObjectURL(u)); logoUrls.clear();
   try { await Store.set('groups', []); await Store.set('logos', []); await Store.set('settings', S.settings); } catch (e) { storeError(e); }
+  pushEnv();
   refreshBg(); applyTheme(); applyPrintVars(); syncSettingsForm(); renderAll();
   toast('Saved data erased.');
 }
@@ -2122,6 +2182,7 @@ async function init() {
 
   bindUI();
   renderAll();
+  if (inApp) { const first = envPending; envPending = false; if (first) await reconcileEnv(first); parent.postMessage({ shiftdeskHello: 1 }, '*'); }
   if (Store.mode !== 'indexeddb') toast(Store.mode === 'memory' ? "This browser won't let the page save. Groups and logos will be lost when you close it." : 'Saving with limited space in this browser. Keep a backup.', 'error', 8000);
 }
 init();
