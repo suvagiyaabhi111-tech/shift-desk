@@ -1,0 +1,46 @@
+/* Shared look for the pages in tools/, the same colours, type and corners as Shift Desk itself.
+   Figtree (c) The Figtree Project Authors and Geist Mono (c) The Geist Project Authors, SIL Open Font License 1.1 (see ../fonts-LICENSE.txt). */
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/figtree.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/geist-mono.woff2) format("woff2")}
+:root{
+  --font:"Figtree","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --bg:#f5f7fa;--surface:#fff;--raised:#eceff4;
+  --line:rgb(17 24 39/.08);--line-2:rgb(17 24 39/.16);
+  --text:#111827;--text-2:#4b5565;--text-3:#626b7f;
+  --primary:#171e52;--primary-hover:#26307a;--on-primary:#fff;
+  --accent:#2e50c8;--on-accent:#fff;--accent-soft:rgb(46 80 200/.08);
+  --ok:#1c6b48;--ok-bg:#e6f2ea;--warn-bg:#fff7e6;--warn-line:#f0d9a8;--warn-text:#7a4b00;--danger:#dc2626;--danger-bg:#fdecec;
+  --toast-bg:#111827;--toast-fg:#f5f7fa;
+  --sh-1:0 1px 2px rgb(0 0 0/.05);--sh-2:0 8px 24px rgb(0 0 0/.08);
+  --logo-filter:none;
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;
+  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);
+  --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
+  --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
+  --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
+  --ok:#6fcf9d;--ok-bg:#12261c;--warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;--danger:#e5484d;--danger-bg:#2c1517;
+  --toast-bg:#eef0f5;--toast-fg:#0b0d14;
+  --sh-1:none;--sh-2:0 8px 24px rgb(0 0 0/.4);
+  --logo-filter:brightness(0) invert(1);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;
+  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);
+  --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
+  --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
+  --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
+  --ok:#6fcf9d;--ok-bg:#12261c;--warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;--danger:#e5484d;--danger-bg:#2c1517;
+  --toast-bg:#eef0f5;--toast-fg:#0b0d14;
+  --sh-1:none;--sh-2:0 8px 24px rgb(0 0 0/.4);
+  --logo-filter:brightness(0) invert(1);
+  color-scheme:dark}
+/* Printing is always on white paper, whatever the screen theme. */
+@media print{:root:root:root{
+  --bg:#fff;--surface:#fff;--raised:#eceff4;--line:rgb(17 24 39/.08);--line-2:rgb(17 24 39/.16);
+  --text:#111827;--text-2:#4b5565;--text-3:#626b7f;--primary:#171e52;--on-primary:#fff;--accent:#2e50c8;--on-accent:#fff;--accent-soft:rgb(46 80 200/.08);
+  --ok:#1c6b48;--ok-bg:#e6f2ea;--warn-bg:#fff7e6;--warn-line:#f0d9a8;--warn-text:#7a4b00;--danger:#dc2626;--danger-bg:#fdecec;--logo-filter:none;color-scheme:light}}
