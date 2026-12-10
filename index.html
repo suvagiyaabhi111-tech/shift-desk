@@ -261,6 +261,49 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
 .gate-card .link{align-self:center}
 .pin{-webkit-text-security:disc;text-security:disc;text-align:center;letter-spacing:.4em;font:500 18px/24px var(--mono)}
 
+/* rooms: search, room card, floor plan */
+.sbox{position:relative;min-width:0}
+.sico{position:absolute;left:12px;top:10px;display:grid;color:var(--text-3);pointer-events:none}
+.sbox input{padding-left:36px}
+.keycap{position:absolute;right:8px;top:8px;display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--line-2);border-radius:4px;font:400 12px/16px var(--mono);color:var(--text-3);pointer-events:none}
+.sbox input:focus~.keycap,.sbox input:not(:placeholder-shown)~.keycap{display:none}
+.bar .sbox{flex:0 1 280px}
+.bar .sico{color:rgb(255 255 255/.72)}
+.bar .sbox input{height:36px;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.08);color:#fff;transition:background-color .15s var(--ease)}
+.bar .sbox input::placeholder{color:rgb(255 255 255/.72)}
+.bar .sbox input:hover,.bar .sbox input:focus{background:rgb(255 255 255/.14)}
+.bar .keycap{border-color:rgb(255 255 255/.24);color:rgb(255 255 255/.72)}
+.rpop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:flex;flex-direction:column;gap:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2);animation:rise .2s var(--ease)}
+.pop-foot{display:flex;justify-content:flex-end}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.key{height:28px;min-width:48px;padding:0 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:500 13px/16px var(--mono);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.key:hover{background:var(--raised)}
+.key[aria-pressed="true"]{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+.keys .meta{margin-left:8px}
+.rcard{display:flex;flex-direction:column;gap:16px}
+.rhead{display:flex;align-items:center;gap:16px}
+.rnum{display:grid;place-items:center;min-width:80px;height:56px;padding:0 12px;border-radius:12px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font:500 28px/32px var(--mono);font-variant-numeric:tabular-nums}
+.rtype{font:500 16px/24px var(--font)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--text);font-size:13px;line-height:16px;white-space:nowrap}
+.chip .ico{color:var(--text-2)}
+.chip.hi{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.chip.hi .ico{color:inherit}
+button.chip{cursor:pointer;transition:background-color .15s var(--ease)}
+button.chip:hover{background:var(--raised)}
+button.chip.hi:hover{background:rgb(46 80 200/.16)}
+.rfind{display:flex;flex-direction:column;gap:12px;max-width:520px;margin-bottom:24px}
+.rfind .field{height:40px}
+.rfind .sico{top:12px}
+.plan-wrap{overflow-x:auto}
+.plan-cap{display:flex;justify-content:space-between;min-width:640px;margin-bottom:8px}
+.plan{display:grid;grid-template-columns:repeat(14,minmax(40px,1fr));grid-template-rows:repeat(2,56px);gap:4px;min-width:640px}
+.pc{display:grid;place-items:center;min-width:0;padding:0;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;transition:background-color .15s var(--ease),color .15s var(--ease)}
+button.pc:hover{background:var(--raised)}
+.pc.x{border-color:transparent;background:var(--raised);color:var(--text-3);font:400 12px/16px var(--font);text-align:center}
+.pc.on,button.pc.on:hover{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+.pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
+
 /* toasts */
 .toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
 .toast{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--toast-bg);color:var(--toast-fg);box-shadow:var(--sh-2);animation:rise .3s var(--ease)}
@@ -270,6 +313,7 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
 
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){
+  .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:64px;left:16px;right:16px;width:auto}
   #syncText{display:none}
   .bar-in{padding:0 16px;gap:12px}.wrap{padding:24px 16px}
   .tab span{display:none}.clock::before{display:none}
@@ -321,6 +365,23 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol>
 <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20" /> <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" /> <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" /></symbol>
 <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+<symbol id="i-bed-double" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /> <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /> <path d="M12 4v6" /> <path d="M2 18h20" /></symbol>
+<symbol id="i-bed-single" viewBox="0 0 24 24"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8" /> <path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4" /> <path d="M3 18h18" /></symbol>
+<symbol id="i-bath" viewBox="0 0 24 24"><path d="M10 4 8 6" /> <path d="M17 19v2" /> <path d="M2 12h20" /> <path d="M7 19v2" /> <path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /></symbol>
+<symbol id="i-shower-head" viewBox="0 0 24 24"><path d="m4 4 2.5 2.5" /> <path d="M13.5 6.5a4.95 4.95 0 0 0-7 7" /> <path d="M15 5 5 15" /> <path d="M14 17v.01" /> <path d="M10 16v.01" /> <path d="M13 13v.01" /> <path d="M16 10v.01" /> <path d="M11 20v.01" /> <path d="M17 14v.01" /> <path d="M20 11v.01" /></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /> <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /> <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></symbol>
+<symbol id="i-accessibility" viewBox="0 0 24 24"><path d="M13.76 17.5a5 5 0 0 0-6.88-6" /> <path d="M18 19v-5.78a1 1 0 0 0-1.196-.98L13 13" /> <path d="M4.24 14.5a5 5 0 0 0 6.88 6" /> <path d="m5 8 2.527-2.527a1 1 0 0 1 1.091-.215l4.802 2a.5.5 0 0 1 .215.753L11.14 11.5" /> <circle cx="16" cy="4" r="1" fill="currentColor" /></symbol>
+<symbol id="i-scaling" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M14 15H9v-5" /> <path d="M16 3h5v5" /> <path d="M21 3 9 15" /></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
+<symbol id="i-baby" viewBox="0 0 24 24"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></symbol>
+<symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /> <path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5" /> <path d="M8 3H3v5" /> <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" /> <path d="m15 9 6-6" /></symbol>
+<symbol id="i-id-card" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0" /> <path d="M16 10h2" /> <path d="M16 14h2" /> <circle cx="9" cy="12" r="3" /> <rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol>
+<symbol id="i-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></symbol>
 <!-- Icons: Lucide (ISC license), https://lucide.dev -->
 </defs></svg>
 
@@ -334,8 +395,15 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
   </a>
   <nav class="tabs" aria-label="Sections">
     <a class="tab" href="#home" data-tab="home" data-ico="layout-grid"><span>Dashboard</span></a>
+    <a class="tab" href="#rooms" data-tab="rooms" data-ico="bed-double" id="tabRooms" hidden><span>Rooms</span></a>
     <a class="tab" href="#roster" data-tab="roster" data-ico="calendar-days"><span>Roster</span></a>
   </nav>
+  <div class="sbox" id="rsearch" hidden>
+    <span class="sico" data-ico="search"></span>
+    <input class="field" id="rq" type="text" role="combobox" aria-expanded="false" aria-controls="rpop" aria-label="Find a room by number or feature" placeholder="Find a room" autocomplete="off" spellcheck="false">
+    <kbd class="keycap" aria-hidden="true">/</kbd>
+    <div class="rpop" id="rpop" role="region" aria-label="Room details" hidden></div>
+  </div>
   <span class="grow"></span>
   <button class="sync-chip on-bar" id="syncBtn" type="button" hidden><span id="syncIcon" class="sync-ico"></span><span id="syncText"></span></button>
   <button class="icon-btn on-bar" id="btnLock" type="button" aria-label="Lock Shift Desk" title="Lock" data-ico="lock" data-size="18" hidden></button>
@@ -366,6 +434,23 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
         <section class="card" id="tasks" aria-label="Tasks"></section>
         <section class="card" id="notes" aria-label="Handover notes"></section>
       </aside>
+    </div>
+  </section>
+
+  <section id="rooms" aria-label="Rooms" hidden>
+    <div class="page-head"><div><h1>Rooms</h1><p class="sub" id="roomsSub"></p></div></div>
+    <div class="rfind">
+      <div class="sbox"><span class="sico" data-ico="search"></span>
+        <input class="field" id="rq2" type="text" aria-label="Find a room by number or feature" placeholder="Room number, or a feature like river view" autocomplete="off" spellcheck="false"></div>
+      <div id="rKeys" hidden></div>
+      <p id="rNone" class="muted" hidden></p>
+    </div>
+    <div class="grid">
+      <div class="col-main">
+        <div class="sec-head"><h2>Floor plan</h2><div class="seg" id="floorSeg" role="group" aria-label="Floor"></div></div>
+        <div class="card" id="planBox"></div>
+      </div>
+      <aside class="col-side" id="roomSide" aria-label="Room details"></aside>
     </div>
   </section>
 
@@ -493,6 +578,7 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
 <script src="cloud-config.js"></script>
+<script src="rooms-data.js"></script>
 <script>
 (() => {
 'use strict';
@@ -742,6 +828,38 @@ function cleanShared(j, defaults) {
   return {items, todos, notes, roster, me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
     offCodes: typeof j.offCodes === 'string' ? j.offCodes : defaults.offCodes, resetHour: Number.isInteger(j.resetHour) && j.resetHour >= 0 && j.resetHour < 24 ? j.resetHour : defaults.resetHour};
 }
+// Rooms. What a room card shows, as [label, icon, stands out, room it opens]. The last two are optional.
+const chipsOf = r => [
+  [r.bed, 'bed-double'], [r.size && `${r.size} m²`, 'scaling'], [r.l, 'layers'],
+  [r.river && 'River view', 'waves', 1], [r.corner && 'Corner room', 'maximize-2', 1], [r.jac && 'Jacuzzi', 'droplets', 1],
+  [r.wish && 'Walk-in shower', 'shower-head', 1], [r.acc && 'Accessible', 'accessibility', 1], [r.con && `Connecting to ${r.con}`, 'link', 1, r.con],
+  [r.bath ? 'Bathtub' : 'No bathtub', 'bath'], [r.split && 'Beds can be split', 'split'], [r.roll && 'Rollaway (fee)', 'bed-single'], [r.cot && 'Baby cot', 'baby'],
+].filter(c => c[0]);
+// shortcut: a typed number matches the start of a room number; words must each appear in the type or a feature (so "5" in "floor 5" also matches a size like 52.66). Upgrade if that confuses.
+const findRooms = (rooms, labels, q) => {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  if (/^\d+$/.test(q)) return rooms.filter(r => r.r.startsWith(q));
+  const ws = q.split(/\s+/);
+  return rooms.filter(r => { const hay = [labels[r.t], r.t, ...chipsOf(r).map(c => c[0]).filter(c => !/^No /.test(c))].join(' ').toLowerCase(); return ws.every(w => hay.includes(w)); });
+};
+const floorOf = r => parseInt(String(r.l).replace(/\D/g, ''), 10) || 0;
+// The wall plan of a floor: 12 rooms along Hill Street, 4 + 4 on the lift side, the river end on the right. Each cell is placed on a grid of 14 columns and 2 rows.
+// shortcut: laid out for floors 1 to 12 as printed today. A room that does not fit is left off the plan (its card still shows it). Redo this if the plan changes.
+function planCells(fl, has) { // has: the last two digits of the rooms on this floor
+  const t0 = fl <= 5 ? 7 : fl <= 11 ? 6 : 5, c = [];
+  const room = (k, col, row, cs = 1, rs = 1) => has.has(k) && c.push({k, col, row, cs, rs});
+  const mark = (label, col, row, cs = 1, rs = 1) => c.push({label, col, row, cs, rs});
+  for (let i = 0; i < 12; i++) room(t0 + 11 - i, i + 1, 1);
+  mark('Fire exit', 13, 1);
+  room(t0 + 12, 1, 2); mark('Fire exit', 2, 2);
+  for (let i = 0; i < 3; i++) room(t0 + 13 + i, 3 + i, 2);
+  mark('Lifts', 6, 2);
+  for (let k = 1; k <= 3; k++) room(k, 7 + k, 2);
+  room(4, 11, 2, 2); mark('Staff lift', 13, 2);
+  if (fl <= 5) { room(6, 14, 1); room(5, 14, 2); } else if (fl <= 11) room(5, 14, 1, 1, 2); else mark('Gym', 14, 1, 1, 2);
+  return c;
+}
 /* core:end */
 
 /* ---------- app ---------- */
@@ -840,6 +958,7 @@ function renderGroups() {
       h('p', {}, 'Add the pages, reports and folders you open every shift, then double-click a tile to open it.'),
       h('div', {class: 'acts'}, h('button', {class: 'btn primary', type: 'button', onclick: () => openItemDlg()}, ico('plus'), 'Add a shortcut'),
         h('button', {class: 'btn', type: 'button', onclick: () => $('#dlg-paste').showModal()}, ico('list-plus'), 'Paste a list'))));
+    box.append(toolsCard());
     return syncNudge();
   }
   const groups = [...groupMap()];
@@ -849,8 +968,17 @@ function renderGroups() {
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} earlier`, disabled: gi === 0, onclick: () => moveGroup(name, -1)}, ico('chevron-left')),
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} later`, disabled: gi === groups.length - 1, onclick: () => moveGroup(name, 1)}, ico('chevron-right')))),
     h('div', {class: 'gtiles'}, list.map(tile)))));
+  box.append(toolsCard()); // last, so the arrows that move a group keep their numbering
   syncNudge();
 }
+// The pages in the tools folder. They open as their own tab and are not part of the synced data.
+const TOOLS = [['Welcome cards', 'welcome-cards', 'id-card'], ['Skip the clean checker', 'skip-the-clean-checker', 'clipboard-check'], ['Group envelopes', 'group-envelopes', 'mail']];
+const toolsCard = () => h('section', {class: 'gcard'}, h('div', {class: 'ghead'}, h('h3', {class: 'gname'}, 'Tools')),
+  h('div', {class: 'gtiles'}, TOOLS.map(([name, file, icon]) => {
+    const go = () => openTab(`tools/${file}.html`);
+    return h('button', {class: 'tile', type: 'button', title: name, ondblclick: go, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }},
+      h('span', {class: 'plate'}, ico(icon, 24)), h('span', {class: 'tname'}, name));
+  })));
 function plateNode(it) { // the saved icon, else initials for a web page, else the glyph for the kind of file
   if (it.icon) { const i = h('img', {class: 'pimg', src: it.icon, alt: ''}); i.draggable = false; return i; }
   return kindOf(it) === 'web' && !guessVia(it.target) ? h('span', {class: 'init'}, mono(it.name)) : ico(iconOf(it), 24);
@@ -896,11 +1024,12 @@ function moveGroup(name, d) {
 const syncNudge = () => { $('#nudge').hidden = cloudOn || !!S.lastBackup || !(S.items.length || S.notes.length || S.roster); };
 
 const fire = u => { const a = h('a', {href: u}); document.body.append(a); a.click(); a.remove(); };
+function openTab(url) { const w = window.open(url, '_blank'); if (w) { try { w.opener = null; } catch {} } else toast('Chrome blocked the new tab. Allow pop-ups for this page and try again'); }
 async function openItem(it) {
   const k = kindOf(it);
   if (k === 'web' && /^file:/i.test(it.target) && location.protocol !== 'file:') // a page on a web address may not open a file on this PC, so hand over the address
     toast(await copy(it.target) ? 'Chrome will not open a file on this PC from this page. Address copied: press Ctrl+T, paste it and press Enter' : 'Could not copy the address');
-  else if (k === 'web') { const w = window.open(it.target, '_blank'); if (w) { try { w.opener = null; } catch {} } else toast('Chrome blocked the new tab. Allow pop-ups for this page and try again'); }
+  else if (k === 'web') openTab(it.target);
   else if (SCHEME[k]) fire(officeLink(it));
   else toast(await copy(it.target) ? 'Path copied. Press Ctrl+L in File Explorer and paste it' : 'Could not copy the path');
 }
@@ -1394,6 +1523,87 @@ function cloudBoot() {
   open ? unlock() : gate('pin');
 }
 
+/* ----- rooms: the search in the top band and the Rooms tab ----- */
+const RD = window.ROOMS_DATA && Array.isArray(window.ROOMS_DATA.rooms) ? window.ROOMS_DATA : null; // from rooms-data.js. Without it the room search stays hidden
+const roomNo = new Map((RD?.rooms || []).map(r => [r.r, r]));
+const found = q => findRooms(RD.rooms, RD.typeLabels || {}, q);
+let rSel = '', rFloor = 1, rQ = '', pQ = '', pSel = ''; // the room open on the Rooms tab, the floor shown and the search text, then the same for the popover under the top search
+const setSel = no => { rSel = no; const r = roomNo.get(no); if (r) rFloor = floorOf(r); }; // opening a room shows its floor
+const keysRow = (list, cur, pick, max) => h('div', {class: 'keys'},
+  list.slice(0, max).map(r => h('button', {class: 'key', type: 'button', 'aria-pressed': String(r.r === cur), onclick: () => pick(r.r)}, r.r)),
+  list.length > max && h('span', {class: 'meta'}, `+${list.length - max} more`));
+const roomCard = (r, pick) => h('article', {class: 'rcard', 'aria-label': `Room ${r.r}`},
+  h('div', {class: 'rhead'}, h('div', {class: 'rnum'}, r.r), h('div', {}, h('p', {class: 'rtype'}, RD.typeLabels?.[r.t] || r.t), h('p', {class: 'meta'}, r.t))),
+  h('div', {class: 'chips'}, chipsOf(r).map(([label, icon, hi, go]) => h(go ? 'button' : 'span', {class: 'chip' + (hi ? ' hi' : ''), type: go ? 'button' : null, onclick: go ? () => pick(go) : null}, ico(icon), label))),
+  r.keyNote && h('p', {class: 'muted'}, r.keyNote));
+
+// Top search: a floating panel under the box, on every tab.
+const rq = $('#rq'), pop = $('#rpop');
+const closePop = () => { pop.hidden = true; rq.setAttribute('aria-expanded', 'false'); };
+function pickPop(no) { if (!found(pQ).some(r => r.r === no)) rq.value = pQ = no; pSel = no; drawPop(); } // a connecting room may not be in the list, so search for it
+function drawPop() {
+  if (!pQ.trim()) return closePop();
+  const list = found(pQ);
+  if (!list.some(r => r.r === pSel)) pSel = list[0]?.r || '';
+  pop.replaceChildren(...(list.length ? [list.length > 1 && keysRow(list, pSel, pickPop, 12), roomCard(roomNo.get(pSel), pickPop),
+    h('div', {class: 'pop-foot'}, h('button', {class: 'btn sm', type: 'button', onclick: openInRooms}, 'Open in Rooms', ico('arrow-up-right', 14)))].filter(Boolean)
+    : [h('p', {class: 'muted'}, `No room matches “${pQ.trim()}”`)]));
+  pop.hidden = false; rq.setAttribute('aria-expanded', 'true');
+}
+function openInRooms() {
+  if (!pSel) return;
+  setSel(pSel); rQ = ''; $('#rq2').value = ''; closePop();
+  if (location.hash === '#rooms') route(); else location.hash = '#rooms';
+}
+rq.addEventListener('input', () => { pQ = rq.value; drawPop(); });
+rq.addEventListener('focus', () => { if (rq.value.trim()) drawPop(); });
+rq.addEventListener('keydown', e => {
+  const list = found(pQ).slice(0, 12), i = list.findIndex(r => r.r === pSel);
+  if (e.key === 'Escape') closePop();
+  else if (e.key === 'Enter') { e.preventDefault(); openInRooms(); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && list.length) { e.preventDefault(); pSel = list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].r; drawPop(); }
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('#rsearch')) closePop(); });
+$('#rsearch').addEventListener('focusout', e => { if (e.relatedTarget && !$('#rsearch').contains(e.relatedTarget)) closePop(); });
+addEventListener('keydown', e => { // "/" jumps to the search, like most sites
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || locked || !RD || e.target.closest?.('input,textarea,select,[contenteditable],dialog')) return;
+  e.preventDefault(); rq.focus(); rq.select();
+});
+
+// Rooms tab: search, floor plan, card.
+const floors = RD ? [...new Set(RD.rooms.map(floorOf))].filter(Boolean).sort((a, b) => a - b) : [];
+function pickRoom(no) { setSel(no); renderRooms(); }
+function planView(fl, room) {
+  const on = new Map(RD.rooms.filter(r => floorOf(r) === fl).map(r => [+r.r - fl * 100, r]));
+  return h('div', {class: 'plan-wrap'},
+    h('div', {class: 'plan-cap meta'}, h('span', {}, 'City end'), h('span', {}, 'Hill Street'), h('span', {}, 'River end')),
+    h('div', {class: 'plan', role: 'group', 'aria-label': `Floor ${fl} plan`}, planCells(fl, new Set(on.keys())).map(c => {
+      const at = `grid-column:${c.col}/span ${c.cs};grid-row:${c.row}/span ${c.rs}`;
+      if (c.label) return h('span', {class: 'pc x', style: at}, c.label);
+      const r = on.get(c.k);
+      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : ''), type: 'button', style: at, title: `Room ${r.r}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r);
+    })));
+}
+function renderRooms() {
+  if (!RD) return;
+  const list = found(rQ), q = rQ.trim();
+  $('#roomsSub').textContent = `${RD.rooms.length} rooms on ${floors.length} floors`;
+  $('#rKeys').replaceChildren(...(list.length > 1 ? [keysRow(list, rSel, pickRoom, 60)] : [])); $('#rKeys').hidden = list.length < 2; // one match needs no row of keys
+  $('#rNone').hidden = !q || !!list.length; $('#rNone').textContent = `No room matches “${q}”`;
+  const room = roomNo.get(rSel);
+  $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', 'aria-pressed': String(f === rFloor), onclick: () => { rFloor = f; renderRooms(); }}, String(f))));
+  $('#planBox').replaceChildren(planView(rFloor, room));
+  $('#roomSide').replaceChildren(room ? h('section', {class: 'card'}, roomCard(room, pickRoom))
+    : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Type a room number or a feature such as river view, or tap a room on the plan.')));
+}
+$('#rq2').addEventListener('input', e => {
+  rQ = e.target.value;
+  const list = found(rQ);
+  if (rQ.trim() && !list.some(r => r.r === rSel)) setSel(list[0]?.r || ''); // the first match opens straight away
+  renderRooms();
+});
+if (RD) { $('#tabRooms').hidden = false; $('#rsearch').hidden = false; }
+
 /* ----- wiring ----- */
 $('#btnAdd').onclick = () => openItemDlg();
 $('#btnPaste').onclick = () => $('#dlg-paste').showModal();
@@ -1414,11 +1624,12 @@ document.addEventListener('click', e => { if (e.target.closest('[data-close]')) 
 
 function route() {
   if (locked) return;
-  const t = location.hash === '#roster' ? 'roster' : 'home';
-  scrollTo(0, 0);
-  $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster';
+  const t = location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : 'home';
+  scrollTo(0, 0); closePop();
+  $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster'; $('#rooms').hidden = t !== 'rooms';
   $$('.tab').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'roster') renderRoster();
+  if (t === 'rooms') renderRooms();
 }
 function renderHead() {
   const me = myRow(), now = new Date(), sub = $('#dateSub');
