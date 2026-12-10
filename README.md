@@ -7,7 +7,7 @@ It is one page, `index.html`, and runs in the browser. Open it in Chrome and cho
 ## Rooms and tools
 
 - **Rooms.** `rooms-data.js` holds the 256 rooms of the hotel (type, floor, bed, size, view, bathroom, connecting rooms and so on). The search box in the top band, which "/" jumps to, shows a floating card for a room number or a feature such as "river view". The Rooms tab adds the floor plan. To change a room, edit `rooms-data.js` and nothing else. Without that file the room search and the Rooms tab hide themselves.
-- **Tools.** The Tools card on the dashboard opens the pages in `tools/` (welcome cards, skip the clean checker, group envelopes) as their own tabs. Each page carries a rule that stops it making any network request, so nothing typed or loaded there can be sent out. Neither the tools nor the room data are part of the synced data.
+- **Tools.** The pages in `tools/` (welcome cards, skip the clean checker, group envelopes) are tabs in the top bar and open inside Shift Desk, full size. A tool loads when you first open its tab and then stays, so what you typed is still there when you switch back. Each page carries a rule that stops it making any network request, so nothing typed or loaded there can be sent out, and each is shown in a frame that cannot open other pages. The tools and the room data are not part of the synced data.
 
 ## Where your data lives
 

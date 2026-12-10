@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <!-- The page may talk only to itself and to the Supabase project that holds the shared copy. A script that got in could not send data anywhere else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
 <title>Shift Desk</title>
 <meta name="theme-color" content="#171e52">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171e52'/%3E%3Cg fill='%23fff'%3E%3Crect x='4' y='4' width='11' height='11' rx='3'/%3E%3Crect x='17' y='4' width='11' height='11' rx='3'/%3E%3Crect x='4' y='17' width='11' height='11' rx='3'/%3E%3C/g%3E%3Crect x='17' y='17' width='11' height='11' rx='3' fill='%23ef9b0c'/%3E%3C/svg%3E">
@@ -251,7 +251,7 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .choices{display:flex;flex-direction:column;gap:8px}
 .choices .btn{justify-content:flex-start;height:auto;min-height:36px;padding:8px 12px;white-space:normal;text-align:left}
-body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
+body.locked .bar,body.locked main,body.locked #tools,body.locked #storeWarn{display:none}
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}
 .gate-card{display:flex;flex-direction:column;gap:16px;width:min(380px,100%);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-2)}
 .gate-brand{display:flex;align-items:center;gap:12px;font-weight:500;font-size:17px;line-height:1}
@@ -267,7 +267,8 @@ body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
 .sbox input{padding-left:36px}
 .keycap{position:absolute;right:8px;top:8px;display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--line-2);border-radius:4px;font:400 12px/16px var(--mono);color:var(--text-3);pointer-events:none}
 .sbox input:focus~.keycap,.sbox input:not(:placeholder-shown)~.keycap{display:none}
-.bar .sbox{flex:0 1 280px}
+.bar .sbox{flex:0 1 280px;min-width:144px}
+.brand,.tab{white-space:nowrap}
 .bar .sico{color:rgb(255 255 255/.72)}
 .bar .sbox input{height:36px;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.08);color:#fff;transition:background-color .15s var(--ease)}
 .bar .sbox input::placeholder{color:rgb(255 255 255/.72)}
@@ -304,6 +305,9 @@ button.pc:hover{background:var(--raised)}
 .pc.on,button.pc.on:hover{border-color:transparent;background:var(--accent);color:var(--on-accent)}
 .pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
 
+/* tools: each page of tools/ in its own tab */
+#tools iframe{display:block;width:100%;height:calc(100vh - 56px);border:0;background:var(--surface)}
+
 /* toasts */
 .toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
 .toast{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--toast-bg);color:var(--toast-fg);box-shadow:var(--sh-2);animation:rise .3s var(--ease)}
@@ -312,6 +316,7 @@ button.pc:hover{background:var(--raised)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1240px){.tab span{display:none}.tab{padding:0 10px}} /* six tabs: icons only on a narrower window, the name shows as a tooltip */
 @media (max-width:720px){
   .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:64px;left:16px;right:16px;width:auto}
   #syncText{display:none}
@@ -462,6 +467,7 @@ button.pc:hover{background:var(--raised)}
     <div id="rosterBody"></div>
   </section>
 </main>
+<div id="tools" hidden></div>
 
 <dialog id="dlg-item" aria-labelledby="itemTitle"><form id="formItem" class="dlg" novalidate>
   <h2 id="itemTitle">Add a shortcut</h2>
@@ -958,7 +964,6 @@ function renderGroups() {
       h('p', {}, 'Add the pages, reports and folders you open every shift, then double-click a tile to open it.'),
       h('div', {class: 'acts'}, h('button', {class: 'btn primary', type: 'button', onclick: () => openItemDlg()}, ico('plus'), 'Add a shortcut'),
         h('button', {class: 'btn', type: 'button', onclick: () => $('#dlg-paste').showModal()}, ico('list-plus'), 'Paste a list'))));
-    box.append(toolsCard());
     return syncNudge();
   }
   const groups = [...groupMap()];
@@ -968,17 +973,8 @@ function renderGroups() {
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} earlier`, disabled: gi === 0, onclick: () => moveGroup(name, -1)}, ico('chevron-left')),
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} later`, disabled: gi === groups.length - 1, onclick: () => moveGroup(name, 1)}, ico('chevron-right')))),
     h('div', {class: 'gtiles'}, list.map(tile)))));
-  box.append(toolsCard()); // last, so the arrows that move a group keep their numbering
   syncNudge();
 }
-// The pages in the tools folder. They open as their own tab and are not part of the synced data.
-const TOOLS = [['Welcome cards', 'welcome-cards', 'id-card'], ['Skip the clean checker', 'skip-the-clean-checker', 'clipboard-check'], ['Group envelopes', 'group-envelopes', 'mail']];
-const toolsCard = () => h('section', {class: 'gcard'}, h('div', {class: 'ghead'}, h('h3', {class: 'gname'}, 'Tools')),
-  h('div', {class: 'gtiles'}, TOOLS.map(([name, file, icon]) => {
-    const go = () => openTab(`tools/${file}.html`);
-    return h('button', {class: 'tile', type: 'button', title: name, ondblclick: go, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }},
-      h('span', {class: 'plate'}, ico(icon, 24)), h('span', {class: 'tname'}, name));
-  })));
 function plateNode(it) { // the saved icon, else initials for a web page, else the glyph for the kind of file
   if (it.icon) { const i = h('img', {class: 'pimg', src: it.icon, alt: ''}); i.draggable = false; return i; }
   return kindOf(it) === 'web' && !guessVia(it.target) ? h('span', {class: 'init'}, mono(it.name)) : ico(iconOf(it), 24);
@@ -1604,6 +1600,20 @@ $('#rq2').addEventListener('input', e => {
 });
 if (RD) { $('#tabRooms').hidden = false; $('#rsearch').hidden = false; }
 
+/* ----- tools: the pages in tools/ open inside Shift Desk, one tab each. They are not part of the synced data ----- */
+const TOOLS = [['Welcome cards', 'welcome-cards', 'id-card'], ['Skip the clean', 'skip-the-clean-checker', 'clipboard-check'], ['Group envelopes', 'group-envelopes', 'mail']];
+const toolFrames = new Map();
+for (const [name, file, icon] of TOOLS) $('.tabs').append(h('a', {class: 'tab', href: '#' + file, 'data-tab': file}, ico(icon), h('span', {}, name)));
+$$('.tab').forEach(a => { a.title = a.getAttribute('aria-label') || a.textContent.trim(); a.setAttribute('aria-label', a.title); }); // the name stays available when only the icon shows
+function showTool(file) { // a tool loads when its tab is first opened and then stays, so what you typed is still there when you come back
+  if (!toolFrames.has(file)) {
+    const f = h('iframe', {title: TOOLS.find(x => x[1] === file)[0], src: `tools/${file}.html`, referrerpolicy: 'no-referrer',
+      sandbox: 'allow-scripts allow-same-origin allow-modals allow-downloads allow-forms'}); // not allowed: opening pages, or sending the whole window somewhere else
+    toolFrames.set(file, f); $('#tools').append(f);
+  }
+  for (const [k, f] of toolFrames) f.hidden = k !== file;
+}
+
 /* ----- wiring ----- */
 $('#btnAdd').onclick = () => openItemDlg();
 $('#btnPaste').onclick = () => $('#dlg-paste').showModal();
@@ -1624,8 +1634,10 @@ document.addEventListener('click', e => { if (e.target.closest('[data-close]')) 
 
 function route() {
   if (locked) return;
-  const t = location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : 'home';
+  const tool = TOOLS.find(x => location.hash === '#' + x[1])?.[1];
+  const t = tool || (location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : 'home');
   scrollTo(0, 0); closePop();
+  $('main').hidden = !!tool; $('#tools').hidden = !tool; if (tool) showTool(tool);
   $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster'; $('#rooms').hidden = t !== 'rooms';
   $$('.tab').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'roster') renderRoster();
