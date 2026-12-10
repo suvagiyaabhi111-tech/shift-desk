@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<!-- The page may talk only to itself and to the Supabase project that holds the shared copy. A script that got in could not send data anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <title>Shift Desk</title>
 <meta name="theme-color" content="#171e52">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171e52'/%3E%3Cg fill='%23fff'%3E%3Crect x='4' y='4' width='11' height='11' rx='3'/%3E%3Crect x='17' y='4' width='11' height='11' rx='3'/%3E%3Crect x='4' y='17' width='11' height='11' rx='3'/%3E%3C/g%3E%3Crect x='17' y='17' width='11' height='11' rx='3' fill='%23ef9b0c'/%3E%3C/svg%3E">
@@ -240,6 +242,25 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
 .steps textarea{margin-top:8px;font:400 12px/16px var(--mono)}
 .code{display:block;padding:8px 12px;border-radius:8px;background:var(--raised);font:400 12px/16px var(--mono);overflow-wrap:anywhere;user-select:all}
 
+/* sync, lock screen */
+.sync-chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:13px;line-height:16px;white-space:nowrap}
+.sync-chip:hover{background:rgb(255 255 255/.12);color:#fff}
+.sync-chip.err{color:#ffd48a}
+.sync-ico{display:grid}
+.sync-chip.spin .ico{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choices .btn{justify-content:flex-start;height:auto;min-height:36px;padding:8px 12px;white-space:normal;text-align:left}
+body.locked .bar,body.locked main,body.locked #storeWarn{display:none}
+.gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}
+.gate-card{display:flex;flex-direction:column;gap:16px;width:min(380px,100%);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-2)}
+.gate-brand{display:flex;align-items:center;gap:12px;font-weight:500;font-size:17px;line-height:1}
+.gate-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand)}
+.gate-card h1{font:500 22px/28px var(--font)}
+.gate-card .btn.lg{width:100%}
+.gate-card .link{align-self:center}
+.pin{-webkit-text-security:disc;text-security:disc;text-align:center;letter-spacing:.4em;font:500 18px/24px var(--mono)}
+
 /* toasts */
 .toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
 .toast{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--toast-bg);color:var(--toast-fg);box-shadow:var(--sh-2);animation:rise .3s var(--ease)}
@@ -249,6 +270,7 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
 
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){
+  #syncText{display:none}
   .bar-in{padding:0 16px;gap:12px}.wrap{padding:24px 16px}
   .tab span{display:none}.clock::before{display:none}
   .srow{grid-template-columns:40px minmax(0,1fr) 24px}.srow .swith{grid-column:2/4;grid-row:2}
@@ -295,6 +317,10 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
 <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
 <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20" /> <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" /> <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" /></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
 <!-- Icons: Lucide (ISC license), https://lucide.dev -->
 </defs></svg>
 
@@ -311,6 +337,8 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
     <a class="tab" href="#roster" data-tab="roster" data-ico="calendar-days"><span>Roster</span></a>
   </nav>
   <span class="grow"></span>
+  <button class="sync-chip on-bar" id="syncBtn" type="button" hidden><span id="syncIcon" class="sync-ico"></span><span id="syncText"></span></button>
+  <button class="icon-btn on-bar" id="btnLock" type="button" aria-label="Lock Shift Desk" title="Lock" data-ico="lock" data-size="18" hidden></button>
   <time id="clock" class="clock mono"></time>
   <button class="icon-btn on-bar" id="btnSettings" type="button" aria-label="Settings" data-ico="settings" data-size="18"></button>
 </div></header>
@@ -410,10 +438,18 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
   <div><label class="lbl" for="setOff">Roster codes that mean a day off</label><input class="field" id="setOff" autocomplete="off"></div>
 
   <div class="sec"><h3>Backup</h3>
-    <p class="muted">Everything is stored in this browser on this PC, for the address you opened Shift Desk from. Clearing browsing data deletes it, so export a copy now and then. Import moves your list to another PC, or from a copy opened from a different address.</p>
+    <p class="muted" id="backupNote">Everything is stored in this browser on this PC, for the address you opened Shift Desk from. Clearing browsing data deletes it, so export a copy now and then. Import moves your list to another PC, or from a copy opened from a different address.</p>
     <div class="sec-actions"><button class="btn" type="button" id="btnExport" data-ico="download">Export backup</button><button class="btn" type="button" id="btnImport" data-ico="upload">Import backup</button></div>
     <input type="file" id="impFile" accept="application/json,.json" hidden>
     <p class="meta" id="lastBackup"></p></div>
+
+  <div class="sec" id="secCloud" hidden><h3>Sync and security</h3>
+    <p class="muted" id="cloudState"></p>
+    <div class="sec-actions"><button class="btn" type="button" id="btnSyncNow" data-ico="refresh-cw">Sync now</button><button class="btn" type="button" id="btnLockNow" data-ico="lock">Lock now</button><button class="btn" type="button" id="btnPin">Change PIN</button></div>
+    <div><label class="lbl" for="setLock">Lock again after no activity for</label>
+      <select class="field" id="setLock" style="width:auto"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
+    <div class="sec-actions"><button class="btn" type="button" id="btnSignOut">Sign out of this PC</button><button class="btn" type="button" id="btnSignOutAll">Sign out everywhere</button></div>
+    <p class="muted">The password protects your cloud copy. The PIN only keeps people away from the screen of this PC; it does not scramble what is saved on it. If a PC is lost, use Sign out everywhere and change your password.</p></div>
 
   <div class="sec"><h3>Its own window</h3>
     <p class="muted" id="winState"></p>
@@ -428,8 +464,35 @@ dialog::backdrop{background:rgb(7 8 13/.48)}
   <div class="dlg-foot"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="cfOk">Replace</button></div>
 </form></dialog>
 
+<dialog id="dlg-first" aria-labelledby="firstTitle"><form method="dialog" class="dlg">
+  <h2 id="firstTitle">Your cloud copy already has data</h2>
+  <p class="muted" id="firstBody"></p>
+  <div class="choices">
+    <button class="btn primary" value="merge">Combine both (recommended)</button>
+    <button class="btn" value="cloud">Use the cloud copy and replace this PC's data</button>
+    <button class="btn" value="local">Replace the cloud copy with this PC's data</button>
+  </div>
+  <p class="meta">Combine both keeps everything from this PC and from the cloud, and never deletes anything.</p>
+</form></dialog>
+
+<div id="gate" class="gate" hidden>
+  <form id="gateForm" class="gate-card" novalidate autocomplete="off">
+    <div class="gate-brand"><span class="gate-mark"><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2" fill="#fff"/><rect x="11" y="1" width="8" height="8" rx="2" fill="#fff"/><rect x="1" y="11" width="8" height="8" rx="2" fill="#fff"/><rect x="11" y="11" width="8" height="8" rx="2" fill="var(--now)"/></svg></span><span>Shift Desk</span></div>
+    <h1 id="gateTitle"></h1>
+    <p class="muted" id="gateSub"></p>
+    <div id="gEmailBox"><label class="lbl" for="gEmail">Email</label><input class="field" id="gEmail" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false"></div>
+    <div id="gPassBox"><label class="lbl" for="gPass">Password</label><input class="field" id="gPass" type="password" name="password" autocomplete="current-password"></div>
+    <div id="gPinBox"><label class="lbl" for="gPin" id="gPinLbl">PIN</label><input class="field pin" id="gPin" type="text" name="pin" autocomplete="off" inputmode="numeric" maxlength="6" spellcheck="false"></div>
+    <div id="gPin2Box"><label class="lbl" for="gPin2">Type the PIN again</label><input class="field pin" id="gPin2" type="text" name="pin2" autocomplete="off" inputmode="numeric" maxlength="6" spellcheck="false"></div>
+    <p class="err" id="gateErr" role="alert"></p>
+    <button class="btn primary lg" id="gateBtn" type="submit"></button>
+    <button class="link" id="gateAlt" type="button" hidden></button>
+  </form>
+</div>
+
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
+<script src="cloud-config.js"></script>
 <script>
 (() => {
 'use strict';
@@ -587,6 +650,98 @@ function parseList(text) {
   }
   return {items, skipped};
 }
+
+// Cloud sync. The shared data is a few lists plus a few settings. After each sync a snapshot of short hashes is kept, so the next
+// merge can tell who changed what: a change made on one PC is kept, a delete made on one PC is kept, and when both PCs
+// changed the same entry this PC wins. Settings that only matter to one PC (theme, window, lock time) are never shared.
+const SHARED = ['items', 'todos', 'notes', 'roster', 'me', 'name', 'logo', 'offCodes', 'resetHour'];
+const LISTS = ['items', 'todos', 'notes'];
+const sharedOf = s => Object.fromEntries(SHARED.map(k => [k, s[k]]));
+const hashOf = v => { // cyrb53: short and fast, and not for secrets
+  const s = JSON.stringify(v) ?? ''; let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+};
+function snapshot(s) {
+  const o = {order: {}, h: {}};
+  for (const k of SHARED) {
+    if (LISTS.includes(k)) { o.order[k] = s[k].map(x => x.id); o.h[k] = Object.fromEntries(s[k].map(x => [x.id, hashOf(x)])); }
+    else o.h[k] = hashOf(s[k]);
+  }
+  return o;
+}
+function mergeList(loc, rem, bh = {}, bo = []) {
+  const lm = new Map(loc.map(x => [x.id, x])), rm = new Map(rem.map(x => [x.id, x])), out = new Map();
+  for (const id of new Set([...lm.keys(), ...rm.keys()])) {
+    const l = lm.get(id), r = rm.get(id), b = bh[id];
+    if (l && r) out.set(id, hashOf(l) === b ? r : l); // unchanged here: take the cloud entry. Changed here: keep this PC's
+    else if (l) { if (b === undefined || hashOf(l) !== b) out.set(id, l); } // new here, or edited here after it was deleted elsewhere
+    else if (b === undefined || hashOf(r) !== b) out.set(id, r); // new there, or edited there after it was deleted here
+  }
+  const lo = loc.map(x => x.id).filter(id => out.has(id)), ro = rem.map(x => x.id).filter(id => out.has(id));
+  const had = new Set(bo), here = new Set(lo);
+  const moved = lo.filter(id => had.has(id)).join('\n') !== bo.filter(id => here.has(id)).join('\n'); // this PC reordered what it had
+  const first = moved ? lo : ro, seen = new Set(first);
+  return [...first, ...(moved ? ro : lo).filter(id => !seen.has(id))].map(id => out.get(id));
+}
+// base is the snapshot from the last sync, or null the first time this PC meets the cloud copy.
+function mergeThree(loc, rem, base, defaults) {
+  const out = {};
+  for (const k of SHARED) {
+    if (LISTS.includes(k)) { out[k] = mergeList(loc[k], rem[k], base?.h[k], base?.order[k]); continue; }
+    const lh = hashOf(loc[k]), rh = hashOf(rem[k]), b = base?.h[k];
+    if (lh === rh) out[k] = loc[k];
+    else if (b !== undefined) out[k] = lh === b ? rem[k] : rh === b ? loc[k]
+      : k === 'roster' && (rem[k]?.at ?? '') > (loc[k]?.at ?? '') ? rem[k] : loc[k]; // both changed: the newer roster wins, any other setting stays as it is here
+    else out[k] = lh === hashOf(defaults[k]) || loc[k] == null || loc[k] === '' ? rem[k] : loc[k]; // first meeting: keep what this PC set, fill the rest from the cloud
+  }
+  return out;
+}
+// The same shortcut, task or note made separately on two PCs shows once.
+function dedupe(s) {
+  const once = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true; }); };
+  return {...s, items: once(s.items, i => norm(i.name) + '|' + i.target.toLowerCase()), todos: once(s.todos, t => norm(t.text) && norm(t.text) + '|' + !!t.daily),
+    notes: once(s.notes, n => n.text.trim() && n.text.trim())};
+}
+// Card guard: payment card numbers do not belong in notes or tasks. A run of 13 to 19 digits (single spaces or dashes allowed between them)
+// that passes the card check-digit test is cut down to its last four digits. shortcut: a long reference number can pass the test by chance and be masked too.
+const luhn = d => { let sum = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt && (n *= 2) > 9) n -= 9; sum += n; alt = !alt; } return sum % 10 === 0; };
+function maskCards(text) {
+  let hit = 0;
+  const out = String(text ?? '').replace(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, m => {
+    const d = m.replace(/\D/g, '');
+    if (d.length < 13 || d.length > 19 || /^(\d)\1+$/.test(d) || !luhn(d)) return m;
+    hit++; return '•••• ' + d.slice(-4);
+  });
+  return {text: out, hit};
+}
+// Whatever arrives from the cloud or from a backup file gets the same checks as typing: no javascript: links, no odd images, every entry its own id.
+const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const str = v => typeof v === 'string' ? v : '';
+function cleanShared(j, defaults) {
+  j = j && typeof j === 'object' ? j : {};
+  const seen = new Set(), rid = () => Math.random().toString(36).slice(2, 9);
+  const list = k => (Array.isArray(j[k]) ? j[k] : []).filter(x => x && typeof x === 'object' && !Array.isArray(x));
+  const withId = x => { let id = str(x.id); if (!id || seen.has(id)) id = rid(); seen.add(id); return id; };
+  const items = list('items').map(i => {
+    const o = {...i, id: withId(i), name: maskCards(str(i.name)).text, target: cleanTarget(i.target), group: maskCards(str(i.group)).text, via: ['excel', 'word', 'ppt'].includes(i.via) ? i.via : ''};
+    if (!IMG.test(i.icon || '')) delete o.icon;
+    return o;
+  }).filter(i => i.target);
+  const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn)}));
+  const notes = list('notes').map(n => ({id: withId(n), text: maskCards(str(n.text)).text, at: str(n.at) || new Date(0).toISOString()}));
+  const r = j.roster; let roster = null;
+  if (r && typeof r === 'object' && Array.isArray(r.dates) && Array.isArray(r.people)) {
+    const dates = r.dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const people = r.people.filter(p => p && typeof p === 'object' && str(p.name)).map(p => ({name: p.name,
+      shifts: Object.fromEntries(Object.entries(p.shifts && typeof p.shifts === 'object' ? p.shifts : {}).filter(([d, v]) => dates.includes(d) && typeof v === 'string'))}));
+    if (dates.length && people.length) roster = {raw: str(r.raw), dates, people, at: str(r.at)};
+  }
+  return {items, todos, notes, roster, me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
+    offCodes: typeof j.offCodes === 'string' ? j.offCodes : defaults.offCodes, resetHour: Number.isInteger(j.resetHour) && j.resetHour >= 0 && j.resetHour < 24 ? j.resetHour : defaults.resetHour};
+}
 /* core:end */
 
 /* ---------- app ---------- */
@@ -614,18 +769,23 @@ function ico(n, s = 16) {
 const uid = () => Math.random().toString(36).slice(2, 9);
 const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
 
+const CLOUD = window.SHIFTDESK_CLOUD || {}; // set in cloud-config.js. Empty means Shift Desk keeps everything in this browser, as before
+const cloudOn = /^https:\/\/[a-z0-9.-]+$/i.test(CLOUD.url || '') && !!CLOUD.key;
 const KEY = 'shiftdesk.v1';
 const blank = () => ({items: [], todos: [], notes: [], roster: null, me: '', name: '', logo: '', theme: 'auto',
-  offCodes: 'OFF, O, RDO, AL, SL, PH, LV, LEAVE, X, -', resetHour: 6, lastBackup: '', showOff: false, showPast: false, fit: true});
+  offCodes: 'OFF, O, RDO, AL, SL, PH, LV, LEAVE, X, -', resetHour: 6, lastBackup: '', showOff: false, showPast: false, fit: true, lockMin: 30});
+const DEF = {offCodes: blank().offCodes, resetHour: 6, me: '', name: '', logo: '', roster: null};
 let S = blank(), storageOk = true, editing = false, selDay = '', viaTouched = false;
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { try { Object.assign(S, JSON.parse(raw)); } catch { localStorage.setItem(KEY + '.bad', raw); } } // keep a corrupt copy instead of overwriting it
 } catch { storageOk = false; }
 for (const k of ['picked', 'helper']) delete S[k]; // settings from earlier versions
+let afterSave = () => {}; // the cloud code below hooks in here, so every save also schedules a sync
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch { storageOk = false; }
   $('#storeWarn').hidden = storageOk;
+  afterSave();
 }
 const saveSoon = debounce(save, 400);
 addEventListener('pagehide', save);
@@ -642,6 +802,7 @@ function toast(msg, act) {
   $('#toasts').append(t);
   setTimeout(() => t.remove(), act ? 8000 : 4000);
 }
+const cardToast = () => toast('That looked like a card number, so only its last four digits were kept. Do not store card numbers in Shift Desk.');
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
     const t = h('textarea', {value: text, style: 'position:fixed;opacity:0'}); document.body.append(t); t.select();
@@ -732,7 +893,7 @@ function moveGroup(name, d) {
   const bs = [...$$('.gcard')[j].querySelectorAll('.tact .icon-btn')], want = bs[d < 0 ? 0 : 1];
   (want.disabled ? bs[d < 0 ? 1 : 0] : want).focus(); // so the arrow can be pressed again from the keyboard
 }
-const syncNudge = () => { $('#nudge').hidden = !!S.lastBackup || !(S.items.length || S.notes.length || S.roster); };
+const syncNudge = () => { $('#nudge').hidden = cloudOn || !!S.lastBackup || !(S.items.length || S.notes.length || S.roster); };
 
 const fire = u => { const a = h('a', {href: u}); document.body.append(a); a.click(); a.remove(); };
 async function openItem(it) {
@@ -778,6 +939,7 @@ $('#formItem').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#fName').value.trim(), target = cleanTarget($('#fTarget').value), id = $('#dlg-item').dataset.id;
   if (!name) return void ($('#fErr').textContent = 'Give the shortcut a name');
+  if (maskCards(name).hit || maskCards($('#fGroup').value).hit) return void ($('#fErr').textContent = 'That looks like a card number. Shift Desk does not store card numbers, so use a name without it');
   if (!target) return void ($('#fErr').textContent = 'Enter a web link, or a path like C:\\Reports or \\\\server\\share');
   const next = {name, target, group: $('#fGroup').value.trim(), via: isUrl(target) ? $('#fVia').value : '', icon: iconDraft || undefined};
   const cur = S.items.find(i => i.id === id);
@@ -827,7 +989,8 @@ function renderTasks() {
   const input = h('input', {class: 'field', id: 'taskIn', placeholder: 'Add a task', 'aria-label': 'New task', autocomplete: 'off'});
   const daily = h('input', {type: 'checkbox', class: 'chk', id: 'taskDaily'});
   box.append(h('form', {class: 'add', onsubmit: e => {
-    e.preventDefault(); const v = input.value.trim(); if (!v) return;
+    e.preventDefault(); let v = input.value.trim(); if (!v) return;
+    const card = maskCards(v); if (card.hit) { v = card.text; cardToast(); }
     S.todos.push({id: uid(), text: v, daily: daily.checked, doneOn: ''}); save(); renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily.checked;
   }}, input, h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'))),
     h('label', {class: 'opt daily'}, daily, 'Repeat every day'));
@@ -849,7 +1012,7 @@ function renderNotes() {
   box.append(h('div', {class: 'notes'}, S.notes.map(n => {
     const meta = h('span', {class: 'meta'}, stamp(n.at));
     return h('div', {class: 'note'},
-      h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { n.text = e.target.value; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
+      h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } n.text = card.text; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
       h('div', {class: 'note-foot'}, meta, h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
   })));
 }
@@ -945,7 +1108,7 @@ function fillSettings() {
   box.append(h('p', {class: 'muted', style: 'margin-top:12px'}, 'Press F11 for full screen with no title bar, and F11 again to leave it. Chrome does not let a page switch full screen on by itself, and F11 stays on while tiles open. Tiles open as tabs in the Chrome window you used last, so use Alt+Tab or the taskbar to come back here. If no other Chrome window is open, Chrome opens one and keeps using it.'));
   if (location.protocol === 'file:') box.append(h('p', {class: 'muted', style: 'margin-top:8px'}, 'Chrome offers Install app only for a page on a web address, not for a file on this PC. The README shows how to put the folder on GitHub Pages to get it.'));
 }
-const openSettings = () => { fillSettings(); $('#dlg-settings').showModal(); };
+const openSettings = () => { fillSettings(); fillCloud(); $('#dlg-settings').showModal(); };
 // A shortcut (chrome --app) gives Shift Desk its own window with no tab bar. A plain tab does not, so only a tab shows the tip.
 const syncTip = () => { $('#winTip').hidden = !!S.tipOff || !matchMedia('(display-mode: browser)').matches; };
 // A new app window starts small, and Chrome ignores a maximize flag when it is already running, so the page fills the screen itself.
@@ -969,13 +1132,11 @@ $('#impFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let j; try { j = JSON.parse(await f.text()); } catch { return toast('That file is not a Shift Desk backup'); }
   if (!j || !Array.isArray(j.items)) return toast('That file is not a Shift Desk backup');
-  if (!await confirmBox('Replace your data?', 'Importing replaces everything in Shift Desk on this PC: shortcuts, tasks, notes, roster and settings.', 'Replace')) return;
-  S = Object.assign(blank(), j);
-  for (const k of ['picked', 'helper']) delete S[k]; // from earlier versions
-  for (const k of ['items', 'todos', 'notes']) if (!Array.isArray(S[k])) S[k] = [];
-  S.items = S.items.filter(i => i && typeof i === 'object' && (i.target = cleanTarget(i.target))); // a file from outside gets the same checks as typing: no javascript: or odd schemes
-  S.items.forEach(i => { if (!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(i.icon || '')) delete i.icon; });
-  const ids = new Set(); S.items.forEach(i => { i.id = String(i.id ?? ''); if (!i.id || ids.has(i.id)) i.id = uid(); ids.add(i.id); }); // every tile needs its own id to be found, moved and edited
+  if (!await confirmBox('Replace your data?', cloudOn ? 'Importing replaces everything in Shift Desk: shortcuts, tasks, notes, roster and settings, on this PC and in your cloud copy, so your other PCs get it too.' : 'Importing replaces everything in Shift Desk on this PC: shortcuts, tasks, notes, roster and settings.', 'Replace')) return;
+  S = Object.assign(blank(), cleanShared(j, DEF)); // a file from outside gets the same checks as typing: no javascript: links, no odd images, every entry its own id
+  if (['auto', 'light', 'dark'].includes(j.theme)) S.theme = j.theme;
+  for (const k of ['showOff', 'showPast', 'fit']) if (typeof j[k] === 'boolean') S[k] = j[k];
+  S.lastBackup = str(j.lastBackup);
   save(); $('#dlg-settings').close(); renderAll(); toast('Backup imported');
 };
 $('#setName').oninput = e => { S.name = e.target.value.trim(); saveSoon(); renderBar(); };
@@ -988,6 +1149,250 @@ $('#logoFile').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   shrink(f, 1e4, 64).then(u => { S.logo = u; save(); renderBar(); }, () => toast('Could not read that image')); // 64px high
 };
+
+/* ----- cloud: sign-in, PIN lock and sync ----- */
+// shortcut: one account, one row of data. The whole shared copy is saved as one piece, so a very large logo or many tile icons make every save bigger.
+const SKEY = 'shiftdesk.session', MKEY = 'shiftdesk.sync', PKEY = 'shiftdesk.pin', UNL = 'shiftdesk.unlocked', EKEY = 'shiftdesk.email';
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const freshMeta = () => ({uid: '', version: 0, dirty: false, base: null, sent: ''});
+let sess = cloudOn ? lsGet(SKEY) : null;
+let meta = (cloudOn && lsGet(MKEY)) || freshMeta();
+let locked = cloudOn, started = false, gateMode = '', busy = false, rerun = false, pullLater = false, uiStale = false, lastPull = 0, retryT = 0, lastActive = Date.now();
+const sync = {state: 'idle', at: '', err: ''}; // idle | syncing | ok | offline | error | choose
+
+class AuthError extends Error {}
+async function gotrue(path, body, token) { // the sign-in service
+  const r = await fetch(CLOUD.url + '/auth/v1' + path, {method: 'POST', headers: {apikey: CLOUD.key, 'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})}, body: body ? JSON.stringify(body) : undefined});
+  return {ok: r.ok, status: r.status, j: await r.json().catch(() => ({}))};
+}
+function keepSession(j) {
+  sess = {access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), uid: j.user?.id || sess?.uid || '', email: j.user?.email || sess?.email || ''};
+  lsSet(SKEY, sess);
+}
+const withLock = f => navigator.locks ? navigator.locks.request('shiftdesk-auth', f) : f(); // two tabs on one PC must not refresh at the same time
+const freshToken = () => withLock(async () => {
+  sess = lsGet(SKEY) || sess; // another tab may have refreshed already
+  if (!sess) throw new AuthError('signed out');
+  if (sess.expires_at - Date.now() / 1000 > 60) return sess.access_token;
+  const {ok, status, j} = await gotrue('/token?grant_type=refresh_token', {refresh_token: sess.refresh_token});
+  if (!ok) { if (status >= 400 && status < 500) { sess = null; lsSet(SKEY, null); throw new AuthError('expired'); } throw new Error('The sign-in service answered ' + status); }
+  keepSession(j); return sess.access_token;
+});
+async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
+  for (let again = 0; ; again++) {
+    const r = await fetch(`${CLOUD.url}/rest/v1/${path}`, {method, body: body === undefined ? undefined : JSON.stringify(body), headers: {apikey: CLOUD.key, Authorization: 'Bearer ' + await freshToken(),
+      ...(body !== undefined ? {'Content-Type': 'application/json'} : {}), ...(prefer ? {Prefer: prefer} : {})}});
+    if (r.status === 401 && !again) { lsSet(SKEY, {...sess, expires_at: 0}); continue; } // refused: force one refresh, then try again
+    const res = {status: r.status, data: await r.json().catch(() => null)};
+    if (r.ok || r.status === 409) return res;
+    if (r.status === 401) throw new AuthError('refused');
+    throw new Error(r.status === 404 ? 'The shiftdesk_state table is missing. Run supabase/schema.sql in the Supabase SQL Editor.' : res.data?.message || `The cloud answered ${r.status}`);
+  }
+}
+
+/* PIN: a screen lock for this PC. It is checked here, so it keeps people from the screen but is not strong protection for the files on this PC. */
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function pinHash(pin, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 210000}, k, 256)));
+}
+async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(16)); lsSet(PKEY, {salt: b64(salt), hash: await pinHash(pin, salt), tries: 0}); }
+
+/* the lock screen */
+const err = m => { $('#gateErr').textContent = m; };
+const blankUi = () => { for (const id of ['groups', 'today', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+function gate(mode, msg = '', cancel = false) {
+  gateMode = mode; locked = true; document.body.classList.add('locked');
+  $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
+  $$('.bar, main').forEach(e => { e.inert = true; });
+  const m = {signin: ['Sign in', 'Use the email and password of your Shift Desk account. You only do this once on each PC.', 'Sign in'],
+    'pin-set': ['Choose a PIN for this PC', 'Shift Desk will ask for this PIN each time you open it on this PC. Use 4 to 6 digits.', 'Save PIN'],
+    pin: ['Enter your PIN', 'Shift Desk is locked.', 'Unlock']}[mode];
+  $('#gateTitle').textContent = m[0]; $('#gateSub').textContent = m[1]; $('#gateBtn').textContent = m[2];
+  $('#gEmailBox').hidden = $('#gPassBox').hidden = mode !== 'signin';
+  $('#gPinBox').hidden = mode === 'signin'; $('#gPin2Box').hidden = mode !== 'pin-set';
+  $('#gPinLbl').textContent = mode === 'pin-set' ? 'New PIN' : 'PIN';
+  for (const id of ['gPin', 'gPin2', 'gPass']) $('#' + id).value = '';
+  const alt = $('#gateAlt'); alt.hidden = !(mode === 'pin' || cancel);
+  alt.textContent = cancel ? 'Cancel' : 'Forgot the PIN? Sign in with your password'; alt.dataset.act = cancel ? 'cancel' : 'forgot';
+  if (mode === 'signin') $('#gEmail').value = lsGet(EKEY) || '';
+  err(msg); $('#gate').hidden = false;
+  setTimeout(() => $(mode === 'signin' ? ($('#gEmail').value ? '#gPass' : '#gEmail') : '#gPin').focus(), 0);
+}
+function unlock() {
+  locked = false; try { sessionStorage.setItem(UNL, '1'); } catch {}
+  document.body.classList.remove('locked'); $('#gate').hidden = true; $$('.bar, main').forEach(e => { e.inert = false; });
+  lastActive = Date.now(); start(); drawSync(); run(true);
+}
+function lock() { if (!cloudOn || locked) return; try { sessionStorage.removeItem(UNL); } catch {} gate('pin'); }
+function dropSession(revoke = true) {
+  const t = sess?.access_token; sess = null; lsSet(SKEY, null);
+  if (revoke && t) gotrue('/logout?scope=local', null, t).catch(() => {}); // best effort: also end it on the server
+}
+async function tryPin(pin) {
+  const p = lsGet(PKEY); if (!p) return gate('signin');
+  if (/^\d{4,6}$/.test(pin) && await pinHash(pin, unb64(p.salt)) === p.hash) { lsSet(PKEY, {...p, tries: 0}); return unlock(); }
+  const left = 5 - ((p.tries || 0) + 1);
+  if (left <= 0) { lsSet(PKEY, null); dropSession(); return gate('signin', 'Too many wrong PINs. Sign in with your password to continue.'); }
+  lsSet(PKEY, {...p, tries: (p.tries || 0) + 1}); err(`That PIN is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`); $('#gPin').value = ''; $('#gPin').focus();
+}
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault(); err(''); const btn = $('#gateBtn'); btn.disabled = true;
+  try {
+    if (gateMode === 'signin') {
+      const email = $('#gEmail').value.trim(), pass = $('#gPass').value;
+      if (!email || !pass) return err('Enter your email and password');
+      const r = await gotrue('/token?grant_type=password', {email, password: pass});
+      if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
+      keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
+      if (meta.uid && meta.uid !== sess.uid) { meta = freshMeta(); lsSet(MKEY, meta); } // a different account: meet the cloud copy as new
+      lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
+    } else if (gateMode === 'pin-set') {
+      const a = $('#gPin').value, b = $('#gPin2').value;
+      if (!/^\d{4,6}$/.test(a)) return err('Use 4 to 6 digits');
+      if (a !== b) return err('The two PINs are different');
+      await setPin(a); unlock();
+    } else await tryPin($('#gPin').value.trim());
+  } catch (x) { err(x instanceof TypeError ? 'Cannot reach the cloud. Check the internet connection and try again' : 'Something went wrong. Try again'); }
+  finally { btn.disabled = false; }
+});
+$('#gateAlt').onclick = e => {
+  if (e.currentTarget.dataset.act === 'cancel') return unlock();
+  lsSet(PKEY, null); dropSession(); gate('signin', 'Sign in with your password, then choose a new PIN.');
+};
+$('#btnLock').onclick = lock;
+for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { lastActive = Date.now(); }, {passive: true, capture: true});
+setInterval(() => { const m = S.lockMin ?? 30; if (cloudOn && !locked && m > 0 && Date.now() - lastActive > m * 6e4) lock(); }, 15000);
+
+/* the status chip in the top band */
+const SYNC_UI = {syncing: ['refresh-cw', 'Syncing'], ok: ['cloud', 'Saved'], offline: ['cloud-off', 'Offline'], error: ['cloud-off', 'Not synced'], choose: ['cloud', 'Needs a choice'], idle: ['cloud', '']};
+function statusText() {
+  const t = sync.at ? new Date(sync.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) : '';
+  return {syncing: 'Syncing with your cloud copy', ok: meta.dirty ? 'Saving your latest changes' : `Everything is saved in your cloud copy${t ? ` (last sync ${t})` : ''}`,
+    offline: 'Cannot reach the cloud. Your changes are kept on this PC and will sync when the connection is back', error: `Could not sync: ${sync.err}`,
+    choose: 'Choose how to combine this PC with your cloud copy', idle: 'Not synced yet'}[sync.state];
+}
+function drawSync() {
+  const b = $('#syncBtn'); b.hidden = $('#btnLock').hidden = !cloudOn || locked;
+  const [icon, label] = SYNC_UI[sync.state === 'ok' && meta.dirty ? 'syncing' : sync.state];
+  $('#syncIcon').replaceChildren(ico(icon, 16)); $('#syncText').textContent = label;
+  b.classList.toggle('spin', icon === 'refresh-cw' && sync.state !== 'ok'); b.classList.toggle('err', sync.state === 'error' || sync.state === 'offline');
+  b.title = b.ariaLabel = statusText();
+  if ($('#dlg-settings').open) fillCloud();
+}
+function setSync(state, msg = '') { sync.state = state; sync.err = msg; if (state === 'ok') sync.at = new Date().toISOString(); drawSync(); }
+$('#syncBtn').onclick = async () => { await run(true); toast(statusText()); };
+
+/* sync */
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !$('#gate').contains(a); };
+const uiBusy = () => !!$('dialog[open]') || typing();
+function refreshUi() { if (locked) return; if (uiBusy()) { uiStale = true; return; } uiStale = false; renderAll(); }
+const done = () => setTimeout(() => { if (locked) return; if (pullLater && !uiBusy()) run(true); if (uiStale && !uiBusy()) refreshUi(); }, 0);
+document.addEventListener('focusout', done); document.addEventListener('close', done, true);
+function applyShared(o) { for (const k of SHARED) S[k] = o[k]; regroup(); save(); refreshUi(); }
+function remember(version, remote, dirty) { meta = {uid: sess?.uid || meta.uid, version, dirty, base: snapshot(remote), sent: hashOf(remote)}; lsSet(MKEY, meta); }
+afterSave = () => {
+  if (!cloudOn || locked || !sess) return;
+  if (hashOf(sharedOf(S)) !== meta.sent) { meta.dirty = true; lsSet(MKEY, meta); pushSoon(); drawSync(); }
+};
+const pushSoon = debounce(() => run(false), 1500);
+const askFirst = (loc, rem) => new Promise(res => {
+  const d = $('#dlg-first'), n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, c = x => `${n(x.items.length, 'shortcut')}, ${n(x.todos.length, 'task')}, ${n(x.notes.length, 'note')}${x.roster ? ' and a roster' : ''}`;
+  $('#firstBody').textContent = `This PC has ${c(loc)}. Your cloud copy has ${c(rem)}. How should they be joined?`;
+  d.returnValue = ''; // Esc counts as the safe choice, combine
+  setSync('choose'); d.showModal(); d.addEventListener('close', () => res(d.returnValue || 'merge'), {once: true});
+});
+async function firstSync() { // this PC has not met the cloud copy yet
+  const got = await rest('shiftdesk_state?select=data,version'), row = got.data?.[0], local = sharedOf(S);
+  if (!row) {
+    const ins = await rest('shiftdesk_state?select=version', {method: 'POST', body: {data: local}, prefer: 'return=representation'});
+    if (ins.status === 409) return firstSync(); // it was created a moment ago from another PC
+    return remember(ins.data[0].version, local, false);
+  }
+  const remote = cleanShared(row.data, DEF), empty = !S.items.length && !S.todos.length && !S.notes.length && !S.roster;
+  const nothing = x => !x.items.length && !x.todos.length && !x.notes.length && !x.roster;
+  const how = empty || hashOf(local) === hashOf(remote) ? 'cloud' : nothing(remote) ? 'merge' : await askFirst(local, remote); // only ask when both sides have something
+  if (how === 'local') remember(row.version, remote, true);
+  else if (how === 'merge') { const m = dedupe(mergeThree(local, remote, null, DEF)); remember(row.version, remote, hashOf(m) !== hashOf(remote)); applyShared(m); }
+  else { remember(row.version, remote, false); applyShared(remote); }
+}
+async function pull() { // fetch the cloud copy if it moved, and join it with what is here
+  lastPull = Date.now();
+  const v = (await rest('shiftdesk_state?select=version')).data?.[0]?.version;
+  if (v == null) { meta.version = 0; lsSet(MKEY, meta); return firstSync(); } // the cloud copy is gone: save this PC's copy as the new one
+  if (v === meta.version) { pullLater = false; return; }
+  const row = (await rest('shiftdesk_state?select=data,version')).data?.[0]; if (!row) return;
+  const remote = cleanShared(row.data, DEF);
+  if (!meta.dirty && meta.base) { // nothing to keep from this PC: take the cloud copy as it is
+    if (uiBusy()) { pullLater = true; return; } // not while someone is typing or has a window open
+    pullLater = false; remember(row.version, remote, false); applyShared(remote);
+  } else { // both changed: join the two
+    pullLater = false; const m = mergeThree(sharedOf(S), remote, meta.base, DEF);
+    remember(row.version, remote, hashOf(m) !== hashOf(remote)); applyShared(m);
+  }
+}
+async function run(pullFirst) {
+  if (!cloudOn || locked || !sess) return;
+  if (busy) { rerun = rerun || pullFirst || 'push'; return; }
+  busy = true; clearTimeout(retryT); setSync('syncing');
+  try {
+    if (!meta.version) await firstSync(); else if (pullFirst) await pull();
+    for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
+      const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
+      const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
+      if (res.data?.length) { meta = {...meta, version: res.data[0].version, base: snap, sent, dirty: hashOf(sharedOf(S)) !== sent}; lsSet(MKEY, meta); }
+      else { await pull(); if (!meta.version) await firstSync(); } // another PC saved first: join its copy, then save again
+    }
+    setSync('ok'); if (meta.dirty) retryT = setTimeout(() => run(true), 10000); // still something unsaved: try again soon
+  } catch (e) {
+    if (e instanceof AuthError) { setSync('idle'); gate('signin', 'Please sign in again to keep syncing. Your changes on this PC are safe.'); }
+    else { if (e instanceof TypeError || navigator.onLine === false) setSync('offline'); else setSync('error', e.message); retryT = setTimeout(() => run(true), 30000); }
+  } finally { busy = false; if (rerun) { const r = rerun; rerun = false; setTimeout(() => run(r === true), 0); } }
+}
+setInterval(() => { if (!locked && !document.hidden) run(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked && Date.now() - lastPull > 15000) run(true); });
+addEventListener('online', () => run(true));
+addEventListener('offline', () => { if (!locked) setSync('offline'); });
+
+/* settings */
+function fillCloud() {
+  const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
+  $('#cloudState').textContent = `Signed in as ${sess?.email || 'your account'}. ${statusText()}.`;
+  $('#setLock').value = String(S.lockMin ?? 30);
+  $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
+}
+$('#btnSyncNow').onclick = async () => { await run(true); toast(statusText()); };
+$('#btnLockNow').onclick = () => { $('#dlg-settings').close(); lock(); };
+$('#btnPin').onclick = () => { $('#dlg-settings').close(); gate('pin-set', '', true); };
+$('#setLock').onchange = e => { S.lockMin = +e.target.value; save(); };
+async function signOut(everywhere) {
+  if (meta.dirty) await run(false); // try to save the last changes first
+  const lost = meta.dirty ? ' Some recent changes have not reached the cloud yet and will be lost.' : '';
+  if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
+  try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
+  sess = null; locked = true; // so nothing below can be sent to the cloud
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY]) localStorage.removeItem(k);
+  try { sessionStorage.removeItem(UNL); } catch {}
+  location.reload();
+}
+$('#btnSignOut').onclick = () => signOut(false);
+$('#btnSignOutAll').onclick = () => signOut(true);
+
+// Show the dashboard. Without a cloud copy configured this is all that ever happens, and Shift Desk works as it always did.
+function scrubCards() { // card numbers already saved on this PC get the same treatment as new ones
+  let hit = 0; const fix = (o, k) => { const r = maskCards(o[k]); if (r.hit) { o[k] = r.text; hit += r.hit; } };
+  S.notes.forEach(n => fix(n, 'text')); S.todos.forEach(t => fix(t, 'text')); S.items.forEach(i => { fix(i, 'name'); fix(i, 'group'); });
+  if (hit) { save(); toast(`Found ${hit === 1 ? 'a card number' : hit + ' card numbers'} in your saved data and kept only the last four digits`); }
+}
+function start() { scrubCards(); renderAll(); route(); started = true; }
+function cloudBoot() {
+  if (!cloudOn) return start();
+  if (!sess) return gate('signin');
+  if (!lsGet(PKEY)) return gate('pin-set');
+  let open = false; try { open = !!sessionStorage.getItem(UNL); } catch {}
+  open ? unlock() : gate('pin');
+}
 
 /* ----- wiring ----- */
 $('#btnAdd').onclick = () => openItemDlg();
@@ -1008,6 +1413,7 @@ $('#groups').addEventListener('dragend', () => { dragId = ''; $$('.drag').forEac
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) e.target.closest('dialog').close(); });
 
 function route() {
+  if (locked) return;
   const t = location.hash === '#roster' ? 'roster' : 'home';
   scrollTo(0, 0);
   $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster';
@@ -1024,11 +1430,12 @@ function renderHead() {
 function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderRoster(); }
 
 $$('[data-ico]').forEach(el => el.prepend(ico(el.dataset.ico, +el.dataset.size || 16)));
-renderAll(); route(); addEventListener('hashchange', route);
+addEventListener('hashchange', route);
 $('#storeWarn').hidden = storageOk;
 syncTip(); fitWindow();
 let lastKey = dayKey();
-setInterval(() => { renderHead(); renderToday(); const k = dayKey(); if (k !== lastKey) { lastKey = k; renderTasks(); } }, 30000);
+setInterval(() => { if (locked) return; renderHead(); renderToday(); const k = dayKey(); if (k !== lastKey) { lastKey = k; renderTasks(); } }, 30000);
+cloudBoot();
 try { navigator.storage?.persist?.(); } catch {}
 // Served from a web address, the page can be installed as an app and opens with no connection. A local file can do neither, and would log an error for the manifest.
 if (/^https?:$/.test(location.protocol)) {
