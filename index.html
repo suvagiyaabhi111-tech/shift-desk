@@ -216,6 +216,19 @@ select.field{padding-right:8px}
 .note-from{margin-bottom:4px;font-size:13px;line-height:16px;color:var(--text-2)}
 .note-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
+/* wake-up calls and taxis: amber marks a call that is due now or late, the same "now" the clock uses */
+.clist{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.call{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:48px;margin:0 -8px;padding:4px 4px 4px 12px;border-radius:8px}
+.call:hover{background:var(--raised)}
+.call.late{box-shadow:inset 3px 0 0 var(--now)}
+.call-ico{color:var(--text-2)}
+.call-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.call-what{font-weight:500;overflow-wrap:anywhere}
+.call-when{color:var(--text-2);white-space:nowrap}
+.call .meta{overflow-wrap:anywhere}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#calls .link{margin-top:8px}
+
 /* roster */
 .rctl{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .rctl .who{display:flex;align-items:center;gap:8px;color:var(--text-2)}
@@ -401,6 +414,8 @@ button.pc:hover{background:var(--raised)}
 <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
 <symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5" /> <path d="M8 3H3v5" /> <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" /> <path d="m15 9 6-6" /></symbol>
 <symbol id="i-id-card" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0" /> <path d="M16 10h2" /> <path d="M16 14h2" /> <circle cx="9" cy="12" r="3" /> <rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+<symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /> <path d="M12 9v4l2 2" /> <path d="M5 3 2 6" /> <path d="m22 6-3-3" /> <path d="M6.38 18.7 4 21" /> <path d="M17.64 18.67 20 21" /></symbol>
+<symbol id="i-car-taxi-front" viewBox="0 0 24 24"><path d="M10 2h4" /> <path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /> <path d="M7 14h.01" /> <path d="M17 14h.01" /> <rect width="18" height="8" x="3" y="10" rx="2" /> <path d="M5 18v2" /> <path d="M19 18v2" /></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
 <symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol>
 <symbol id="i-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></symbol>
@@ -454,6 +469,7 @@ button.pc:hover{background:var(--raised)}
       </div>
       <aside class="col-side" aria-label="Today, tasks and notes">
         <section class="card" id="today" aria-label="Your shift"></section>
+        <section class="card" id="calls" aria-label="Wake-up calls and taxis" hidden></section>
         <section class="card" id="tasks" aria-label="Tasks"></section>
         <section class="card" id="notes" aria-label="Handover notes"></section>
       </aside>
@@ -516,6 +532,19 @@ button.pc:hover{background:var(--raised)}
   <p id="sharedErr" class="err" role="alert"></p>
   <div class="dlg-foot"><button class="btn" id="btnSharedNew" type="button" data-ico="plus" hidden>New shared link</button><button class="btn primary" type="button" data-close>Done</button></div>
 </div></dialog>
+
+<dialog id="dlg-call" aria-labelledby="callTitle"><form id="formCall" class="dlg" novalidate>
+  <h2 id="callTitle">Add a wake-up call or taxi</h2>
+  <p class="muted">Everyone working at that time sees it on their dashboard. It is shared with your colleagues, so keep guest names out of it.</p>
+  <div class="seg" id="segCall" role="group" aria-label="What is it"><button type="button" data-v="wake" aria-pressed="true">Wake-up call</button><button type="button" data-v="taxi" aria-pressed="false">Taxi</button></div>
+  <label class="opt"><input type="checkbox" class="chk" id="callGrp"> Group</label>
+  <div><label class="lbl" for="callCode" id="callCodeLbl">Room number</label><input class="field" id="callCode" autocomplete="off" maxlength="20" spellcheck="false"></div>
+  <div class="when"><div><label class="lbl" for="callTime">Time</label><input class="field" id="callTime" type="time"></div><div><label class="lbl" for="callDate">Day</label><input class="field" id="callDate" type="date"></div></div>
+  <p class="meta" id="callWhen"></p>
+  <div><label class="lbl" for="callNote">Note, if needed</label><input class="field" id="callNote" autocomplete="off" maxlength="80" placeholder="For example airport, 2 people"></div>
+  <p id="callErr" class="err" role="alert"></p>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnCallGo">Add</button></div>
+</form></dialog>
 
 <dialog id="dlg-send" aria-labelledby="sendTitle"><form id="formSend" class="dlg" novalidate>
   <h2 id="sendTitle">Send a note</h2>
@@ -581,7 +610,7 @@ button.pc:hover{background:var(--raised)}
     <p class="muted" id="cloudState"></p>
     <div class="sec-actions"><button class="btn" type="button" id="btnSyncNow" data-ico="refresh-cw">Sync now</button><button class="btn" type="button" id="btnLockNow" data-ico="lock">Lock now</button><button class="btn" type="button" id="btnPin">Change PIN</button></div>
     <div id="setPersonBox" hidden><label class="lbl" for="setPerson">Name your colleagues see</label><input class="field" id="setPerson" autocomplete="off" maxlength="40"></div>
-    <div id="setAlertBox" hidden><label class="opt"><input type="checkbox" class="chk" id="setAlert"> Sound and pop-up when a note arrives on this PC</label>
+    <div id="setAlertBox" hidden><label class="opt"><input type="checkbox" class="chk" id="setAlert"> Sound and pop-up when a note arrives or a call is due on this PC</label>
       <div class="sec-actions"><button class="btn" type="button" id="btnAllowPop" hidden>Allow pop-ups on this PC</button></div>
       <p class="muted" id="alertNote"></p></div>
     <div><label class="lbl" for="setLock">Lock again after no activity for</label>
@@ -746,6 +775,21 @@ function todayInfo(me, now, off) {
   if (mins < s[0]) return {date: t, label: l, state: 'later', until: s[0] - mins};
   if (mins < s[1]) return {date: t, label: l, state: 'now', left: s[1] - mins};
   return {date: t, label: l, state: 'done'};
+}
+// Is `me` working at the moment ms? true or false, or null when the roster cannot say: no roster or name, a day it does not cover, or a shift code with no times.
+function workingAt(R, me, ms, off) {
+  if (!R || !me) return null;
+  const at = new Date(ms), d = ymd(at), mins = at.getHours() * 60 + at.getMinutes();
+  if (!R.dates.includes(d)) return null;
+  let unknown = false;
+  for (const [x, plus] of [[d, 0], [addDays(d, -1), 1440]]) { // today's shift, and last night's if it ran past midnight
+    const l = me.shifts[x] ?? '';
+    if (isOff(l, off)) continue;
+    const s = span(l);
+    if (!s) { unknown = true; continue; }
+    if (s[0] <= mins + plus && mins + plus < s[1]) return true;
+  }
+  return unknown ? null : false;
 }
 const fmtDur = m => (m >= 60 ? `${Math.floor(m / 60)}h ` : '') + `${m % 60}m`;
 
@@ -1404,7 +1448,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1418,7 +1462,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { for (const id of ['groups', 'today', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const id of ['groups', 'today', 'calls', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -1464,7 +1508,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos();
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal();
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -1558,7 +1602,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadInbox(); autoMe(); } // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -1745,17 +1789,24 @@ function ding() {
     setTimeout(() => c.close(), 900);
   } catch {}
 }
+function popup(body, tag, goTo) { // the Windows pop-up, only when Shift Desk is in the background or locked
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus() && !locked)) return;
+  try {
+    const n = new Notification('Shift Desk', {body, tag, icon: 'icons/icon-192.png'});
+    n.onclick = () => { window.focus(); n.close(); if (!locked) { location.hash = '#home'; $(goTo)?.scrollIntoView({block: 'center'}); } };
+  } catch {}
+}
 function alertNew(fresh) {
   if (!alertsOn()) return;
   ding();
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus() && !locked)) return;
   const who = [...new Set(fresh.map(m => nameOf(m.from)))].join(', ');
-  try {
-    const n = new Notification('Shift Desk', {body: fresh.length === 1 ? `${who} sent you a note` : `${fresh.length} new notes from ${who}`, tag: 'shiftdesk-note', icon: 'icons/icon-192.png'});
-    n.onclick = () => { window.focus(); n.close(); if (!locked) { location.hash = '#home'; $('#notes').scrollIntoView({block: 'center'}); } };
-  } catch {}
+  popup(fresh.length === 1 ? `${who} sent you a note` : `${fresh.length} new notes from ${who}`, 'shiftdesk-note', '#notes');
 }
-setInterval(() => { if (cloudOn && sess && INB.ok && !busy) loadInbox(true).catch(() => {}); }, 20000);
+setInterval(() => { // notes and calls, also while locked, so a colleague's note or a call that comes due is not missed behind the PIN screen
+  if (!cloudOn || !sess || busy) return;
+  if (INB.ok) loadInbox(true).catch(() => {});
+  if (CAL.ok) loadCalls().then(dueCalls).catch(() => {});
+}, 20000);
 const sentAt = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}); return ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`; };
 const talkNote = m => {
   const mine = m.from === sess.uid;
@@ -1847,6 +1898,109 @@ function autoMe() {
   }
 }
 
+/* ----- wake-up calls and taxis ----- */
+// A shared list of calls and taxis, each with a room number (or a block code for a group) and a time. Everyone signed in can add one or mark one done.
+// A dashboard shows the ones that fall in the hours its owner works, when the roster says; with no roster or no match it shows all of them. A call that comes due rings once.
+// shortcut: the whole list (a few dozen rows) is read again about once a minute. It is hidden two days after its time, and deleted when anyone signs in.
+const QKEY = 'shiftdesk.calls', SEENKEY = 'shiftdesk.callseen', CALL = {wake: 'Wake-up call', taxi: 'Taxi'};
+const noCal = () => ({rows: [], ok: false, uid: ''});
+const callRow = r => {
+  const due = Date.parse(str(r?.due_at ?? r?.due)), kind = str(r?.kind), code = maskCards(str(r?.code).trim().slice(0, 20)).text.trim(), by = str(r?.added_by ?? r?.by);
+  return CAT_ID.test(str(r?.id)) && Object.hasOwn(CALL, kind) && code && Number.isFinite(due)
+    ? {id: r.id, kind, grp: r.grp === true, code, due: new Date(due).toISOString(), note: maskCards(str(r.note).slice(0, 80)).text, by: CAT_ID.test(by) ? by : ''} : null;
+};
+let CAL = {...noCal(), ...(cloudOn ? lsGet(QKEY) : null)}, purgedCalls = '', showAllCalls = false;
+CAL = {rows: (Array.isArray(CAL.rows) ? CAL.rows : []).map(callRow).filter(Boolean), ok: CAL.ok === true, uid: str(CAL.uid)};
+const calSave = () => lsSet(QKEY, CAL);
+const callLabel = c => `${c.grp ? 'Block' : 'Room'} ${c.code}`;
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function dayWord(ms) { // '' for today
+  const d = new Date(ms), t = ymd(new Date()), day = ymd(d);
+  return day === t ? '' : day === addDays(t, 1) ? 'Tomorrow' : day === addDays(t, -1) ? 'Yesterday' : d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+}
+const whenText = ms => [dayWord(ms), hhmm(new Date(ms))].filter(Boolean).join(' ');
+async function loadCalls() {
+  const before = JSON.stringify(CAL);
+  try {
+    if (CAL.uid !== sess.uid) CAL = {...noCal(), uid: sess.uid};
+    if (purgedCalls !== sess.uid) { await rest('rpc/shiftdesk_purge_calls', {method: 'POST', body: {}}); purgedCalls = sess.uid; }
+    const r = (await rest('shiftdesk_calls?select=id,kind,grp,code,due_at,note,added_by&order=due_at')).data;
+    if (!Array.isArray(r)) throw new Error('The calls answered in an unexpected way');
+    CAL.rows = r.map(callRow).filter(Boolean); CAL.ok = true;
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) CAL = {...noCal(), uid: sess.uid}; // calls.sql has not been run: the card stays away
+    // offline or a hiccup: what this PC last saw stays
+  }
+  calSave(); if (before !== JSON.stringify(CAL)) renderCalls();
+}
+function callItem(c) {
+  const due = Date.parse(c.due), diff = Math.round((due - Date.now()) / 6e4), late = diff <= 0, by = INB.names[c.by];
+  return h('li', {class: 'call' + (late ? ' late' : '')}, h('span', {class: 'call-ico'}, ico(c.kind === 'wake' ? 'alarm-clock' : 'car-taxi-front', 18)),
+    h('div', {}, h('div', {class: 'call-top'}, h('span', {class: 'call-what'}, callLabel(c)), h('span', {class: 'call-when mono'}, hhmm(new Date(due)))),
+      h('div', {class: 'meta'}, [dayWord(due), CALL[c.kind], late ? (diff === 0 ? 'due now' : `due ${fmtDur(-diff)} ago`) : `in ${fmtDur(diff)}`, c.note, by && `added by ${by}`].filter(Boolean).join(' · '))),
+    h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for ${callLabel(c)} done`, onclick: () => finishCall(c)}, ico('check'), 'Done'));
+}
+function renderCalls() {
+  const box = $('#calls'); box.hidden = !(cloudOn && CAL.ok && !locked); if (box.hidden) return;
+  const now = Date.now(), R = roster(), me = myRow(), off = offSet(S.offCodes);
+  const live = CAL.rows.filter(c => { const d = Date.parse(c.due); return d > now - 6 * 36e5 && d < now + 48 * 36e5; });
+  const mine = live.filter(c => workingAt(R, me, Date.parse(c.due), off) !== false), other = live.length - mine.length, list = showAllCalls ? live : mine;
+  box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Wake-up calls and taxis'), h('button', {class: 'btn sm', type: 'button', onclick: openCall}, ico('plus'), 'Add')),
+    list.length ? h('ul', {class: 'clist'}, list.map(callItem)) : h('p', {class: 'muted'}, live.length ? 'Nothing for your shift' : 'Nothing booked'),
+    ...(other > 0 ? [h('button', {class: 'link', type: 'button', onclick: () => { showAllCalls = !showAllCalls; renderCalls(); }}, showAllCalls ? 'Show only my shift' : `${other} more for other shifts. Show all`)] : []));
+}
+async function finishCall(c) {
+  try {
+    await rest(`shiftdesk_calls?id=eq.${c.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
+    CAL.rows = CAL.rows.filter(x => x.id !== c.id); calSave(); renderCalls(); toast('Marked done');
+  } catch (x) { if (x instanceof AuthError) gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+}
+let callKind = 'wake', dateTouched = false;
+const callMs = () => { const t = $('#callTime').value, d = $('#callDate').value; return t && d ? new Date(`${d}T${t}`).getTime() : NaN; };
+function callHint() { const ms = callMs(); $('#callWhen').textContent = Number.isFinite(ms) ? whenText(ms) : ''; }
+function callWords() { $('#callCodeLbl').textContent = $('#callGrp').checked ? 'Block code' : 'Room number'; }
+function openCall() {
+  callKind = 'wake'; dateTouched = false; $$('#segCall button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'wake')));
+  $('#callGrp').checked = false; for (const id of ['callCode', 'callNote', 'callTime']) $('#' + id).value = ''; $('#callDate').value = ymd(new Date()); $('#callErr').textContent = '';
+  callWords(); callHint(); $('#dlg-call').showModal(); $('#callCode').focus();
+}
+$$('#segCall button').forEach(b => b.onclick = () => { callKind = b.dataset.v; $$('#segCall button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+$('#callGrp').onchange = callWords;
+$('#callTime').oninput = () => { // a time that has already gone today means tomorrow, unless a day was picked by hand
+  const t = $('#callTime').value; if (t && !dateTouched) { const today = ymd(new Date()); $('#callDate').value = new Date(`${today}T${t}`).getTime() > Date.now() ? today : addDays(today, 1); } callHint();
+};
+$('#callDate').oninput = () => { dateTouched = true; callHint(); };
+$('#formCall').addEventListener('submit', async e => {
+  e.preventDefault(); const err = m => { $('#callErr').textContent = m; }, grp = $('#callGrp').checked, card = maskCards($('#callCode').value.trim().slice(0, 20)), code = card.text.trim(), ms = callMs();
+  if (!code) return err(grp ? 'Enter the block code' : 'Enter the room number');
+  if (!Number.isFinite(ms)) return err('Choose the time and the day');
+  if (ms < Date.now() - 10 * 6e4) return err('That time has already passed. Check the day'); if (ms > Date.now() + 60 * 864e5) return err('That is more than 60 days away');
+  if (card.hit) cardToast();
+  const btn = $('#btnCallGo'); btn.disabled = true;
+  try {
+    const res = await rest('shiftdesk_calls?select=id,kind,grp,code,due_at,note,added_by', {method: 'POST', body: {kind: callKind, grp, code, due_at: new Date(ms).toISOString(), note: maskCards($('#callNote').value.trim().slice(0, 80)).text}, prefer: 'return=representation'});
+    const row = callRow(res.data?.[0]); if (!row) throw new Error('The cloud did not accept that. Run supabase/calls.sql first (see SYNC.md)');
+    CAL.rows = [...CAL.rows, row].sort((a, b) => Date.parse(a.due) - Date.parse(b.due)); calSave(); $('#dlg-call').close(); renderCalls();
+    toast(`${CALL[callKind]} added for ${callLabel(row)}, ${whenText(ms)}`);
+  } catch (x) {
+    if (x instanceof AuthError) { $('#dlg-call').close(); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); }
+    else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message);
+  } finally { btn.disabled = false; }
+});
+// Rings once when a call comes due, for the people working then (or everyone while the roster cannot say). A PC that opens later than 15 minutes after the time shows it as late but does not ring.
+function dueCalls() {
+  if (!cloudOn || !sess || !CAL.ok) return;
+  const now = Date.now(), seen = new Set(lsGet(SEENKEY) || []), R = roster(), me = myRow(), off = offSet(S.offCodes);
+  const fresh = CAL.rows.filter(c => { const d = Date.parse(c.due); return d <= now && d > now - 15 * 6e4 && !seen.has(c.id) && workingAt(R, me, d, off) !== false; });
+  if (!fresh.length) return;
+  lsSet(SEENKEY, [...seen, ...fresh.map(c => c.id)].slice(-200));
+  const text = fresh.length === 1 ? `${CALL[fresh[0].kind]} due: ${callLabel(fresh[0])}` : `${fresh.length} wake-up calls and taxis are due`;
+  if (!locked) { toast(text); renderCalls(); }
+  if (alertsOn()) { ding(); popup(text, 'shiftdesk-call', '#calls'); }
+}
+setInterval(dueCalls, 20000);
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
@@ -1854,9 +2008,9 @@ function fillCloud() {
   $('#setLock').value = String(S.lockMin ?? 30);
   $('#setPersonBox').hidden = !INB.ok; $('#setPerson').value = INB.names[sess?.uid] || '';
   const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
-  $('#setAlertBox').hidden = !INB.ok; $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
+  $('#setAlertBox').hidden = !(INB.ok || CAL.ok); $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
   $('#alertNote').textContent = perm === 'denied' ? 'Chrome is blocking pop-ups for Shift Desk. Click the padlock next to the address and allow Notifications.' : perm === 'unsupported' ? 'This browser cannot show pop-ups. The sound and the count still work.'
-    : 'A pop-up shows when Shift Desk is in the background. It names who sent the note and never shows what it says.';
+    : 'A pop-up shows when Shift Desk is in the background. A note pop-up names who sent it and never shows what it says. A call or taxi pop-up shows the room number or block code.';
   $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
 }
 $('#setAlert').onchange = e => lsSet(ALKEY, e.target.checked ? 1 : 0);
@@ -1871,7 +2025,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
@@ -2036,14 +2190,14 @@ function renderHead() {
   const info = me && todayInfo(me, now, offSet(S.offCodes));
   sub.hidden = !info; if (info) sub.textContent = info.state === 'off' ? 'Day off' : info.label;
 }
-function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderRoster(); }
+function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderCalls(); renderRoster(); }
 
 $$('[data-ico]').forEach(el => el.prepend(ico(el.dataset.ico, +el.dataset.size || 16)));
 addEventListener('hashchange', route);
 $('#storeWarn').hidden = storageOk;
 syncTip(); fitWindow();
 let lastKey = dayKey();
-setInterval(() => { if (locked) return; renderHead(); renderToday(); const k = dayKey(); if (k !== lastKey) { lastKey = k; renderTasks(); } }, 30000);
+setInterval(() => { if (locked) return; renderHead(); renderToday(); renderCalls(); const k = dayKey(); if (k !== lastKey) { lastKey = k; renderTasks(); } }, 30000);
 cloudBoot();
 try { navigator.storage?.persist?.(); } catch {}
 // Served from a web address, the page can be installed as an app and opens with no connection. A local file can do neither, and would log an error for the manifest.
