@@ -139,6 +139,27 @@ select.field{padding-right:8px}
 /* shortcuts */
 .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
 .gcard{padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-1)}
+/* the board: cards in columns you chose */
+.grid.board{grid-template-columns:minmax(0,1fr)}
+.grid.board .col-side{display:none}
+.groups.cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.bcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bcell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bcell:has(>[hidden]){display:none}
+.grid.board .card-head{flex-wrap:wrap;row-gap:8px}
+.grid.board .card-head h2{white-space:nowrap}
+.arrbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.arranging .ghint{display:none}
+.arranging .groups.cols{align-items:stretch}
+.arranging .bcol{min-height:120px;border-radius:12px;outline:1px dashed var(--line-2);outline-offset:6px}
+.bbar{display:flex;align-items:center;gap:4px;height:36px;padding:0 4px 0 8px;border:1px solid var(--line-2);border-radius:12px;background:var(--raised);color:var(--text-3);cursor:grab;user-select:none}
+.bbar:active{cursor:grabbing}
+.bname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2);font:500 13px/16px var(--font)}
+.bbar .icon-btn{width:28px;height:28px}
+.bbar .icon-btn:disabled{opacity:.3;pointer-events:none}
+.bcell.drag{opacity:.4}
+.arranging .bcell>.card,.arranging .bcell>.gcard{pointer-events:none;user-select:none}
+.bdrop{position:fixed;z-index:40;height:3px;border-radius:2px;background:var(--accent);pointer-events:none}
 .ghead{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 8px}
 .gname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/20px var(--font)}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:4px}
@@ -388,6 +409,8 @@ button.pc:hover{background:var(--raised)}
 <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
 <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+<symbol id="i-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
 <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
@@ -455,13 +478,21 @@ button.pc:hover{background:var(--raised)}
     <div class="grid">
       <div class="col-main">
         <div class="sec-head">
-          <h2>Shortcuts</h2>
+          <h2 id="secTitle">Shortcuts</h2>
           <div class="sec-actions">
             <button class="btn" id="btnShared" type="button" data-ico="users" hidden>Shared list</button>
             <button class="btn" id="btnPaste" type="button" data-ico="list-plus">Paste a list</button>
-            <button class="btn" id="btnAdd" type="button" data-ico="plus">Add</button>
-            <button class="btn ghost" id="btnEdit" type="button" aria-pressed="false" data-ico="pencil">Edit</button>
+            <button class="btn" id="btnAdd" type="button" title="Add a shortcut" data-ico="plus">Add</button>
+            <button class="btn ghost" id="btnEdit" type="button" title="Edit your shortcuts" aria-pressed="false" data-ico="pencil">Edit</button>
+            <button class="btn ghost" id="btnArrange" type="button" title="Move the cards around the dashboard" aria-pressed="false" data-ico="layout-grid">Arrange</button>
           </div>
+        </div>
+        <div class="arrbar" id="arrBar" hidden>
+          <span class="meta">Drag a card by its handle, or use its arrows. Everything is saved as you go.</span>
+          <span class="grow"></span>
+          <div class="seg" id="colSeg" role="group" aria-label="Columns"></div>
+          <button class="btn" id="btnBalance" type="button">Balance</button>
+          <button class="btn ghost" id="btnReset" type="button">Original layout</button>
         </div>
         <p class="meta ghint" id="gHint"></p>
         <div id="groups" class="groups"></div>
@@ -657,6 +688,7 @@ button.pc:hover{background:var(--raised)}
   </form>
 </div>
 
+<div id="bdrop" class="bdrop" hidden></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
 <script src="cloud-config.js"></script>
@@ -839,7 +871,7 @@ function parseList(text) {
 // changed the same entry this PC wins. Settings that only matter to one PC (theme, window, lock time) are never shared.
 // The group envelopes tool keeps its saved designs and logos here so they follow the account to every PC. Never room lists, guest names or printer settings.
 const ENV = ['envGroups', 'envLogos'];
-const SHARED = ['items', 'todos', 'notes', 'roster', 'me', 'name', 'logo', 'offCodes', 'resetHour', ...ENV];
+const SHARED = ['items', 'todos', 'notes', 'roster', 'me', 'name', 'logo', 'offCodes', 'resetHour', 'board', ...ENV];
 const LISTS = ['items', 'todos', 'notes', ...ENV];
 const sharedOf = s => Object.fromEntries(SHARED.map(k => [k, s[k]]));
 const hashOf = v => { // cyrb53: short and fast, and not for secrets
@@ -916,6 +948,31 @@ function cleanRoster(r) { // a roster from the cloud, an import or a colleague: 
     shifts: Object.fromEntries(Object.entries(p.shifts && typeof p.shifts === 'object' ? p.shifts : {}).filter(([d, v]) => dates.includes(d) && typeof v === 'string'))}));
   return dates.length && people.length ? {raw: str(r.raw), dates, people, at: str(r.at)} : null;
 }
+// The dashboard board: every card in a column you chose, as a list of card ids per column. The ids are 'today', 'calls', 'tasks', 'notes' and 'g:<group name>'. Only these ids go online, never what is in a card.
+// shortcut: a shortcut group's id is its name, so a renamed group counts as a new card and lands in the column with the fewest cards.
+const BOARD_COLS = 4, BOARD_IDS = 60;
+function cleanBoard(b) {
+  if (!b || typeof b !== 'object' || !Array.isArray(b.cols) || !b.cols.length) return null;
+  const seen = new Set();
+  return {cols: b.cols.slice(0, BOARD_COLS).map(c => (Array.isArray(c) ? c : []).filter(id => typeof id === 'string' && id && id.length <= 200 && !seen.has(id) && seen.size < BOARD_IDS && seen.add(id)))};
+}
+// What a window with n columns shows. A wider layout folds its last columns under the first ones, and a card with no place yet goes to the column with the fewest cards.
+function boardFit(b, ids, n) {
+  const have = new Set(ids), cols = Array.from({length: n}, () => []);
+  b.cols.forEach((c, i) => cols[i % n].push(...c.filter(id => have.has(id))));
+  const placed = new Set(cols.flat());
+  for (const id of ids) if (!placed.has(id)) cols.reduce((a, c) => c.length < a.length ? c : a).push(id);
+  return cols;
+}
+// Put a card in column ci, before the card beforeId, or at the end of the column when there is none.
+function boardMove(cols, id, ci, beforeId) {
+  const out = cols.map(c => c.filter(x => x !== id)), c = out[ci];
+  if (!c) return cols;
+  const at = beforeId ? c.indexOf(beforeId) : -1;
+  c.splice(at < 0 ? c.length : at, 0, id);
+  return out;
+}
+const fitCols = w => Math.max(1, Math.min(BOARD_COLS, Math.floor((w + 16) / 316))); // a column needs about 300px
 function cleanShared(j, defaults) {
   j = j && typeof j === 'object' ? j : {};
   const seen = new Set(), rid = () => Math.random().toString(36).slice(2, 9);
@@ -939,7 +996,7 @@ function cleanShared(j, defaults) {
   let room = ENV_ROOM; // images total no more than this, so every save stays light
   const envLogos = list('envLogos').slice(0, 30).filter(l => ENV_IMG.test(l.dataUrl || '') && l.dataUrl.length <= ENV_ONE && (room -= l.dataUrl.length) >= 0)
     .map(l => ({id: withId(l), name: t(l.name, 120) || 'Logo', dataUrl: l.dataUrl, w: n(l.w, 600), h: n(l.h, 200), added: n(l.added, 0)}));
-  return {items, todos, notes, roster, envGroups, envLogos, me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
+  return {items, todos, notes, roster, envGroups, envLogos, board: cleanBoard(j.board), me: str(j.me), name: str(j.name), logo: IMG.test(j.logo || '') ? j.logo : '',
     offCodes: typeof j.offCodes === 'string' ? j.offCodes : defaults.offCodes, resetHour: Number.isInteger(j.resetHour) && j.resetHour >= 0 && j.resetHour < 24 ? j.resetHour : defaults.resetHour};
 }
 // Rooms. What a room card shows, as [label, icon, stands out, room it opens]. The last two are optional.
@@ -1004,15 +1061,16 @@ const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = set
 const CLOUD = window.SHIFTDESK_CLOUD || {}; // set in cloud-config.js. Empty means Shift Desk keeps everything in this browser, as before
 const cloudOn = /^https:\/\/[a-z0-9.-]+$/i.test(CLOUD.url || '') && !!CLOUD.key;
 const KEY = 'shiftdesk.v1';
-const blank = () => ({items: [], todos: [], notes: [], roster: null, envGroups: [], envLogos: [], me: '', name: '', logo: '', theme: 'auto',
+const blank = () => ({items: [], todos: [], notes: [], roster: null, board: null, envGroups: [], envLogos: [], me: '', name: '', logo: '', theme: 'auto',
   offCodes: 'OFF, O, RDO, AL, SL, PH, LV, LEAVE, X, -', resetHour: 6, lastBackup: '', showOff: false, showPast: false, fit: true, lockMin: 30});
-const DEF = {offCodes: blank().offCodes, resetHour: 6, me: '', name: '', logo: '', roster: null};
+const DEF = {offCodes: blank().offCodes, resetHour: 6, me: '', name: '', logo: '', roster: null, board: null};
 let S = blank(), storageOk = true, editing = false, selDay = '', viaTouched = false;
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { try { Object.assign(S, JSON.parse(raw)); } catch { localStorage.setItem(KEY + '.bad', raw); } } // keep a corrupt copy instead of overwriting it
 } catch { storageOk = false; }
 for (const k of ['picked', 'helper']) delete S[k]; // settings from earlier versions
+S.board = cleanBoard(S.board);
 let afterSave = () => {}; // the cloud code below hooks in here, so every save also schedules a sync
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch { storageOk = false; }
@@ -1069,26 +1127,109 @@ let dragId = '';
 const fillGroups = names => $('#groupList').replaceChildren(...[...new Set(names.filter(Boolean))].map(g => h('option', {value: g})));
 
 function renderGroups() {
-  const box = $('#groups'); box.replaceChildren();
   fillGroups(S.items.map(i => i.group));
-  $('#gHint').textContent = !S.items.length ? '' : editing ? 'Drag a tile to move it, or click it and press Ctrl with the left or right arrow. The arrows on a group move the group.' : 'Double-click a tile to open it';
+  $('#gHint').textContent = !S.items.length ? '' : editing ? 'Drag a tile to move it, or click it and press Ctrl with the left or right arrow.' + (S.board ? '' : ' The arrows on a group move the group.') : 'Double-click a tile to open it';
+  GC = []; LEAD = null;
   if (!S.items.length) {
-    box.append(h('div', {class: 'card empty', style: 'grid-column:1/-1'},
+    LEAD = h('div', {class: 'card empty', style: 'grid-column:1/-1'},
       h('h3', {}, 'No shortcuts yet'),
       h('p', {}, 'Add the pages, reports and folders you open every shift, then double-click a tile to open it.'),
       h('div', {class: 'acts'}, h('button', {class: 'btn primary', type: 'button', onclick: () => openItemDlg()}, ico('plus'), 'Add a shortcut'),
-        h('button', {class: 'btn', type: 'button', onclick: () => $('#dlg-paste').showModal()}, ico('list-plus'), 'Paste a list'))));
-    return syncNudge();
+        h('button', {class: 'btn', type: 'button', onclick: () => $('#dlg-paste').showModal()}, ico('list-plus'), 'Paste a list')));
+    layoutBoard(); return syncNudge();
   }
   const groups = [...groupMap()];
-  groups.forEach(([name, list], gi) => box.append(h('section', {class: 'gcard'},
+  GC = groups.map(([name, list], gi) => ({id: 'g:' + name, name, el: h('section', {class: 'gcard'},
     h('div', {class: 'ghead'}, h('h3', {class: 'gname'}, name),
-      editing && h('span', {class: 'tact'},
+      editing && !S.board && h('span', {class: 'tact'},
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} earlier`, disabled: gi === 0, onclick: () => moveGroup(name, -1)}, ico('chevron-left')),
         h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Move ${name} later`, disabled: gi === groups.length - 1, onclick: () => moveGroup(name, 1)}, ico('chevron-right')))),
-    h('div', {class: 'gtiles'}, list.map(tile)))));
-  syncNudge();
+    h('div', {class: 'gtiles'}, list.map(tile)))}));
+  layoutBoard(); syncNudge();
 }
+
+/* ----- the board: every card in a column of your choice ----- */
+// Until you press Arrange the dashboard keeps its original layout (S.board is empty). After that each card sits in a column, and the columns are saved and shared with your other PCs.
+const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['notes', 'Handover notes']];
+const SIDE = Object.fromEntries(CARDS.map(([id]) => [id, $('#' + id)])); // held here, because laying out the board takes them out of the page for a moment
+let arranging = false, GC = [], LEAD = null, boardN = 0, cardDrag = '';
+const homeWidth = () => $('#home').clientWidth || Math.min(innerWidth, 1440) - 64;
+const boardEls = () => new Map([...CARDS.map(([id, name]) => [id, {el: SIDE[id], name}]), ...GC.map(g => [g.id, g])]);
+const boardCols = () => $$('#groups > .bcol').map(c => $$(':scope > .bcell', c).map(x => x.dataset.card));
+const boardShown = () => S.board ? Math.min(S.board.cols.length, fitCols(homeWidth())) : 0;
+const boardStale = () => !!S.board && boardShown() !== boardN;
+function layoutBoard() {
+  const box = $('#groups'), side = $('#home .col-side'), n = boardShown();
+  if (arranging && (!S.board || n < S.board.cols.length)) arranging = false; // a narrower window cannot show every column to move cards between
+  const els = boardEls(), on = !!S.board;
+  $('#home .grid').classList.toggle('board', on); $('#home').classList.toggle('arranging', arranging); box.classList.toggle('cols', on);
+  $('#secTitle').textContent = on ? 'Dashboard' : 'Shortcuts';
+  $('#arrBar').hidden = !arranging; $('#btnArrange').setAttribute('aria-pressed', String(arranging)); $('#btnArrange').lastChild.textContent = arranging ? 'Done' : 'Arrange';
+  boardN = n;
+  if (!on) { side.append(...CARDS.map(([id]) => SIDE[id])); box.replaceChildren(...[LEAD, ...GC.map(g => g.el)].filter(Boolean)); return; }
+  box.style.setProperty('--n', n);
+  box.replaceChildren(...boardFit(S.board, [...els.keys()], n).map((ids, ci) => {
+    const vis = ids.filter(id => !els.get(id).el.hidden);
+    return h('div', {class: 'bcol'}, ci === 0 && LEAD, ids.map(id => h('div', {class: 'bcell', 'data-card': id},
+      arranging && cardBar(id, els.get(id).name, ci, n, vis), els.get(id).el)));
+  }));
+  if (arranging) $('#colSeg').replaceChildren(...[2, 3, 4].map(c => h('button', {type: 'button', 'aria-pressed': String(c === n), disabled: c > fitCols(homeWidth()),
+    title: c > fitCols(homeWidth()) ? 'The window is too narrow for this many columns' : null, onclick: () => setCols(c)}, String(c))));
+}
+function cardBar(id, name, ci, n, vis) {
+  const at = vis.indexOf(id), mv = (dir, dx, dy, icon, off) => h('button', {class: 'icon-btn', type: 'button', 'data-dir': dir, 'aria-label': `Move ${name} ${dir}`, disabled: off, onclick: () => moveCard(id, dx, dy, dir)}, ico(icon));
+  return h('div', {class: 'bbar', draggable: true, title: 'Drag to move this card'}, ico('grip-vertical'), h('span', {class: 'bname'}, name),
+    h('span', {class: 'tact'}, mv('left', -1, 0, 'chevron-left', ci === 0), mv('up', 0, -1, 'chevron-up', at < 1), mv('down', 0, 1, 'chevron-down', at === vis.length - 1), mv('right', 1, 0, 'chevron-right', ci === n - 1)));
+}
+function commitBoard(cols) { S.board = {cols}; save(); layoutBoard(); }
+// Arrow buttons: one column over keeps the same place in the column, up and down swap with the next card you can see.
+function moveCard(id, dx, dy, dir) {
+  const cols = boardCols(), ci = cols.findIndex(c => c.includes(id)), els = boardEls(), vis = c => (c || []).filter(x => !els.get(x).el.hidden), at = vis(cols[ci]).indexOf(id);
+  let before = null;
+  if (dx) { if (!cols[ci + dx]) return; before = vis(cols[ci + dx])[at] ?? null; }
+  else if (dy < 0) { if (at < 1) return; before = vis(cols[ci])[at - 1]; }
+  else { const nb = vis(cols[ci])[at + 1]; if (!nb) return; before = cols[ci][cols[ci].indexOf(nb) + 1] ?? null; }
+  commitBoard(boardMove(cols, id, ci + dx, before));
+  const bar = $$('.bcell').find(c => c.dataset.card === id)?.querySelector('.bbar'), b = bar?.querySelector(`[data-dir="${dir}"]`);
+  (b && !b.disabled ? b : bar?.querySelector('button:not(:disabled)'))?.focus(); // so the same arrow can be pressed again from the keyboard
+}
+// Deal every card out again, tallest first, each to the column that is shortest so far, so the page needs the least scrolling. Inside a column the cards keep their usual order.
+function balance() {
+  const order = [...CARDS.map(([c]) => c), ...GC.map(g => g.id)], hs = new Map($$('#groups .bcell').map(c => [c.dataset.card, c.offsetHeight])); // every column is the same width, so a card is as tall in one as in another
+  const out = Array.from({length: boardCols().length}, () => []), tot = out.map(() => 0);
+  for (const id of [...order].sort((a, b) => hs.get(b) - hs.get(a))) { const k = tot.indexOf(Math.min(...tot)); out[k].push(id); tot[k] += hs.get(id) && hs.get(id) + 16; }
+  commitBoard(out.map(c => c.sort((a, b) => order.indexOf(a) - order.indexOf(b))));
+}
+function setCols(c) {
+  const was = S.board; if (!was || c === was.cols.length) return;
+  S.board = {cols: Array.from({length: c}, () => [])}; layoutBoard(); balance();
+  toast(`${c} columns`, {label: 'Undo', fn: () => { S.board = was; save(); layoutBoard(); }});
+}
+function arrangeToggle() {
+  if (arranging) { arranging = false; return layoutBoard(); }
+  const need = S.board?.cols.length; if (need > fitCols(homeWidth())) return toast(`This layout has ${need} columns. Make the window wider to move cards`);
+  arranging = true;
+  if (S.board) return layoutBoard();
+  S.board = {cols: Array.from({length: Math.min(3, fitCols(homeWidth()))}, () => [])}; layoutBoard(); balance();
+}
+function resetBoard() {
+  const was = S.board; if (!was) return;
+  S.board = null; arranging = false; save(); layoutBoard();
+  toast('Back to the original layout', {label: 'Undo', fn: () => { S.board = was; save(); layoutBoard(); }});
+}
+// Dragging a card by its handle: the line shows where it will land.
+function dropAt(e) {
+  const cols = $$('#groups > .bcol'); let ci = 0, best = Infinity;
+  cols.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (d < best) { best = d; ci = i; } });
+  const cells = $$(':scope > .bcell', cols[ci]).filter(c => c.dataset.card !== cardDrag && c.offsetHeight);
+  return {ci, col: cols[ci], cells, next: cells.find(c => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; })};
+}
+function showDrop(e) {
+  const {col, cells, next} = dropAt(e), r = col.getBoundingClientRect(), last = cells.at(-1);
+  const y = next ? next.getBoundingClientRect().top - 8 : last ? last.getBoundingClientRect().bottom + 8 : r.top + 16, d = $('#bdrop');
+  d.hidden = false; Object.assign(d.style, {left: r.left + 'px', width: r.width + 'px', top: y - 1 + 'px'});
+}
+const endCardDrag = () => { cardDrag = ''; $('#bdrop').hidden = true; $$('.bcell.drag').forEach(c => c.classList.remove('drag')); };
 function plateNode(it) { // the saved icon, else initials for a web page, else the glyph for the kind of file
   if (it.icon) { const i = h('img', {class: 'pimg', src: it.icon, alt: ''}); i.draggable = false; return i; }
   return kindOf(it) === 'web' && !guessVia(it.target) ? h('span', {class: 'init'}, mono(it.name)) : ico(iconOf(it), 24);
@@ -1462,7 +1603,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { $('#toasts').replaceChildren(); for (const id of ['groups', 'today', 'calls', 'tasks', 'notes', 'rosterBody']) $('#' + id).replaceChildren(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -2158,6 +2299,13 @@ addEventListener('message', e => {
 $('#btnAdd').onclick = () => openItemDlg();
 $('#btnPaste').onclick = () => $('#dlg-paste').showModal();
 $('#btnEdit').onclick = e => { editing = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing)); $('#btnEdit').lastChild.textContent = editing ? 'Done' : 'Edit'; renderGroups(); };
+$('#btnArrange').onclick = arrangeToggle; $('#btnBalance').onclick = () => { const was = S.board; balance(); toast('Cards balanced across the columns', {label: 'Undo', fn: () => { S.board = was; save(); layoutBoard(); }}); };
+$('#btnReset').onclick = resetBoard;
+$('#groups').addEventListener('dragstart', e => { const b = e.target.closest?.('.bbar'); if (!b) return; const cell = b.parentNode; cardDrag = cell.dataset.card; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', cardDrag); e.dataTransfer.setDragImage(cell, 16, 16); cell.classList.add('drag'); });
+$('#groups').addEventListener('dragover', e => { if (!cardDrag) return; e.preventDefault(); showDrop(e); });
+$('#groups').addEventListener('drop', e => { if (!cardDrag) return; e.preventDefault(); const id = cardDrag, {ci, next} = dropAt(e); endCardDrag(); commitBoard(boardMove(boardCols(), id, ci, next?.dataset.card ?? null)); });
+$('#groups').addEventListener('dragend', endCardDrag);
+addEventListener('resize', debounce(() => { if (!locked && !$('#home').hidden && boardStale()) layoutBoard(); }, 150));
 $('#btnSettings').onclick = openSettings;
 $('#btnRosterAdd').onclick = openRosterDlg;
 $('#btnPrompt').onclick = async () => toast(await copy(PROMPT()) ? 'Prompt copied' : 'Could not copy the prompt');
@@ -2179,6 +2327,7 @@ function route() {
   scrollTo(0, 0); closePop();
   $('main').hidden = !!tool; $('#tools').hidden = !tool; if (tool) showTool(tool);
   $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster'; $('#rooms').hidden = t !== 'rooms';
+  if (t === 'home' && boardStale()) layoutBoard();
   $$('.tab').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'roster') renderRoster();
   if (t === 'rooms') renderRooms();
