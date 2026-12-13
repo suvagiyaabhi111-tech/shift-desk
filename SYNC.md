@@ -37,16 +37,19 @@ Only the editor changes the list. In the Shared list window the editor also sees
 
 Setting it up (once): in the SQL Editor paste `supabase/catalog.sql`, change `you@example.com` on the last statement to the email you sign in with, and press Run. It is safe to run again. Until then the Shared list window says the list is not set up and nothing else is affected.
 
-## A note for one colleague
+## A note for one colleague, several colleagues or everyone
 
-In **Handover notes**, **Send** writes a note to one named colleague. It shows in their Notes card as "From <your name>" with a Done button, and nowhere else: not in anyone else's notes, and not in your own saved data. Your other notes stay private to you, as before. While a note waits, you see it under your notes as "Sent to <name>", and the undo button takes it back.
+In **Handover notes**, **Send** writes a note to the people you tick in the list, or to everyone with the **Everyone** box. Nobody is ticked for you. Each person gets their own copy, shown in their Notes card as "From <your name>" with a Done button, and nowhere else: not in anyone else's notes, and not in your own saved data. Your other notes stay private to you, as before. You can also send one of your own notes on with the small envelope button on it (its text and room are filled in for you). While a note waits, you see ONE note under yours, "Sent to <names>" or "Sent to everyone (3)", with how many people still have to tap Done, and the undo button takes back every copy that is left.
 
+- **A room on a note.** A note can carry a room number (two to four digits, checked against the hotel's rooms). For the people who get it, that room gets a Handover icon on the Rooms tab until they tap Done, and the room card shows the note and who sent it.
+- **Everyone** means everyone who has signed in to Shift Desk at least once. Someone who signs in later does not get notes sent before that.
+- **One send, one go.** A send to several people is a single request, so it either reaches everybody you ticked or nobody. Each person taps Done on their own copy; that does not remove anybody else's.
 - **Names.** Each person is shown by a name. It starts as the name from the roster ("Who are you" in Shift Desk) or the first part of their login, and each person can change it in Settings, Sync and security. Two people cannot share a name. A colleague appears in the Send list after they have signed in once.
 - **How long a note lives.** Until the person taps Done or you take it back, and never longer than 14 days. After 14 days the database hides it, and it is deleted for real the next time anyone signs in.
 - **Who can read it.** Only the sender and the person it is for (row level security in `supabase/messages.sql`). Nobody can change a note after it is sent. The owner of the Supabase project can still read every row in the Supabase dashboard.
 - **Alerts.** While Shift Desk is open on a PC, even in the background or locked, it looks for new notes about every 20 seconds (Chrome slows this to about once a minute for a tab that has been hidden a long time). A new note plays a short sound, shows a pop-up when Shift Desk is in the background, and puts a count in the tab title and on the app icon until you tap Done. The pop-up names the sender and never shows the note, because anyone at the desk can see it. Each PC has its own switch in Settings, Sync and security, and Chrome asks once to allow pop-ups. Nothing arrives while Shift Desk is closed.
 - **Guest names.** A note travels through the cloud, unlike the room lists in Group envelopes. Keep guest names and card numbers out of notes. The Send window says so, and a card number is cut down to its last four digits.
-- **Setting it up (once):** paste `supabase/messages.sql` into the Supabase SQL Editor and press Run. It is safe to run again. Until then the Send button does not appear and nothing else changes.
+- **Setting it up (once):** paste `supabase/messages.sql` into the Supabase SQL Editor and press Run. It is safe to run again, and it must be run again once to add the room number to notes. Until then the Send button does not appear (first time), or notes still send and arrive but cannot carry a room (the window says so).
 
 ## One roster for the team
 
