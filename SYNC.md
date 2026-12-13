@@ -57,6 +57,16 @@ The editor (the account that can change the shared list) publishes the roster on
 - **Reading a roster photo.** Unchanged: send the photo to Claude with the prompt in the window, then paste the table. Reading a photo inside the app would need a paid AI service and a secret key, so it is left out for now.
 - **Setting it up (once):** paste `supabase/roster.sql` into the Supabase SQL Editor and press Run (run `catalog.sql` first; it is where you become the editor). It is safe to run again. Until then, everyone keeps their own roster as before.
 
+## Wake-up calls and taxis
+
+The dashboard has a **Wake-up calls and taxis** card. **Add** asks for what it is (wake-up call or taxi), the **room number** or, with **Group** ticked, a **block code**, the time and day, and an optional short note. Everyone signed in can add one and mark one **Done**; nobody can change one after it is added.
+
+- **Who sees it.** The people who are working at that time, going by the roster (and, in the shared roster, by the name shown for each login). If the roster cannot say (no roster, a name that was not matched, or a shift code with no times), the call shows for everyone. A person who is not working then sees "N more for other shifts" and can tap it to see all of them.
+- **It rings when it is due.** Once, at the time, on the PCs of the people working then: a short sound, a pop-up when Shift Desk is in the background, and a toast. This also works while Shift Desk is locked (the pop-up shows the room number or block code), but not while it is closed. A PC that opens more than 15 minutes late shows the call as late and does not ring.
+- **Where it lives.** One row per call in the cloud (`supabase/calls.sql`): kind, room or block code, time, note and who added it. It holds no guest names. It is hidden two days after its time and deleted for real when anyone signs in. The owner of the Supabase project can read the rows in the dashboard.
+- **Keep guest names out.** The window says so, and a card number is cut down to its last four digits. Room numbers and times are shared with every colleague.
+- **Setting it up (once):** paste `supabase/calls.sql` into the Supabase SQL Editor and press Run. It is safe to run again. Until then the card does not appear and nothing else changes.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.
