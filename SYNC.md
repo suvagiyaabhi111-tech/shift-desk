@@ -11,7 +11,7 @@ Shift Desk can keep one shared copy of your data so that a change on one PC show
 
 ## What is in the shared copy
 
-Shortcuts, tasks, notes, the roster, the team name and logo, and the shortcut icon images. The Group envelopes tool adds its saved groups (name, keywords, the envelope text lines and which logo) and its logo library, so every PC has the same designs.
+Shortcuts, tasks, notes, the roster, the team name and logo, the shortcut icon images and the dashboard arrangement (which card sits in which column). The Group envelopes tool adds its saved groups (name, keywords, the envelope text lines and which logo) and its logo library, so every PC has the same designs.
 
 **Never in the shared copy:** guest names, the room lists saved inside envelope groups, printer alignment and print direction, and every other tool setting. Those stay in the browser on that PC. Group names, keywords and envelope text are typed by you and do go into the shared copy, so keep guest names out of them. A logo over 400 KB (1.2 MB for all logos together) stays on the PC it was added on, and the tool says so.
 
@@ -66,6 +66,15 @@ The dashboard has a **Wake-up calls and taxis** card. **Add** asks for what it i
 - **Where it lives.** One row per call in the cloud (`supabase/calls.sql`): kind, room or block code, time, note and who added it. It holds no guest names. It is hidden two days after its time and deleted for real when anyone signs in. The owner of the Supabase project can read the rows in the dashboard.
 - **Keep guest names out.** The window says so, and a card number is cut down to its last four digits. Room numbers and times are shared with every colleague.
 - **Setting it up (once):** paste `supabase/calls.sql` into the Supabase SQL Editor and press Run. It is safe to run again. Until then the card does not appear and nothing else changes.
+
+## Arranging the dashboard
+
+**Arrange** (next to Edit) lets you put every card in the column you want, so the dashboard fits the screen. Until you press it the dashboard keeps its original layout: shortcut groups on the left and Your shift, Wake-up calls and taxis, Tasks and Handover notes in the right-hand column.
+
+- **First press.** Shift Desk deals the cards out over three columns (fewer on a narrow window), tallest first, so the page needs the least scrolling. Every card, including each shortcut group, gets a handle bar. Drag a card by its handle, or use its arrows (left, up, down, right). **Balance** deals the cards out again. **2, 3, 4** picks the number of columns. **Original layout** goes back to the old look. Balance, a new column count and Original layout each show an Undo for a few seconds. **Done** turns the handle bars off; the arrangement stays.
+- **Shared with your other PCs.** The arrangement is saved with the rest of your data (a list of card names per column, nothing from inside a card), so your other PCs show the same one. A window too narrow for the columns shows fewer, with the last ones folded under the first. Rearranging needs the window wide enough for the saved number of columns; it says so when it is not, so a narrow window cannot reshuffle the layout by accident.
+- **New groups.** A shortcut group you add later appears in the column with the fewest cards, and a group you delete leaves its place. A group's card is tied to the group's name, so renaming a group counts as a new card.
+- **No setup.** Nothing to run in Supabase; the arrangement travels in the existing row.
 
 ## Joining two PCs that both changed things
 
