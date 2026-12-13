@@ -122,6 +122,8 @@ select.field{padding-right:8px}
 .chk{appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--line-2);border-radius:6px;background:var(--surface);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .chk:checked{background:var(--accent);border-color:var(--accent)}
 .chk:checked::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk:indeterminate{background:var(--accent);border-color:var(--accent)}
+.chk:indeterminate::after{content:"";width:8px;height:2px;border-radius:1px;background:var(--on-accent)}
 .opt{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--text-2);cursor:pointer}
 .err{min-height:0;color:#dc2626}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#e5484d}}
@@ -165,8 +167,15 @@ select.field{padding-right:8px}
 .tbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:600 12px/16px var(--mono);font-variant-numeric:tabular-nums}
 .field.room{flex:none;width:72px;font:500 13px/16px var(--mono)}
 .field.room.sm{width:64px;height:28px;padding:0 8px}
+#sendRoom{width:144px}
 .field[aria-invalid="true"]{border-color:#e5484d}
 .note-meta{display:flex;align-items:center;gap:8px}
+.lbl-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sendbox{border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+.pick{display:flex;width:100%;padding:0 12px;min-height:36px}
+.pick.all{border-bottom:1px solid var(--line);font-weight:500;color:var(--text)}
+.sendlist{max-height:176px;overflow:auto}
+.note-from .rchip{margin-left:8px}
 .rchip{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:8px;padding:0 6px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text-2);font:500 12px/16px var(--mono);vertical-align:middle;white-space:nowrap}
 button.rchip{cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
 button.rchip:hover{background:var(--raised);color:var(--text)}
@@ -605,11 +614,18 @@ button.pc:hover{background:var(--raised)}
 </form></dialog>
 
 <dialog id="dlg-send" aria-labelledby="sendTitle"><form id="formSend" class="dlg" novalidate>
-  <h2 id="sendTitle">Send a note</h2>
-  <p class="muted">Only the person you choose can read it. It is deleted when they tap Done, or after 14 days. Keep guest names and card numbers out of it.</p>
+  <h2 id="sendTitle">Send a handover note</h2>
+  <p class="muted">Only the people you choose can read it. Each person deletes their copy with Done, and it disappears after 14 days. Keep guest names and card numbers out of it.</p>
   <p class="muted" id="sendNone" hidden>No colleague has signed in yet. Each colleague shows up here after they sign in once.</p>
   <p class="muted" id="sendAs"></p>
-  <div id="sendToBox"><label class="lbl" for="sendTo">To</label><select class="field" id="sendTo"></select></div>
+  <div id="sendToBox" role="group" aria-labelledby="sendToLbl">
+    <div class="lbl-row"><span class="lbl" id="sendToLbl">To</span><span class="meta" id="sendCount" aria-live="polite"></span></div>
+    <div class="sendbox">
+      <label class="opt pick all"><input type="checkbox" class="chk" id="sendAll">Everyone who has signed in</label>
+      <div id="sendList" class="sendlist"></div>
+    </div>
+  </div>
+  <div id="sendRoomBox"><label class="lbl" for="sendRoom">Room (optional)</label><input class="field room" id="sendRoom" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Room"></div>
   <div id="sendBodyBox"><label class="lbl" for="sendBody">Note</label><textarea class="field" id="sendBody" rows="5" maxlength="1000" placeholder="Write a note"></textarea></div>
   <p id="sendErr" class="err" role="alert"></p>
   <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnSendGo">Send</button></div>
@@ -1445,10 +1461,10 @@ function renderTasks() {
 /* ----- notes ----- */
 function renderNotes() {
   const box = $('#notes'); box.replaceChildren(); roomsRefresh();
-  const talk = cloudOn && sess ? INB.rows.filter(m => m.to === sess.uid || m.from === sess.uid) : [];
+  const talk = cloudOn && sess ? talkList(INB.rows.filter(m => m.to === sess.uid || m.from === sess.uid)) : [];
   box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Handover notes'),
     h('span', {class: 'sec-actions'},
-      cloudOn && INB.ok && h('button', {class: 'btn sm', type: 'button', onclick: openSend}, ico('mail'), 'Send'),
+      cloudOn && INB.ok && h('button', {class: 'btn sm', type: 'button', onclick: () => openSend()}, ico('mail'), 'Send'),
       h('button', {class: 'btn sm', type: 'button', onclick: () => { S.notes.unshift({id: uid(), text: '', at: new Date().toISOString()}); save(); renderNotes(); $('#notes textarea').focus(); }}, ico('plus'), 'New note'))));
   if (!S.notes.length && !talk.length) return box.append(h('p', {class: 'muted'}, 'No notes yet'));
   box.append(h('div', {class: 'notes'}, talk.map(talkNote), S.notes.map(n => {
@@ -1458,7 +1474,9 @@ function renderNotes() {
       const no = cleanRoom(e.target.value); if (no) n.room = no; else delete n.room; e.target.value = no; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); save(); roomsRefresh(); }});
     return h('div', {class: 'note'},
       h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } n.text = card.text; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
-      h('div', {class: 'note-foot'}, h('span', {class: 'note-meta'}, room, meta), h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
+      h('div', {class: 'note-foot'}, h('span', {class: 'note-meta'}, room, meta), h('span', {class: 'tact'},
+        cloudOn && INB.ok && h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Send this note to colleagues', title: 'Send this note to colleagues', onclick: () => n.text.trim() ? openSend({body: n.text, room: cleanRoom(n.room)}) : toast('Write the note first')}, ico('mail')),
+        h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2')))));
   })));
 }
 function stamp(iso) { return 'Edited ' + sentAt(iso); }
@@ -1939,7 +1957,7 @@ const IKEY = 'shiftdesk.inbox';
 const noInbox = () => ({rows: [], names: {}, seen: [], uid: '', ok: false, msg: ''});
 const msgRow = m => {
   const at = str(m.created_at ?? m.at), from = str(m.from_id ?? m.from), to = str(m.to_id ?? m.to), body = maskCards(str(m.body).slice(0, 1000)).text;
-  return CAT_ID.test(str(m.id)) && CAT_ID.test(from) && CAT_ID.test(to) && body.trim() && Number.isFinite(Date.parse(at)) ? {id: m.id, from, to, body, at} : null;
+  return CAT_ID.test(str(m.id)) && CAT_ID.test(from) && CAT_ID.test(to) && body.trim() && Number.isFinite(Date.parse(at)) ? {id: m.id, from, to, body, at, ...withRoom(m)} : null;
 };
 let INB = {...noInbox(), ...(cloudOn ? lsGet(IKEY) : null), msg: ''}, purgedFor = '';
 INB.rows = (Array.isArray(INB.rows) ? INB.rows : []).map(msgRow).filter(Boolean);
@@ -1953,13 +1971,17 @@ async function saveName(name) { // false when a colleague already uses it
   return res.status !== 409 && !!res.data?.length;
 }
 const waiting = () => INB.rows.filter(m => m.to === sess.uid).length;
+// Until messages.sql has been run again the cloud has no room column on notes: notes still load and send, only without a room.
+let MSGSEL = 'id,from_id,to_id,body,created_at,room';
+const noRoomCol = () => !MSGSEL.endsWith(',room');
 async function loadInbox(light) { // light: just the notes, about every 20 seconds. The names are read again only when one is missing
   const key = () => JSON.stringify([INB.rows, INB.names, INB.ok, INB.msg]), before = key();
   try {
     if (INB.uid !== sess.uid) INB = {...noInbox(), uid: sess.uid};
     const wasOk = INB.ok, get = async q => { const r = (await rest(q)).data; if (!Array.isArray(r)) throw new Error('The cloud answered in an unexpected way'); return r; };
     if (!light && purgedFor !== sess.uid) { await rest('rpc/shiftdesk_purge', {method: 'POST', body: {}}); purgedFor = sess.uid; }
-    const msgs = await get('shiftdesk_messages?select=id,from_id,to_id,body,created_at&order=created_at.desc&limit=100');
+    const readMsgs = () => get(`shiftdesk_messages?select=${MSGSEL}&order=created_at.desc&limit=100`);
+    const msgs = await readMsgs().catch(e => { if (noRoomCol() || !/room/i.test(e.message)) throw e; MSGSEL = MSGSEL.replace(',room', ''); return readMsgs(); });
     if (!light || !INB.names[sess.uid] || msgs.some(m => !INB.names[m?.from_id] || !INB.names[m?.to_id])) {
       const people = await get('shiftdesk_people?select=user_id,name');
       INB.names = Object.fromEntries(people.filter(p => CAT_ID.test(str(p?.user_id)) && str(p.name)).map(p => [p.user_id, p.name.slice(0, 40)]));
@@ -2004,46 +2026,73 @@ setInterval(() => { // notes and calls, also while locked, so a colleague's note
   if (CAL.ok) loadCalls().then(dueCalls).catch(() => {});
 }, 20000);
 const sentAt = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}); return ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`; };
-const talkNote = m => {
-  const mine = m.from === sess.uid;
+// What you sent to several people at once is one note: the rows share the sender, the time, the text and the room.
+function talkList(rows) {
+  const out = [], seen = new Map();
+  for (const m of rows) {
+    if (m.to === sess.uid) { out.push({m}); continue; }
+    const k = [m.at, m.body, m.room || ''].join('|');
+    if (seen.has(k)) seen.get(k).push(m); else { const g = [m]; seen.set(k, g); out.push({g}); }
+  }
+  return out;
+}
+function whoText(g) {
+  const names = g.map(m => nameOf(m.to)).sort((a, b) => a.localeCompare(b)), others = Object.keys(INB.names).filter(id => id !== sess.uid);
+  if (g.length > 2 && others.every(id => g.some(m => m.to === id))) return `everyone (${g.length})`;
+  return names.length <= 3 ? names.join(', ').replace(/, ([^,]*)$/, names.length > 1 ? ' and $1' : ', $1') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} others`;
+}
+const talkNote = ({m, g}) => {
+  const rows = g || [m], first = rows[0], mine = !!g, who = mine ? whoText(rows) : '';
   return h('div', {class: 'note ' + (mine ? 'out' : 'in')},
-    h('div', {class: 'note-from'}, mine ? `Sent to ${nameOf(m.to)}` : `From ${nameOf(m.from)}`),
-    h('p', {class: 'note-body'}, m.body),
-    h('div', {class: 'note-foot'}, h('span', {class: 'meta'}, mine ? `${sentAt(m.at)}, waiting for Done` : sentAt(m.at)),
-      mine ? h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Take back the note to ${nameOf(m.to)}`, title: 'Take it back', onclick: () => dropNote(m, 'Note taken back')}, ico('undo-2'))
-        : h('button', {class: 'btn ghost sm', type: 'button', onclick: () => dropNote(m, 'Note cleared')}, ico('check'), 'Done')));
+    h('div', {class: 'note-from'}, mine ? `Sent to ${who}` : `From ${nameOf(first.from)}`, first.room ? roomLink(first.room) : null),
+    h('p', {class: 'note-body'}, first.body),
+    h('div', {class: 'note-foot'}, h('span', {class: 'meta'}, mine ? `${sentAt(first.at)}, ${rows.length > 1 ? `${rows.length} still to tap Done` : 'waiting for Done'}` : sentAt(first.at)),
+      mine ? h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Take back the note to ${who}`, title: 'Take it back', onclick: () => dropNote(rows, 'Note taken back')}, ico('undo-2'))
+        : h('button', {class: 'btn ghost sm', type: 'button', onclick: () => dropNote([first], 'Note cleared')}, ico('check'), 'Done')));
 };
-async function dropNote(m, msg) {
+async function dropNote(rows, msg) {
+  const ids = rows.map(r => r.id);
   try {
-    await rest(`shiftdesk_messages?id=eq.${m.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
-    INB.rows = INB.rows.filter(x => x.id !== m.id); noteCount = waiting(); drawBadge(); inbSave(); renderNotes(); toast(msg);
+    await rest(`shiftdesk_messages?id=in.(${ids.join(',')})&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means they are already gone, which is the same
+    INB.rows = INB.rows.filter(x => !ids.includes(x.id)); noteCount = waiting(); drawBadge(); inbSave(); renderNotes(); toast(msg);
   } catch (x) { if (x instanceof AuthError) gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
 }
+let sendSel = new Set(); // who is ticked. Nobody is ticked for you, so a note cannot go to the wrong people by default
+const sendOthers = () => Object.entries(INB.names).filter(([id]) => id !== sess.uid).sort((a, b) => a[1].localeCompare(b[1]));
+function sendCount() {
+  const total = sendOthers().length, all = $('#sendAll'); all.checked = total > 0 && sendSel.size === total; all.indeterminate = sendSel.size > 0 && sendSel.size < total;
+  $('#sendCount').textContent = sendSel.size ? (sendSel.size === total && total > 1 ? `Everyone (${total})` : `${sendSel.size} of ${total} chosen`) : '';
+}
 function fillSend() { // the list is read again each time the window opens, so a colleague who just signed in is there without waiting
-  const others = Object.entries(INB.names).filter(([id]) => id !== sess.uid).sort((a, b) => a[1].localeCompare(b[1])), was = $('#sendTo').value;
-  $('#sendTo').replaceChildren(h('option', {value: ''}, 'Choose a person'), ...others.map(([id, n]) => h('option', {value: id}, n))); // no one is picked for you, so a note cannot go to the wrong person by default
-  if (others.some(([id]) => id === was)) $('#sendTo').value = was;
-  $('#sendNone').hidden = others.length > 0; $('#sendToBox').hidden = $('#sendBodyBox').hidden = !others.length; $('#btnSendGo').disabled = !others.length;
+  const others = sendOthers(); sendSel = new Set([...sendSel].filter(id => others.some(([o]) => o === id)));
+  $('#sendList').replaceChildren(...others.map(([id, n]) => h('label', {class: 'opt pick'}, h('input', {type: 'checkbox', class: 'chk', value: id, checked: sendSel.has(id), onchange: e => { e.target.checked ? sendSel.add(id) : sendSel.delete(id); sendCount(); }}), n)));
+  sendCount();
+  $('#sendNone').hidden = others.length > 0; $('#sendToBox').hidden = $('#sendRoomBox').hidden = $('#sendBodyBox').hidden = !others.length; $('#btnSendGo').disabled = !others.length;
   $('#sendAs').textContent = INB.names[sess.uid] ? `Colleagues see you as ${INB.names[sess.uid]}. You can change this in Settings.` : '';
   return others.length;
 }
-function openSend() {
-  $('#sendTo').replaceChildren(); const n = fillSend();
-  $('#sendBody').value = ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(n ? '#sendTo' : '#btnSendGo').focus();
+$('#sendAll').onchange = e => { sendSel = e.target.checked ? new Set(sendOthers().map(([id]) => id)) : new Set(); $$('#sendList input').forEach(c => { c.checked = sendSel.has(c.value); }); sendCount(); };
+function openSend(pre = {}) { // pre: a note of your own to send on, {body, room}
+  sendSel = new Set(); $('#sendList').replaceChildren(); const n = fillSend();
+  $('#sendBody').value = pre.body || ''; $('#sendRoom').value = pre.room || ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(n ? '#sendAll' : '#btnSendGo').focus();
   loadInbox().then(() => { if ($('#dlg-send').open) fillSend(); }).catch(() => {});
 }
 $('#sendBody').addEventListener('input', e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } });
+const sentText = ids => { const names = ids.map(nameOf).sort((a, b) => a.localeCompare(b)), total = sendOthers().length;
+  return ids.length > 2 && ids.length === total ? `Sent to everyone (${ids.length})` : names.length <= 3 ? 'Sent to ' + names.join(', ').replace(/, ([^,]*)$/, names.length > 1 ? ' and $1' : ', $1') : `Sent to ${names.slice(0, 2).join(', ')} and ${names.length - 2} others`; };
 $('#formSend').addEventListener('submit', async e => {
-  e.preventDefault(); const to = $('#sendTo').value, btn = $('#btnSendGo'), err = m => { $('#sendErr').textContent = m; };
-  const card = maskCards($('#sendBody').value.trim()), body = card.text.trim().slice(0, 1000);
-  if (!INB.names[to]) return err('Choose who it is for'); if (!body) return err('Write the note first'); if (card.hit) cardToast();
+  e.preventDefault(); const to = [...sendSel].filter(id => INB.names[id] && id !== sess.uid), btn = $('#btnSendGo'), err = m => { $('#sendErr').textContent = m; };
+  const card = maskCards($('#sendBody').value.trim()), body = card.text.trim().slice(0, 1000), bad = roomProblem($('#sendRoom').value), room = cleanRoom($('#sendRoom').value);
+  if (!to.length) return err('Choose who it is for'); if (!body) return err('Write the note first'); if (bad) return err(bad);
+  if (room && noRoomCol()) return err('Notes can carry a room number once supabase/messages.sql has been run again (see SYNC.md). Clear the room to send it now'); if (card.hit) cardToast();
   btn.disabled = true;
   try {
-    const res = await rest('shiftdesk_messages?select=id,from_id,to_id,body,created_at', {method: 'POST', body: {to_id: to, body}, prefer: 'return=representation'}), row = msgRow(res.data?.[0] || {});
-    if (!row) throw new Error('The cloud did not accept that note');
-    INB.rows.unshift(row); inbSave(); $('#dlg-send').close(); renderNotes(); toast(`Sent to ${nameOf(to)}`);
+    const res = await rest(`shiftdesk_messages?select=${MSGSEL}`, {method: 'POST', body: to.map(to_id => ({to_id, body, ...(room && {room})})), prefer: 'return=representation'}), rows = (res.data || []).map(msgRow).filter(Boolean); // one request, so it all goes or none of it does
+    if (rows.length !== to.length) throw new Error('The cloud did not accept that note');
+    INB.rows.unshift(...rows); inbSave(); $('#dlg-send').close(); renderNotes(); toast(sentText(to));
   } catch (x) {
     if (x instanceof AuthError) { $('#dlg-send').close(); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); }
+    else if (room && /room/i.test(x.message)) { MSGSEL = MSGSEL.replace(',room', ''); err('Notes can carry a room number once supabase/messages.sql has been run again (see SYNC.md). Clear the room to send it now'); }
     else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message);
   } finally { btn.disabled = false; }
 });
@@ -2258,6 +2307,7 @@ function roomItems() {
   if (locked) return [];
   return [...S.todos.filter(t => cleanRoom(t.room) && !isDone(t)).map(t => ({kind: 'task', room: cleanRoom(t.room), text: t.text, t})),
     ...S.notes.filter(n => cleanRoom(n.room) && n.text.trim()).map(n => ({kind: 'note', room: cleanRoom(n.room), text: n.text.trim()})),
+    ...(cloudOn && sess ? INB.rows.filter(m => m.to === sess.uid && m.room).map(m => ({kind: 'note', room: m.room, text: m.body, from: nameOf(m.from)})) : []), // a note a colleague sent you about a room
     ...CAL.rows.filter(c => !c.grp && cleanRoom(c.code) && liveCall(c)).map(c => ({kind: c.kind, room: cleanRoom(c.code), text: '', c}))];
 }
 const FLAG_ICON = {wake: 'alarm-clock', taxi: 'car-taxi-front', task: 'clipboard-list', note: 'notebook-pen'};
@@ -2266,7 +2316,7 @@ function flagRow(i) {
   const act = c ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for room ${i.room} done`, onclick: () => finishCall(c)}, ico('check'), 'Done')
     : i.kind === 'task' ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark task ${i.text} done`, onclick: () => { i.t.doneOn = dayKey(); save(); renderTasks(); }}, ico('check'), 'Done') : null;
   return h('li', {class: 'rflag'}, h('span', {class: 'call-ico'}, ico(FLAG_ICON[i.kind], 18)),
-    h('div', {}, h('div', {class: 'rflag-main'}, c ? `${CALL[c.kind]}, ${whenText(due)}` : i.text), h('div', {class: 'meta'}, [c ? null : FLAG[i.kind], c && c.note, by && `added by ${by}`].filter(Boolean).join(' · '))), act);
+    h('div', {}, h('div', {class: 'rflag-main'}, c ? `${CALL[c.kind]}, ${whenText(due)}` : i.text), h('div', {class: 'meta'}, [c ? null : FLAG[i.kind], i.from && `from ${i.from}`, c && c.note, by && `added by ${by}`].filter(Boolean).join(' · '))), act);
 }
 const roomFlagsBox = no => { const mine = roomItems().filter(i => i.room === no).sort((a, b) => (a.c ? Date.parse(a.c.due) : Infinity) - (b.c ? Date.parse(b.c.due) : Infinity));
   return mine.length ? h('section', {class: 'rflags', 'aria-label': `Waiting on room ${no}`}, h('h3', {}, 'Waiting on this room'), h('ul', {}, mine.map(flagRow))) : null; };

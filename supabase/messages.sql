@@ -1,4 +1,4 @@
--- Shift Desk: a note sent to one named colleague.
+-- Shift Desk: a note sent to one colleague, several colleagues or everyone (one row per person, so each person taps Done on their own).
 -- Run schema.sql first. Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 
 -- The names colleagues see. Everyone signed in can read the list of names; you can only add or change your own.
@@ -29,6 +29,10 @@ create table if not exists public.shiftdesk_messages (
   created_at timestamptz not null default now(),
   check (from_id <> to_id)
 );
+-- A note can name a room (two to four digits) so the Rooms tab can flag it. This is added after the table was first made, so running this file again on an existing table adds it.
+alter table public.shiftdesk_messages add column if not exists room text;
+alter table public.shiftdesk_messages drop constraint if exists shiftdesk_messages_room_check;
+alter table public.shiftdesk_messages add constraint shiftdesk_messages_room_check check (room is null or room ~ '^[0-9]{2,4}$');
 create index if not exists shiftdesk_messages_to on public.shiftdesk_messages (to_id, created_at);
 alter table public.shiftdesk_messages enable row level security;
 
