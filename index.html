@@ -538,6 +538,7 @@ button.pc:hover{background:var(--raised)}
 
 <dialog id="dlg-roster" aria-labelledby="rosterTitle"><form id="formRoster" class="dlg" novalidate>
   <h2 id="rosterTitle">Add your roster</h2>
+  <p class="muted" id="rosterShare" hidden>Everyone who signs in sees this roster, and only you can change it.</p>
   <ol class="steps">
     <li><span class="step-n mono">1</span><div>
       <p class="step-t">Send your roster photo to Claude</p>
@@ -555,7 +556,7 @@ button.pc:hover{background:var(--raised)}
       <p class="muted">Cells Claude could not read show as ?. Fix them in the text above, then read it again.</p></div></li>
   </ol>
   <p id="rosterMsg" class="err" role="alert"></p>
-  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Read roster</button></div>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="rosterGo">Read roster</button></div>
 </form></dialog>
 
 <dialog id="dlg-settings" aria-labelledby="setTitle"><div class="dlg">
@@ -864,6 +865,13 @@ const str = v => typeof v === 'string' ? v : '';
 const CAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/; // the id of a link on the shared list
 const VIA = ['excel', 'word', 'ppt'];
 const cleanLink = i => { const o = {name: maskCards(str(i.name)).text, target: cleanTarget(i.target), group: maskCards(str(i.group)).text, via: VIA.includes(i.via) ? i.via : ''}; if (IMG.test(i.icon || '')) o.icon = i.icon; return o; };
+function cleanRoster(r) { // a roster from the cloud, an import or a colleague: only dates, names and the text of each cell
+  if (!r || typeof r !== 'object' || !Array.isArray(r.dates) || !Array.isArray(r.people)) return null;
+  const dates = r.dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const people = r.people.filter(p => p && typeof p === 'object' && str(p.name)).map(p => ({name: p.name,
+    shifts: Object.fromEntries(Object.entries(p.shifts && typeof p.shifts === 'object' ? p.shifts : {}).filter(([d, v]) => dates.includes(d) && typeof v === 'string'))}));
+  return dates.length && people.length ? {raw: str(r.raw), dates, people, at: str(r.at)} : null;
+}
 function cleanShared(j, defaults) {
   j = j && typeof j === 'object' ? j : {};
   const seen = new Set(), rid = () => Math.random().toString(36).slice(2, 9);
@@ -877,13 +885,7 @@ function cleanShared(j, defaults) {
   }).filter(i => i.target);
   const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn)}));
   const notes = list('notes').map(n => ({id: withId(n), text: maskCards(str(n.text)).text, at: str(n.at) || new Date(0).toISOString()}));
-  const r = j.roster; let roster = null;
-  if (r && typeof r === 'object' && Array.isArray(r.dates) && Array.isArray(r.people)) {
-    const dates = r.dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
-    const people = r.people.filter(p => p && typeof p === 'object' && str(p.name)).map(p => ({name: p.name,
-      shifts: Object.fromEntries(Object.entries(p.shifts && typeof p.shifts === 'object' ? p.shifts : {}).filter(([d, v]) => dates.includes(d) && typeof v === 'string'))}));
-    if (dates.length && people.length) roster = {raw: str(r.raw), dates, people, at: str(r.at)};
-  }
+  const roster = cleanRoster(j.roster);
   const t = (v, n) => maskCards(str(v).slice(0, n)).text, n = (v, d) => Number.isFinite(v) ? v : d;
   const design = d => { d = d && typeof d === 'object' ? d : {}; // only the design's own fields: nothing else (a room list, a name) can ride along
     const lines = (Array.isArray(d.customLines) ? d.customLines : []).filter(l => l && typeof l.id === 'string' && l.id).slice(0, 3).map(l => ({id: l.id.slice(0, 40), label: t(l.label, 60)}));
@@ -981,7 +983,7 @@ const isDone = t => t.daily ? t.doneOn === dayKey() : !!t.doneOn;
 const fmt = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, o);
 const fmtShort = d => fmt(d, {day: 'numeric', month: 'short'});
 const fmtLong = d => fmt(d, {weekday: 'long', day: 'numeric', month: 'long'});
-const myRow = () => S.roster && S.roster.people.find(p => p.name === S.me);
+function myRow() { const R = roster(); return R && R.people.find(p => p.name === S.me); }
 
 function toast(msg, act) {
   const t = h('div', {class: 'toast'}, h('span', {}, msg), act && h('button', {type: 'button', onclick: () => { act.fn(); t.remove(); }}, act.label));
@@ -1156,17 +1158,18 @@ $('#formPaste').addEventListener('submit', e => {
 });
 
 /* ----- today ----- */
-function nextShift(me, from, off) {
-  for (const d of S.roster.dates) if (d > from && !isOff(me.shifts[d], off)) return {d, label: me.shifts[d]};
+function nextShift(R, me, from, off) {
+  for (const d of R.dates) if (d > from && !isOff(me.shifts[d], off)) return {d, label: me.shifts[d]};
   return null;
 }
 function renderToday() {
-  const box = $('#today'), R = S.roster, me = myRow(), off = offSet(S.offCodes), now = new Date();
+  const box = $('#today'), R = roster(), me = myRow(), off = offSet(S.offCodes), now = new Date();
   box.replaceChildren();
   const emptyCard = (t, p, btn) => box.append(h('div', {class: 'empty'}, h('div', {class: 'now-label'}, 'Your shift'), h('h3', {}, t), h('p', {}, p), btn));
-  if (!R) return emptyCard('No roster yet', 'Add your roster to see your shift and who works with you.', h('button', {class: 'btn', type: 'button', onclick: openRosterDlg}, ico('upload'), 'Add roster'));
+  if (!R) return canEditRoster() ? emptyCard('No roster yet', 'Add your roster to see your shift and who works with you.', h('button', {class: 'btn', type: 'button', onclick: openRosterDlg}, ico('upload'), 'Add roster'))
+    : emptyCard('No roster yet', 'The roster has not been published yet. Your shift shows here once it is.', null);
   if (!me) return emptyCard('Who are you on the roster?', 'Pick your name to see your shift.', h('a', {class: 'btn', href: '#roster'}, 'Open roster'));
-  const info = todayInfo(me, now, off), next = nextShift(me, ymd(now), off);
+  const info = todayInfo(me, now, off), next = nextShift(R, me, ymd(now), off);
   const word = !span(info.label), big = info.state === 'off' ? 'Day off' : info.label;
   const when = {now: `Ends in ${fmtDur(info.left || 0)}`, later: `Starts in ${fmtDur(info.until || 0)}`, done: 'Finished for today', code: 'Today', off: R.dates.includes(ymd(now)) ? '' : 'Today is not on this roster'}[info.state];
   box.append(h('div', {class: 'now-label'}, 'Your shift'),
@@ -1229,27 +1232,39 @@ const PROMPT = () => `Read the attached roster image and write it out as a CSV t
 - If you cannot read a cell with confidence, write ? in it. Do not guess.
 - Reply with the CSV only, inside one code block.`;
 function openRosterDlg() {
-  $('#rosterText').value = S.roster?.raw || ''; $('#rosterMsg').textContent = '';
+  $('#rosterText').value = roster()?.raw || S.roster?.raw || ''; $('#rosterMsg').textContent = '';
+  $('#rosterShare').hidden = !teamRoster(); $('#rosterGo').textContent = teamRoster() ? 'Publish roster' : 'Read roster';
   $('#btnClaude').href = 'https://claude.ai/new?q=' + encodeURIComponent(PROMPT());
   $('#dlg-roster').showModal();
 }
-$('#formRoster').addEventListener('submit', e => {
+$('#formRoster').addEventListener('submit', async e => {
   e.preventDefault();
-  const raw = $('#rosterText').value, r = buildRoster(raw);
-  if (r.error) return void ($('#rosterMsg').textContent = r.error);
-  S.roster = {raw, dates: r.dates, people: r.people, at: new Date().toISOString()};
+  const raw = $('#rosterText').value, r = buildRoster(raw), msg = m => { $('#rosterMsg').textContent = m; };
+  if (r.error) return msg(r.error);
+  const next = {raw, dates: r.dates, people: r.people, at: new Date().toISOString()};
+  if (teamRoster()) { // published for everyone: only the editor's account is allowed to write it, and the database checks that too
+    if (!CAT.admin) return msg('Only the roster editor can change the roster');
+    const btn = $('#rosterGo'); btn.disabled = true;
+    try {
+      const res = await rest('shiftdesk_roster?on_conflict=id&select=updated_at', {method: 'POST', body: {id: 1, data: next}, prefer: 'resolution=merge-duplicates,return=representation'});
+      if (!res.data?.length) throw new Error('The cloud did not accept the roster. Run supabase/roster.sql first (see SYNC.md)');
+      ROS.data = cleanRoster(next); ROS.sig = str(res.data[0].updated_at); rosSave();
+    } catch (x) { if (x instanceof AuthError) { $('#dlg-roster').close(); return gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); } return msg(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+    finally { btn.disabled = false; }
+  } else S.roster = next;
   const same = r.people.find(p => p.name.toLowerCase() === S.me.toLowerCase());
   S.me = same ? same.name : ''; selDay = '';
-  save(); $('#dlg-roster').close(); renderAll();
-  toast(`Roster loaded: ${r.people.length} people, ${r.dates.length} days${r.unclear ? `. ${r.unclear} cells marked ? need checking` : ''}`);
+  autoMe(); save(); $('#dlg-roster').close(); renderAll();
+  toast(`Roster ${teamRoster() ? 'published' : 'loaded'}: ${r.people.length} people, ${r.dates.length} days${r.unclear ? `. ${r.unclear} cells marked ? need checking` : ''}`);
 });
 function renderRoster() {
-  const R = S.roster, body = $('#rosterBody'); body.replaceChildren();
+  const R = roster(), body = $('#rosterBody'); body.replaceChildren();
   $('#rosterSub').textContent = R ? `${fmtShort(R.dates[0])} to ${fmtShort(R.dates.at(-1))} · ${R.people.length} people` : 'Your shifts and who you work with';
-  $('#btnRosterAdd span').textContent = R ? 'Update roster' : 'Add roster';
-  if (!R) return body.append(h('div', {class: 'card empty'}, h('h3', {}, 'Add your roster'),
-    h('p', {}, 'Send a photo of your roster to Claude, then paste the table it gives you. Shift Desk then shows your shifts and who you work with.'),
-    h('button', {class: 'btn primary', type: 'button', onclick: openRosterDlg}, ico('upload'), 'Add roster')));
+  $('#btnRosterAdd span').textContent = R ? 'Update roster' : 'Add roster'; $('#btnRosterAdd').hidden = !canEditRoster();
+  if (!R) return body.append(canEditRoster() ? h('div', {class: 'card empty'}, h('h3', {}, 'Add your roster'),
+    h('p', {}, 'Send a photo of your roster to Claude, then paste the table it gives you. Shift Desk then shows your shifts and who you work with.' + (teamRoster() ? ' Everyone who signs in sees it.' : '')),
+    h('button', {class: 'btn primary', type: 'button', onclick: openRosterDlg}, ico('upload'), 'Add roster'))
+    : h('div', {class: 'card empty'}, h('h3', {}, 'No roster yet'), h('p', {}, 'The roster has not been published yet. It shows here as soon as it is.')));
   const me = myRow();
   if (!me) return body.append(h('div', {class: 'card empty'}, h('h3', {}, 'Which one is you?'),
     h('div', {class: 'names'}, R.people.map(p => h('button', {class: 'btn', type: 'button', onclick: () => { S.me = p.name; save(); renderAll(); }}, p.name)))));
@@ -1389,7 +1404,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1449,7 +1464,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox();
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos();
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -1543,7 +1558,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) { await loadCatalog(); await loadInbox(); } // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadInbox(); autoMe(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -1794,6 +1809,44 @@ $('#setPerson').onchange = async e => {
   } catch (x) { toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
 };
 
+/* ----- the team roster ----- */
+// One roster for everyone. The editor (whoever can change the shared list) publishes it, everyone else only reads it. Until roster.sql is run, each person keeps their own roster as before.
+// shortcut: the roster is one row, read again only when its stamp changes.
+const RKEY = 'shiftdesk.roster';
+const noRos = () => ({data: null, sig: '', ok: false, uid: ''});
+let ROS = {...noRos(), ...(cloudOn ? lsGet(RKEY) : null)};
+ROS = {data: cleanRoster(ROS.data), sig: str(ROS.sig), ok: ROS.ok === true, uid: str(ROS.uid)};
+const rosSave = () => lsSet(RKEY, {data: ROS.data, sig: ROS.sig, ok: ROS.ok, uid: ROS.uid});
+function teamRoster() { return cloudOn && ROS.ok; }
+function roster() { return teamRoster() ? ROS.data : S.roster; }
+function canEditRoster() { return !teamRoster() || CAT.admin; }
+async function loadRoster() {
+  const before = JSON.stringify([ROS.sig, ROS.ok]);
+  try {
+    if (ROS.uid !== sess.uid) ROS = {...noRos(), uid: sess.uid};
+    const sig = (await rest('shiftdesk_roster?select=updated_at')).data;
+    if (!Array.isArray(sig)) throw new Error('The roster answered in an unexpected way');
+    const at = str(sig[0]?.updated_at);
+    if (!ROS.ok || at !== ROS.sig) { ROS.data = at ? cleanRoster((await rest('shiftdesk_roster?select=data')).data?.[0]?.data) : null; ROS.sig = at; }
+    ROS.ok = true;
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) ROS = {...noRos(), uid: sess.uid}; // roster.sql has not been run: everyone keeps their own roster
+    // offline or a hiccup: what this PC last saw stays in use
+  }
+  rosSave(); if (before !== JSON.stringify([ROS.sig, ROS.ok])) refreshUi();
+}
+// Your own shift shows without picking your name: the roster is searched for the name colleagues know you by, or the first part of your login. Only a single match counts, and the "You are" box still lets anyone change it.
+const nameKey = x => str(x).toLowerCase().replace(/[._\-\d]+/g, ' ').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim();
+function autoMe() {
+  const R = roster(); if (!R || !sess || (S.me && myRow())) return;
+  for (const c of [INB.names[sess.uid], (sess.email || '').split('@')[0]].map(nameKey).filter(Boolean)) {
+    const full = R.people.filter(p => nameKey(p.name) === c), first = c.includes(' ') ? [] : R.people.filter(p => nameKey(p.name).split(' ')[0] === c);
+    const hit = full.length === 1 ? full[0] : full.length ? null : first.length === 1 ? first[0] : null;
+    if (hit) { S.me = hit.name; save(); refreshUi(); return; }
+  }
+}
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
@@ -1818,7 +1871,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }

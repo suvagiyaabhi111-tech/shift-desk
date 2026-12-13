@@ -48,6 +48,15 @@ In **Handover notes**, **Send** writes a note to one named colleague. It shows i
 - **Guest names.** A note travels through the cloud, unlike the room lists in Group envelopes. Keep guest names and card numbers out of notes. The Send window says so, and a card number is cut down to its last four digits.
 - **Setting it up (once):** paste `supabase/messages.sql` into the Supabase SQL Editor and press Run. It is safe to run again. Until then the Send button does not appear and nothing else changes.
 
+## One roster for the team
+
+The editor (the account that can change the shared list) publishes the roster once: **Roster, Add roster** (or **Update roster**), then **Publish roster**. Everyone who signs in then sees that roster, and nobody else can change it. The roster is one row in the cloud (`supabase/roster.sql`): anyone signed in can read it, only the editor can write it, and the database checks that, not only the screen.
+
+- **Your own shift shows without picking.** Shift Desk looks for the name colleagues know you by (Settings, Sync and security), or the first part of your login, on the roster. It counts only a single match: a full name that matches one person, or a first name that matches one person. If two people match, or none, it asks once ("Which one is you?") and remembers the answer. The "You are" box on the Roster page still lets anyone change it.
+- **What goes in the cloud.** Staff names and the text of each shift. Never guest names. The roster is not part of anyone's own saved copy once the team roster is on.
+- **Reading a roster photo.** Unchanged: send the photo to Claude with the prompt in the window, then paste the table. Reading a photo inside the app would need a paid AI service and a secret key, so it is left out for now.
+- **Setting it up (once):** paste `supabase/roster.sql` into the Supabase SQL Editor and press Run (run `catalog.sql` first; it is where you become the editor). It is safe to run again. Until then, everyone keeps their own roster as before.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.
