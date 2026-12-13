@@ -76,6 +76,14 @@ The dashboard has a **Wake-up calls and taxis** card. **Add** asks for what it i
 - **New groups.** A shortcut group you add later appears in the column with the fewest cards, and a group you delete leaves its place. A group's card is tied to the group's name, so renaming a group counts as a new card.
 - **No setup.** Nothing to run in Supabase; the arrangement travels in the existing row.
 
+## Rooms on tasks, notes and calls
+
+- **Tasks.** The Tasks card shows how many are left as a pill ("3 left"; "All done" when none), and the Dashboard tab carries the same number as a badge, so you see it from the other tabs. What is left comes first, what is done goes to the bottom. A task can have a **room number** (two to four digits, "412" or "Room 412"). A number that is not a room in `rooms-data.js` is refused. The number shows as a chip on the task that opens the room.
+- **Handover notes.** Each note has a small Room box. Notes and tasks keep the room in your own saved data, so it follows your login to your other PCs; it is a room number only, never a guest name.
+- **Wake-up calls and taxis.** A call for a room (not a block code) flags that room. The room in the Calls card opens the room.
+- **The Rooms tab.** A room with something waiting shows small icons on the floor plan (wake-up call, taxi, task, handover), the floor button gets a dot, and the page says how many rooms have something waiting. The room card (here and in the search box at the top) lists what is waiting, with **Done** for a task or a call. It shows your own tasks and notes and everyone's wake-up calls and taxis. Locking Shift Desk clears all of it from the page.
+- **Nothing to run in Supabase.** Tasks and notes carry the room in the existing sync row; calls already have the room number.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.

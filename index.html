@@ -159,6 +159,31 @@ select.field{padding-right:8px}
 .bbar .icon-btn:disabled{opacity:.3;pointer-events:none}
 .bcell.drag{opacity:.4}
 .arranging .bcell>.card,.arranging .bcell>.gcard{pointer-events:none;user-select:none}
+.tcount{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:500;white-space:nowrap}
+.tcount b{font:600 16px/16px var(--mono);font-variant-numeric:tabular-nums}
+.tcount.zero{background:var(--raised);color:var(--text-2)}
+.tbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:600 12px/16px var(--mono);font-variant-numeric:tabular-nums}
+.field.room{flex:none;width:72px;font:500 13px/16px var(--mono)}
+.field.room.sm{width:64px;height:28px;padding:0 8px}
+.field[aria-invalid="true"]{border-color:#e5484d}
+.note-meta{display:flex;align-items:center;gap:8px}
+.rchip{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:8px;padding:0 6px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text-2);font:500 12px/16px var(--mono);vertical-align:middle;white-space:nowrap}
+button.rchip{cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+button.rchip:hover{background:var(--raised);color:var(--text)}
+.rlink{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.rlink:hover{text-decoration-color:currentColor}
+.rflags h3{margin-bottom:8px;font:500 13px/16px var(--font);color:var(--text-2)}
+.rflags ul{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.rflag{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:4px 4px 4px 12px;border-radius:8px;background:var(--raised)}
+.rflag-main{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc{position:relative}
+.pc.flag:not(.on){background:var(--raised);border-color:var(--text-3)}
+.pflags{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px;color:var(--text-2);line-height:0}
+.pc.on .pflags{color:inherit}
+.plan-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px}
+.plan-key span{display:inline-flex;align-items:center;gap:6px}
+.seg button{position:relative}
+.seg button.flag::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .bdrop{position:fixed;z-index:40;height:3px;border-radius:2px;background:var(--accent);pointer-events:none}
 .ghead{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 8px}
 .gname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/20px var(--font)}
@@ -409,6 +434,8 @@ button.pc:hover{background:var(--raised)}
 <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
 <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol>
+<symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
 <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
 <symbol id="i-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
@@ -973,6 +1000,16 @@ function boardMove(cols, id, ci, beforeId) {
   return out;
 }
 const fitCols = w => Math.max(1, Math.min(BOARD_COLS, Math.floor((w + 16) / 316))); // a column needs about 300px
+// A room number is two to four digits, alone or after the word room. Tasks, handover notes and calls can carry one, so the Rooms tab can flag the room.
+const cleanRoom = v => /^\s*(?:rooms?\s*)?(\d{2,4})\s*$/i.exec(typeof v === 'string' || typeof v === 'number' ? String(v) : '')?.[1] || ''; // "412", " 412 " and "Room 412" work; "ABC12" or "12:30" do not
+const withRoom = x => { const room = cleanRoom(x?.room); return room ? {room} : {}; }; // no key when there is no room, so older entries keep the same shape
+const FLAG = {wake: 'Wake-up call', taxi: 'Taxi', task: 'Task', note: 'Handover'};
+// What is waiting on each room: entries are {room, kind}, the answer is room -> how many of each kind.
+function tallyRooms(entries) {
+  const m = new Map();
+  for (const e of entries) { const room = cleanRoom(e?.room); if (!room || !Object.hasOwn(FLAG, e.kind)) continue; const t = m.get(room) || {wake: 0, taxi: 0, task: 0, note: 0}; t[e.kind]++; m.set(room, t); }
+  return m;
+}
 function cleanShared(j, defaults) {
   j = j && typeof j === 'object' ? j : {};
   const seen = new Set(), rid = () => Math.random().toString(36).slice(2, 9);
@@ -984,8 +1021,8 @@ function cleanShared(j, defaults) {
     if (!CAT_ID.test(i.cat || '')) delete o.cat; // a tile taken from the shared list keeps the id of its link
     return o;
   }).filter(i => i.target);
-  const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn)}));
-  const notes = list('notes').map(n => ({id: withId(n), text: maskCards(str(n.text)).text, at: str(n.at) || new Date(0).toISOString()}));
+  const todos = list('todos').map(t => ({id: withId(t), text: maskCards(str(t.text)).text, daily: !!t.daily, doneOn: str(t.doneOn), ...withRoom(t)}));
+  const notes = list('notes').map(n => ({id: withId(n), text: maskCards(str(n.text)).text, at: str(n.at) || new Date(0).toISOString(), ...withRoom(n)}));
   const roster = cleanRoster(j.roster);
   const t = (v, n) => maskCards(str(v).slice(0, n)).text, n = (v, d) => Number.isFinite(v) ? v : d;
   const design = d => { d = d && typeof d === 'object' ? d : {}; // only the design's own fields: nothing else (a room list, a name) can ride along
@@ -1369,22 +1406,37 @@ function renderToday() {
 }
 
 /* ----- tasks ----- */
+// A room number that opens the room on the Rooms tab. Without rooms-data.js, or for a number that is not a room, it is plain text.
+const roomLink = (no, label = no, cls = 'rchip') => RD && roomNo.has(no)
+  ? h('button', {class: cls, type: 'button', title: `Open room ${no}`, onclick: () => openRoom(no)}, cls === 'rchip' && ico('bed-double', 12), label)
+  : h('span', {class: cls === 'rchip' ? 'rchip' : null}, cls === 'rchip' && ico('bed-double', 12), label);
+const roomProblem = raw => { const v = raw.trim(); if (!v) return ''; const no = cleanRoom(v); return !no ? 'A room number has two to four digits' : RD && !roomNo.has(no) ? `Room ${no} is not in this hotel` : ''; };
+function tabBadge(left) { // how many tasks are left, on the Dashboard tab, so it shows from the other tabs too
+  const tab = $('.tab[data-tab="home"]'); let b = $('.tbadge', tab);
+  if (!left) b?.remove(); else { if (!b) tab.append(b = h('span', {class: 'tbadge', 'aria-hidden': 'true'})); b.textContent = String(left); }
+  tab.title = tab.ariaLabel = left ? `Dashboard, ${left} ${left === 1 ? 'task' : 'tasks'} left` : 'Dashboard';
+}
 function renderTasks() {
   const box = $('#tasks'); box.replaceChildren();
   const left = S.todos.filter(t => !isDone(t)).length, anyDone = S.todos.some(t => !t.daily && t.doneOn);
-  box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Tasks'), h('span', {class: 'meta'}, S.todos.length ? `${left} left` : '')));
+  tabBadge(left); roomsRefresh();
+  box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Tasks'),
+    !S.todos.length ? null : left ? h('span', {class: 'tcount', title: `${left} ${left === 1 ? 'task' : 'tasks'} left`}, h('b', {}, String(left)), ' left') : h('span', {class: 'tcount zero'}, ico('check', 14), 'All done')));
   const input = h('input', {class: 'field', id: 'taskIn', placeholder: 'Add a task', 'aria-label': 'New task', autocomplete: 'off'});
+  const room = h('input', {class: 'field room', id: 'taskRoom', placeholder: 'Room', 'aria-label': 'Room number, optional', inputmode: 'numeric', maxlength: 12, autocomplete: 'off', oninput: () => { err.textContent = ''; room.removeAttribute('aria-invalid'); }});
+  const err = h('p', {class: 'err', role: 'alert'});
   const daily = h('input', {type: 'checkbox', class: 'chk', id: 'taskDaily'});
   box.append(h('form', {class: 'add', onsubmit: e => {
     e.preventDefault(); let v = input.value.trim(); if (!v) return;
+    const bad = roomProblem(room.value); if (bad) { err.textContent = bad; room.setAttribute('aria-invalid', 'true'); return room.focus(); }
     const card = maskCards(v); if (card.hit) { v = card.text; cardToast(); }
-    S.todos.push({id: uid(), text: v, daily: daily.checked, doneOn: ''}); save(); renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily.checked;
-  }}, input, h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'))),
+    S.todos.push({id: uid(), text: v, daily: daily.checked, doneOn: '', ...withRoom({room: room.value})}); save(); renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily.checked;
+  }}, input, room, h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'))), err,
     h('label', {class: 'opt daily'}, daily, 'Repeat every day'));
   if (!S.todos.length) box.append(h('p', {class: 'muted'}, 'No tasks yet'));
-  else box.append(h('ul', {}, S.todos.map(t => h('li', {class: 'task' + (isDone(t) ? ' done' : '')},
+  else box.append(h('ul', {}, [...S.todos].sort((a, b) => isDone(a) - isDone(b)).map(t => h('li', {class: 'task' + (isDone(t) ? ' done' : '')}, // what is left first, what is done last
     h('input', {type: 'checkbox', class: 'chk', checked: isDone(t), 'aria-label': t.text, onchange: () => { t.doneOn = isDone(t) ? '' : dayKey(); save(); renderTasks(); }}),
-    h('span', {class: 'ttext'}, t.text),
+    h('span', {class: 'ttext'}, t.text, cleanRoom(t.room) ? roomLink(cleanRoom(t.room)) : null),
     h('button', {class: 'icon-btn', type: 'button', 'aria-pressed': String(t.daily), 'aria-label': 'Repeat every day', title: 'Repeat every day', onclick: () => { t.daily = !t.daily; t.doneOn = ''; save(); renderTasks(); }}, ico('repeat')),
     h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Delete ${t.text}`, onclick: () => removeAt(S.todos, S.todos.indexOf(t), 'task', renderTasks)}, ico('trash-2'))))));
   if (anyDone) box.append(h('div', {class: 'card-foot'}, h('button', {class: 'btn ghost sm', type: 'button', onclick: () => { S.todos = S.todos.filter(t => t.daily || !t.doneOn); save(); renderTasks(); }}, 'Clear done')));
@@ -1392,7 +1444,7 @@ function renderTasks() {
 
 /* ----- notes ----- */
 function renderNotes() {
-  const box = $('#notes'); box.replaceChildren();
+  const box = $('#notes'); box.replaceChildren(); roomsRefresh();
   const talk = cloudOn && sess ? INB.rows.filter(m => m.to === sess.uid || m.from === sess.uid) : [];
   box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Handover notes'),
     h('span', {class: 'sec-actions'},
@@ -1401,9 +1453,12 @@ function renderNotes() {
   if (!S.notes.length && !talk.length) return box.append(h('p', {class: 'muted'}, 'No notes yet'));
   box.append(h('div', {class: 'notes'}, talk.map(talkNote), S.notes.map(n => {
     const meta = h('span', {class: 'meta'}, stamp(n.at));
+    const room = h('input', {class: 'field room sm', value: cleanRoom(n.room), placeholder: 'Room', 'aria-label': 'Room number for this note, optional', inputmode: 'numeric', maxlength: 12, autocomplete: 'off', onchange: e => {
+      const bad = roomProblem(e.target.value); if (bad) { toast(bad); e.target.value = cleanRoom(n.room); return; }
+      const no = cleanRoom(e.target.value); if (no) n.room = no; else delete n.room; e.target.value = no; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); save(); roomsRefresh(); }});
     return h('div', {class: 'note'},
       h('textarea', {value: n.text, 'aria-label': 'Note', placeholder: 'Write a note', oninput: e => { const card = maskCards(e.target.value); if (card.hit) { e.target.value = card.text; cardToast(); } n.text = card.text; n.at = new Date().toISOString(); meta.textContent = stamp(n.at); saveSoon(); }}),
-      h('div', {class: 'note-foot'}, meta, h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
+      h('div', {class: 'note-foot'}, h('span', {class: 'note-meta'}, room, meta), h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Delete note', onclick: () => removeAt(S.notes, S.notes.indexOf(n), 'note', renderNotes)}, ico('trash-2'))));
   })));
 }
 function stamp(iso) { return 'Edited ' + sentAt(iso); }
@@ -1603,7 +1658,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -2078,14 +2133,15 @@ async function loadCalls() {
 function callItem(c) {
   const due = Date.parse(c.due), diff = Math.round((due - Date.now()) / 6e4), late = diff <= 0, by = INB.names[c.by];
   return h('li', {class: 'call' + (late ? ' late' : '')}, h('span', {class: 'call-ico'}, ico(c.kind === 'wake' ? 'alarm-clock' : 'car-taxi-front', 18)),
-    h('div', {}, h('div', {class: 'call-top'}, h('span', {class: 'call-what'}, callLabel(c)), h('span', {class: 'call-when mono'}, hhmm(new Date(due)))),
+    h('div', {}, h('div', {class: 'call-top'}, h('span', {class: 'call-what'}, c.grp ? callLabel(c) : roomLink(cleanRoom(c.code), callLabel(c), 'rlink')), h('span', {class: 'call-when mono'}, hhmm(new Date(due)))),
       h('div', {class: 'meta'}, [dayWord(due), CALL[c.kind], late ? (diff === 0 ? 'due now' : `due ${fmtDur(-diff)} ago`) : `in ${fmtDur(diff)}`, c.note, by && `added by ${by}`].filter(Boolean).join(' · '))),
     h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for ${callLabel(c)} done`, onclick: () => finishCall(c)}, ico('check'), 'Done'));
 }
+const liveCall = c => { const d = Date.parse(c.due), now = Date.now(); return d > now - 6 * 36e5 && d < now + 48 * 36e5; }; // what the card shows: from six hours ago to two days ahead
 function renderCalls() {
+  roomsRefresh();
   const box = $('#calls'); box.hidden = !(cloudOn && CAL.ok && !locked); if (box.hidden) return;
-  const now = Date.now(), R = roster(), me = myRow(), off = offSet(S.offCodes);
-  const live = CAL.rows.filter(c => { const d = Date.parse(c.due); return d > now - 6 * 36e5 && d < now + 48 * 36e5; });
+  const R = roster(), me = myRow(), off = offSet(S.offCodes), live = CAL.rows.filter(liveCall);
   const mine = live.filter(c => workingAt(R, me, Date.parse(c.due), off) !== false), other = live.length - mine.length, list = showAllCalls ? live : mine;
   box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Wake-up calls and taxis'), h('button', {class: 'btn sm', type: 'button', onclick: openCall}, ico('plus'), 'Add')),
     list.length ? h('ul', {class: 'clist'}, list.map(callItem)) : h('p', {class: 'muted'}, live.length ? 'Nothing for your shift' : 'Nothing booked'),
@@ -2197,8 +2253,29 @@ const setSel = no => { rSel = no; const r = roomNo.get(no); if (r) rFloor = floo
 const keysRow = (list, cur, pick, max) => h('div', {class: 'keys'},
   list.slice(0, max).map(r => h('button', {class: 'key', type: 'button', 'aria-pressed': String(r.r === cur), onclick: () => pick(r.r)}, r.r)),
   list.length > max && h('span', {class: 'meta'}, `+${list.length - max} more`));
+// Everything waiting on a room: your open tasks and handover notes with that room, and every wake-up call and taxi booked for it. A block code is not a room, so a group call is left out.
+function roomItems() {
+  if (locked) return [];
+  return [...S.todos.filter(t => cleanRoom(t.room) && !isDone(t)).map(t => ({kind: 'task', room: cleanRoom(t.room), text: t.text, t})),
+    ...S.notes.filter(n => cleanRoom(n.room) && n.text.trim()).map(n => ({kind: 'note', room: cleanRoom(n.room), text: n.text.trim()})),
+    ...CAL.rows.filter(c => !c.grp && cleanRoom(c.code) && liveCall(c)).map(c => ({kind: c.kind, room: cleanRoom(c.code), text: '', c}))];
+}
+const FLAG_ICON = {wake: 'alarm-clock', taxi: 'car-taxi-front', task: 'clipboard-list', note: 'notebook-pen'};
+function flagRow(i) {
+  const c = i.c, due = c && Date.parse(c.due), by = c && INB.names[c.by];
+  const act = c ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for room ${i.room} done`, onclick: () => finishCall(c)}, ico('check'), 'Done')
+    : i.kind === 'task' ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark task ${i.text} done`, onclick: () => { i.t.doneOn = dayKey(); save(); renderTasks(); }}, ico('check'), 'Done') : null;
+  return h('li', {class: 'rflag'}, h('span', {class: 'call-ico'}, ico(FLAG_ICON[i.kind], 18)),
+    h('div', {}, h('div', {class: 'rflag-main'}, c ? `${CALL[c.kind]}, ${whenText(due)}` : i.text), h('div', {class: 'meta'}, [c ? null : FLAG[i.kind], c && c.note, by && `added by ${by}`].filter(Boolean).join(' · '))), act);
+}
+const roomFlagsBox = no => { const mine = roomItems().filter(i => i.room === no).sort((a, b) => (a.c ? Date.parse(a.c.due) : Infinity) - (b.c ? Date.parse(b.c.due) : Infinity));
+  return mine.length ? h('section', {class: 'rflags', 'aria-label': `Waiting on room ${no}`}, h('h3', {}, 'Waiting on this room'), h('ul', {}, mine.map(flagRow))) : null; };
+function openRoom(no) { setSel(no); rQ = ''; $('#rq2').value = ''; closePop(); if (location.hash === '#rooms') route(); else location.hash = '#rooms'; }
+function roomsRefresh() { if (!RD || locked) return; if (!$('#rooms').hidden) renderRooms(); if (!$('#rpop').hidden) drawPop(); }
+function roomsBlank() { $('#planBox').replaceChildren(); $('#roomSide').replaceChildren(); $('#rpop').hidden = true; } // what is waiting on a room does not stay on a locked screen
 const roomCard = (r, pick) => h('article', {class: 'rcard', 'aria-label': `Room ${r.r}`},
   h('div', {class: 'rhead'}, h('div', {class: 'rnum'}, r.r), h('div', {}, h('p', {class: 'rtype'}, RD.typeLabels?.[r.t] || r.t), h('p', {class: 'meta'}, r.t))),
+  roomFlagsBox(r.r),
   h('div', {class: 'chips'}, chipsOf(r).map(([label, icon, hi, go]) => h(go ? 'button' : 'span', {class: 'chip' + (hi ? ' hi' : ''), type: go ? 'button' : null, onclick: go ? () => pick(go) : null}, ico(icon), label))),
   r.keyNote && h('p', {class: 'muted'}, r.keyNote));
 
@@ -2215,11 +2292,7 @@ function drawPop() {
     : [h('p', {class: 'muted'}, `No room matches “${pQ.trim()}”`)]));
   pop.hidden = false; rq.setAttribute('aria-expanded', 'true');
 }
-function openInRooms() {
-  if (!pSel) return;
-  setSel(pSel); rQ = ''; $('#rq2').value = ''; closePop();
-  if (location.hash === '#rooms') route(); else location.hash = '#rooms';
-}
+function openInRooms() { if (pSel) openRoom(pSel); }
 rq.addEventListener('input', () => { pQ = rq.value; drawPop(); });
 rq.addEventListener('focus', () => { if (rq.value.trim()) drawPop(); });
 rq.addEventListener('keydown', e => {
@@ -2238,7 +2311,7 @@ addEventListener('keydown', e => { // "/" jumps to the search, like most sites
 // Rooms tab: search, floor plan, card.
 const floors = RD ? [...new Set(RD.rooms.map(floorOf))].filter(Boolean).sort((a, b) => a - b) : [];
 function pickRoom(no) { setSel(no); renderRooms(); }
-function planView(fl, room) {
+function planView(fl, room, tally) {
   const on = new Map(RD.rooms.filter(r => floorOf(r) === fl).map(r => [+r.r - fl * 100, r]));
   return h('div', {class: 'plan-wrap'},
     h('div', {class: 'plan-cap meta'}, h('span', {}, 'City end'), h('span', {}, 'Hill Street'), h('span', {}, 'River end')),
@@ -2246,18 +2319,23 @@ function planView(fl, room) {
       const at = `grid-column:${c.col}/span ${c.cs};grid-row:${c.row}/span ${c.rs}`;
       if (c.label) return h('span', {class: 'pc x', style: at}, c.label);
       const r = on.get(c.k);
-      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : ''), type: 'button', style: at, title: `Room ${r.r}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r);
-    })));
+      const t = tally.get(r.r), kinds = t ? Object.keys(FLAG).filter(k => t[k]) : [], what = kinds.map(k => FLAG[k].toLowerCase() + (t[k] > 1 ? ` (${t[k]})` : '')).join(', ');
+      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : '') + (kinds.length ? ' flag' : ''), type: 'button', style: at, title: `Room ${r.r}${what ? ': ' + what : ''}`,
+        'aria-label': `Room ${r.r}${what ? ': ' + what : ''}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r, kinds.length > 0 && h('span', {class: 'pflags', 'aria-hidden': 'true'}, kinds.map(k => ico(FLAG_ICON[k], kinds.length > 3 ? 10 : 12))));
+    })),
+    h('div', {class: 'plan-key meta'}, Object.keys(FLAG).map(k => h('span', {}, ico(FLAG_ICON[k], 12), FLAG[k]))));
 }
 function renderRooms() {
   if (!RD) return;
   const list = found(rQ), q = rQ.trim();
-  $('#roomsSub').textContent = `${RD.rooms.length} rooms on ${floors.length} floors`;
+  const tally = tallyRooms(roomItems());
+  $('#roomsSub').textContent = `${RD.rooms.length} rooms on ${floors.length} floors${tally.size ? ` · ${tally.size} with something waiting` : ''}`;
   $('#rKeys').replaceChildren(...(list.length > 1 ? [keysRow(list, rSel, pickRoom, 60)] : [])); $('#rKeys').hidden = list.length < 2; // one match needs no row of keys
   $('#rNone').hidden = !q || !!list.length; $('#rNone').textContent = `No room matches “${q}”`;
   const room = roomNo.get(rSel);
-  $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', 'aria-pressed': String(f === rFloor), onclick: () => { rFloor = f; renderRooms(); }}, String(f))));
-  $('#planBox').replaceChildren(planView(rFloor, room));
+  const flagged = new Set([...tally.keys()].map(no => floorOf(roomNo.get(no) || {}))); // a dot on a floor that has a room waiting
+  $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', class: flagged.has(f) ? 'flag' : null, 'aria-pressed': String(f === rFloor), 'aria-label': `Floor ${f}${flagged.has(f) ? ', something is waiting' : ''}`, onclick: () => { rFloor = f; renderRooms(); }}, String(f))));
+  $('#planBox').replaceChildren(planView(rFloor, room, tally));
   $('#roomSide').replaceChildren(room ? h('section', {class: 'card'}, roomCard(room, pickRoom))
     : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Type a room number or a feature such as river view, or tap a room on the plan.')));
 }
