@@ -8,6 +8,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
 <title>Shift Desk</title>
 <meta name="theme-color" content="#171e52">
+<script>
+// Phone view: open Shift Desk with ?phone (the iPhone Home Screen icon keeps that) to get only tasks, wake-up calls and the roster.
+if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
+  document.documentElement.classList.add('phone');
+  document.querySelector('meta[name="viewport"]').content += ',viewport-fit=cover'; // use the whole screen, the page keeps clear of the notch itself
+  for (const [n, c] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent'], ['apple-mobile-web-app-title', 'Shift Desk']]) { const m = document.createElement('meta'); m.name = n; m.content = c; document.head.append(m); }
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171e52'/%3E%3Cg fill='%23fff'%3E%3Crect x='4' y='4' width='11' height='11' rx='3'/%3E%3Crect x='17' y='4' width='11' height='11' rx='3'/%3E%3Crect x='4' y='17' width='11' height='11' rx='3'/%3E%3C/g%3E%3Crect x='17' y='17' width='11' height='11' rx='3' fill='%23ef9b0c'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="256x256" href="data:image/png;base64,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">
 <style>
@@ -410,6 +418,34 @@ button.pc:hover{background:var(--raised)}
   .srow{grid-template-columns:40px minmax(0,1fr) 24px}.srow .swith{grid-column:2/4;grid-row:2}
   .toasts{left:16px;bottom:16px}
 }
+/* ----- Phone view (?phone): tasks, wake-up calls and the roster, one at a time, with a tab bar at the bottom. Nothing else is drawn. ----- */
+.ptabs,.phoneonly{display:none}
+.phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
+.phone .phoneonly{display:flex}
+.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
+.phone body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.phone .bar{padding-top:env(safe-area-inset-top,0px)}
+.phone .bar-in{height:52px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.phone .wrap{padding:16px max(16px,env(safe-area-inset-right)) calc(var(--tabh) + var(--safe-b) + 24px) max(16px,env(safe-area-inset-left))}
+.phone .grid{display:block}
+.phone .col-side{display:flex;flex-direction:column;gap:16px}
+.phone[data-pane="tasks"] :is(#today,#calls,#callsOff,#roster),.phone[data-pane="calls"] :is(#today,#tasks,#roster),.phone[data-pane="roster"] :is(#tasks,#calls,#callsOff){display:none!important}
+.phone .toasts{left:16px;right:16px;bottom:calc(var(--tabh) + var(--safe-b) + 12px);max-width:none}
+.phone .ptabs{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;gap:4px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + var(--safe-b)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line-2);background:var(--surface)}
+.ptabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;color:var(--text-2);font:500 12px/16px var(--font);text-decoration:none}
+.ptabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.ptabs .tbadge{position:absolute;top:2px;left:calc(50% + 8px)}
+/* big enough for a finger, and 16px so iOS does not zoom into a field */
+.phone :is(input,select,textarea),.phone :is(input,select,textarea).field{font-size:16px}
+.phone .field{height:44px}.phone .btn{height:44px;padding:0 16px}.phone .add .btn{width:44px;padding:0}.phone .btn.sm{height:40px}.phone .icon-btn{width:44px;height:44px}
+.phone .chk{width:24px;height:24px;border-radius:7px}.phone .task{min-height:52px}.phone .task .icon-btn{opacity:1}
+.phone .card{padding:16px}
+.phone .rctl{gap:12px}.phone .rctl select{min-width:0;flex:1}
+.phone .rgrid{display:flex;flex-direction:column;align-items:stretch;gap:16px}.phone #dayDetail{order:-1}.phone #roster{margin-top:8px}.phone #roster .page-head{margin:16px 0}.phone #roster .page-head h1{font-size:22px;line-height:28px}
+.phone #today .with{display:none}
+.phone dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.phone .dlg{padding:20px;max-height:calc(100dvh - 26px)}
+.phone .gate-card{padding:24px}
+.phone .when>div{min-width:0}.phone input[type=date],.phone input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -541,6 +577,7 @@ button.pc:hover{background:var(--raised)}
         <section class="card" id="notes" aria-label="Handover notes"></section>
       </aside>
     </div>
+    <section class="card empty" id="callsOff" hidden><h3>Wake-up calls and taxis</h3><p>They need the cloud copy. Sign in on this phone, and run supabase/calls.sql once if you have not (see SYNC.md).</p></section>
   </section>
 
   <section id="rooms" aria-label="Rooms" hidden>
@@ -568,6 +605,11 @@ button.pc:hover{background:var(--raised)}
     <div id="rosterBody"></div>
   </section>
 </main>
+<nav class="ptabs" id="ptabs" aria-label="Sections">
+  <a href="#tasks" data-pane="tasks" data-ico="clipboard-list" data-size="22"><span>Tasks</span></a>
+  <a href="#calls" data-pane="calls" data-ico="alarm-clock" data-size="22"><span>Wake-ups</span></a>
+  <a href="#roster" data-pane="roster" data-ico="calendar-days" data-size="22"><span>Roster</span></a>
+</nav>
 <div id="tools" hidden></div>
 
 <dialog id="dlg-item" aria-labelledby="itemTitle"><form id="formItem" class="dlg" novalidate>
@@ -664,8 +706,8 @@ button.pc:hover{background:var(--raised)}
 
 <dialog id="dlg-settings" aria-labelledby="setTitle"><div class="dlg">
   <h2 id="setTitle">Settings</h2>
-  <div><label class="lbl" for="setName">Team or hotel name</label><input class="field" id="setName" autocomplete="off" placeholder="Shift Desk"></div>
-  <div><span class="lbl">Logo</span>
+  <div class="nophone"><label class="lbl" for="setName">Team or hotel name</label><input class="field" id="setName" autocomplete="off" placeholder="Shift Desk"></div>
+  <div class="nophone"><span class="lbl">Logo</span>
     <div class="sec-actions"><button class="btn" type="button" id="btnLogo" data-ico="image">Choose a file</button><button class="btn ghost" type="button" id="btnLogoX">Remove</button></div>
     <input type="file" id="logoFile" accept="image/*" hidden></div>
   <div><span class="lbl">Theme</span>
@@ -674,7 +716,7 @@ button.pc:hover{background:var(--raised)}
     <select class="field" id="setReset" style="width:auto"></select></div>
   <div><label class="lbl" for="setOff">Roster codes that mean a day off</label><input class="field" id="setOff" autocomplete="off"></div>
 
-  <div class="sec"><h3>Backup</h3>
+  <div class="sec nophone"><h3>Backup</h3>
     <p class="muted" id="backupNote">Everything is stored in this browser on this PC, for the address you opened Shift Desk from. Clearing browsing data deletes it, so export a copy now and then. Import moves your list to another PC, or from a copy opened from a different address.</p>
     <div class="sec-actions"><button class="btn" type="button" id="btnExport" data-ico="download">Export backup</button><button class="btn" type="button" id="btnImport" data-ico="upload">Import backup</button></div>
     <input type="file" id="impFile" accept="application/json,.json" hidden>
@@ -692,7 +734,12 @@ button.pc:hover{background:var(--raised)}
     <div class="sec-actions"><button class="btn" type="button" id="btnSignOut">Sign out of this PC</button><button class="btn" type="button" id="btnSignOutAll">Sign out everywhere</button></div>
     <p class="muted">The password protects your cloud copy. The PIN only keeps people away from the screen of this PC; it does not scramble what is saved on it. If a PC is lost, use Sign out everywhere and change your password.</p></div>
 
-  <div class="sec"><h3>Its own window</h3>
+  <div class="sec phoneonly"><h3>On your Home Screen</h3>
+    <p class="muted" id="phoneState"></p>
+    <p class="muted">To put it there, open this page in Safari, tap Share, then Add to Home Screen. It then opens full screen like an app. This phone view has only tasks, wake-up calls and the roster.</p>
+    <a class="link" href="./">Open the full Shift Desk</a></div>
+
+  <div class="sec nophone"><h3>Its own window</h3>
     <p class="muted" id="winState"></p>
     <label class="opt"><input type="checkbox" class="chk" id="setFit"> Fill the screen when it opens in its own window</label>
     <div id="installBox"></div></div>
@@ -1087,6 +1134,7 @@ function planCells(fl, has) { // has: the last two digits of the rooms on this f
 /* core:end */
 
 /* ---------- app ---------- */
+const PHONE = document.documentElement.classList.contains('phone'); // the phone view: no shortcuts, notes, rooms or tools, only tasks, wake-up calls and the roster
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function h(tag, a = {}, ...kids) {
@@ -1180,6 +1228,7 @@ let dragId = '';
 const fillGroups = names => $('#groupList').replaceChildren(...[...new Set(names.filter(Boolean))].map(g => h('option', {value: g})));
 
 function renderGroups() {
+  if (PHONE) { $('#groups').replaceChildren(); return; } // no links on the phone
   fillGroups(S.items.map(i => i.group));
   $('#gHint').textContent = !S.items.length ? '' : editing ? 'Drag a tile to move it, or click it and press Ctrl with the left or right arrow.' + (S.board ? '' : ' The arrows on a group move the group.') : 'Double-click a tile to open it';
   GC = []; LEAD = null;
@@ -1210,8 +1259,9 @@ const homeWidth = () => $('#home').clientWidth || Math.min(innerWidth, 1440) - 6
 const boardEls = () => new Map([...CARDS.map(([id, name]) => [id, {el: SIDE[id], name}]), ...GC.map(g => [g.id, g])]);
 const boardCols = () => $$('#groups > .bcol').map(c => $$(':scope > .bcell', c).map(x => x.dataset.card));
 const boardShown = () => S.board ? Math.min(S.board.cols.length, fitCols(homeWidth())) : 0;
-const boardStale = () => !!S.board && boardShown() !== boardN;
+const boardStale = () => !PHONE && !!S.board && boardShown() !== boardN;
 function layoutBoard() {
+  if (PHONE) return; // the phone shows one card at a time, whatever layout was chosen on the PC
   const box = $('#groups'), side = $('#home .col-side'), n = boardShown();
   if (arranging && (!S.board || n < S.board.cols.length)) arranging = false; // a narrower window cannot show every column to move cards between
   const els = boardEls(), on = !!S.board;
@@ -1423,14 +1473,14 @@ function renderToday() {
 
 /* ----- tasks ----- */
 // A room number that opens the room on the Rooms tab. Without rooms-data.js, or for a number that is not a room, it is plain text.
-const roomLink = (no, label = no, cls = 'rchip') => RD && roomNo.has(no)
+const roomLink = (no, label = no, cls = 'rchip') => RD && roomNo.has(no) && !PHONE // no Rooms tab on the phone, so a room number is only text there
   ? h('button', {class: cls, type: 'button', title: `Open room ${no}`, onclick: () => openRoom(no)}, cls === 'rchip' && ico('bed-double', 12), label)
   : h('span', {class: cls === 'rchip' ? 'rchip' : null}, cls === 'rchip' && ico('bed-double', 12), label);
 const roomProblem = raw => { const v = raw.trim(); if (!v) return ''; const no = cleanRoom(v); return !no ? 'A room number has two to four digits' : RD && !roomNo.has(no) ? `Room ${no} is not in this hotel` : ''; };
-function tabBadge(left) { // how many tasks are left, on the Dashboard tab, so it shows from the other tabs too
-  const tab = $('.tab[data-tab="home"]'); let b = $('.tbadge', tab);
-  if (!left) b?.remove(); else { if (!b) tab.append(b = h('span', {class: 'tbadge', 'aria-hidden': 'true'})); b.textContent = String(left); }
-  tab.title = tab.ariaLabel = left ? `Dashboard, ${left} ${left === 1 ? 'task' : 'tasks'} left` : 'Dashboard';
+function setBadge(tab, n) { let b = $('.tbadge', tab); if (!n) b?.remove(); else { if (!b) tab.append(b = h('span', {class: 'tbadge', 'aria-hidden': 'true'})); b.textContent = String(n); } }
+function tabBadge(left) { // how many tasks are left, on the Dashboard tab (the Tasks tab on the phone), so it shows from the other tabs too
+  const tab = $(PHONE ? '#ptabs [data-pane="tasks"]' : '.tab[data-tab="home"]'), name = PHONE ? 'Tasks' : 'Dashboard'; setBadge(tab, left);
+  tab.title = tab.ariaLabel = left ? `${name}, ${left} ${left === 1 ? 'task' : 'tasks'} left` : name;
 }
 function renderTasks() {
   const box = $('#tasks'); box.replaceChildren();
@@ -1566,6 +1616,7 @@ function renderBar() {
 }
 function fillSettings() {
   $('#setName').value = S.name; $('#setOff').value = S.offCodes;
+  $('#phoneState').textContent = navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'It is running as an app on this phone.' : 'It is open in the browser.';
   $('#setReset').replaceChildren(...Array.from({length: 24}, (_, i) => h('option', {value: i, selected: i === S.resetHour}, `${pad(i)}:00`)));
   $('#lastBackup').textContent = S.lastBackup ? `Last backup: ${new Date(S.lastBackup).toLocaleString()}` : 'No backup yet';
   const box = $('#installBox'); box.replaceChildren();
@@ -1676,7 +1727,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); setBadge($('#ptabs [data-pane="calls"]'), 0); $('#callsOff').hidden = true; roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -1830,7 +1881,10 @@ async function run(pullFirst) {
   } finally { busy = false; if (rerun) { const r = rerun; rerun = false; setTimeout(() => run(r === true), 0); } }
 }
 setInterval(() => { if (!locked && !document.hidden) run(true); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked && Date.now() - lastPull > 15000) run(true); });
+document.addEventListener('visibilitychange', () => {
+  if (PHONE && !document.hidden) { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && (a.type === 'checkbox' || !a.value) && !$('#gate').contains(a)) a.blur(); } // an empty box left open would hold back what the PC changed
+  if (!document.hidden && !locked && Date.now() - lastPull > 15000) run(true);
+});
 addEventListener('online', () => run(true));
 addEventListener('offline', () => { if (!locked) setSync('offline'); });
 
@@ -1975,6 +2029,7 @@ const waiting = () => INB.rows.filter(m => m.to === sess.uid).length;
 let MSGSEL = 'id,from_id,to_id,body,created_at,room';
 const noRoomCol = () => !MSGSEL.endsWith(',room');
 async function loadInbox(light) { // light: just the notes, about every 20 seconds. The names are read again only when one is missing
+  if (PHONE) return; // handover notes are not in the phone view, so they are neither fetched nor announced
   const key = () => JSON.stringify([INB.rows, INB.names, INB.ok, INB.msg]), before = key();
   try {
     if (INB.uid !== sess.uid) INB = {...noInbox(), uid: sess.uid};
@@ -2063,9 +2118,11 @@ function sendCount() {
   const total = sendOthers().length, all = $('#sendAll'); all.checked = total > 0 && sendSel.size === total; all.indeterminate = sendSel.size > 0 && sendSel.size < total;
   $('#sendCount').textContent = sendSel.size ? (sendSel.size === total && total > 1 ? `Everyone (${total})` : `${sendSel.size} of ${total} chosen`) : '';
 }
+let sendSig = '';
 function fillSend() { // the list is read again each time the window opens, so a colleague who just signed in is there without waiting
-  const others = sendOthers(); sendSel = new Set([...sendSel].filter(id => others.some(([o]) => o === id)));
-  $('#sendList').replaceChildren(...others.map(([id, n]) => h('label', {class: 'opt pick'}, h('input', {type: 'checkbox', class: 'chk', value: id, checked: sendSel.has(id), onchange: e => { e.target.checked ? sendSel.add(id) : sendSel.delete(id); sendCount(); }}), n)));
+  const others = sendOthers(); sendSel = new Set([...sendSel].filter(id => others.some(([o]) => o === id))); const sig = JSON.stringify(others);
+  if (sig !== sendSig) { sendSig = sig; // drawn again only when the people changed, so a tap that lands just as the list refreshes is not lost
+    $('#sendList').replaceChildren(...others.map(([id, n]) => h('label', {class: 'opt pick'}, h('input', {type: 'checkbox', class: 'chk', value: id, checked: sendSel.has(id), onchange: e => { e.target.checked ? sendSel.add(id) : sendSel.delete(id); sendCount(); }}), n))); }
   sendCount();
   $('#sendNone').hidden = others.length > 0; $('#sendToBox').hidden = $('#sendRoomBox').hidden = $('#sendBodyBox').hidden = !others.length; $('#btnSendGo').disabled = !others.length;
   $('#sendAs').textContent = INB.names[sess.uid] ? `Colleagues see you as ${INB.names[sess.uid]}. You can change this in Settings.` : '';
@@ -2073,7 +2130,7 @@ function fillSend() { // the list is read again each time the window opens, so a
 }
 $('#sendAll').onchange = e => { sendSel = e.target.checked ? new Set(sendOthers().map(([id]) => id)) : new Set(); $$('#sendList input').forEach(c => { c.checked = sendSel.has(c.value); }); sendCount(); };
 function openSend(pre = {}) { // pre: a note of your own to send on, {body, room}
-  sendSel = new Set(); $('#sendList').replaceChildren(); const n = fillSend();
+  sendSel = new Set(); sendSig = ''; $('#sendList').replaceChildren(); const n = fillSend();
   $('#sendBody').value = pre.body || ''; $('#sendRoom').value = pre.room || ''; $('#sendErr').textContent = ''; $('#dlg-send').showModal(); $(n ? '#sendAll' : '#btnSendGo').focus();
   loadInbox().then(() => { if ($('#dlg-send').open) fillSend(); }).catch(() => {});
 }
@@ -2189,9 +2246,11 @@ function callItem(c) {
 const liveCall = c => { const d = Date.parse(c.due), now = Date.now(); return d > now - 6 * 36e5 && d < now + 48 * 36e5; }; // what the card shows: from six hours ago to two days ahead
 function renderCalls() {
   roomsRefresh();
-  const box = $('#calls'); box.hidden = !(cloudOn && CAL.ok && !locked); if (box.hidden) return;
+  const box = $('#calls'); box.hidden = !(cloudOn && CAL.ok && !locked); $('#callsOff').hidden = !(PHONE && box.hidden && !locked);
+  if (box.hidden) return setBadge($('#ptabs [data-pane="calls"]'), 0);
   const R = roster(), me = myRow(), off = offSet(S.offCodes), live = CAL.rows.filter(liveCall);
   const mine = live.filter(c => workingAt(R, me, Date.parse(c.due), off) !== false), other = live.length - mine.length, list = showAllCalls ? live : mine;
+  setBadge($('#ptabs [data-pane="calls"]'), list.length);
   box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Wake-up calls and taxis'), h('button', {class: 'btn sm', type: 'button', onclick: openCall}, ico('plus'), 'Add')),
     list.length ? h('ul', {class: 'clist'}, list.map(callItem)) : h('p', {class: 'muted'}, live.length ? 'Nothing for your shift' : 'Nothing booked'),
     ...(other > 0 ? [h('button', {class: 'link', type: 'button', onclick: () => { showAllCalls = !showAllCalls; renderCalls(); }}, showAllCalls ? 'Show only my shift' : `${other} more for other shifts. Show all`)] : []));
@@ -2450,6 +2509,14 @@ document.addEventListener('click', e => { if (e.target.closest('[data-close]')) 
 
 function route() {
   if (locked) return;
+  if (PHONE) { // three panes and nothing else
+    const pane = ['calls', 'roster'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tasks';
+    document.documentElement.dataset.pane = pane; scrollTo(0, 0); closePop();
+    $('#home').hidden = false; $('#roster').hidden = pane !== 'roster'; $('main').hidden = false; $('#tools').hidden = true;
+    $$('#ptabs a').forEach(a => a.dataset.pane === pane ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    if (pane === 'roster') renderRoster();
+    return;
+  }
   const tool = TOOLS.find(x => location.hash === '#' + x[1])?.[1];
   const t = tool || (location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : 'home');
   scrollTo(0, 0); closePop();
@@ -2471,6 +2538,13 @@ function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks();
 
 $$('[data-ico]').forEach(el => el.prepend(ico(el.dataset.ico, +el.dataset.size || 16)));
 addEventListener('hashchange', route);
+if (PHONE) { // the wording says "this PC" in many places, which would read wrong on a phone. Only the app's own wording is changed: the sign-in screen, dialogs and messages, never what you wrote in a task, call or roster
+  const say = t => t.replace(/\bthis PC('s)?/g, 'this phone$1').replace(/\bPCs\b/g, 'devices').replace(/\b(another|each|every|one|a) PC\b/g, '$1 device');
+  const own = n => (n.nodeType === 3 ? n.parentElement : n)?.closest?.('#gate, dialog, #toasts');
+  const fix = n => { if (n.nodeType === 3) { const v = say(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else n.childNodes.forEach(fix); };
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') { if (own(m.target)) fix(m.target); } else m.addedNodes.forEach(n => { if (own(n)) fix(n); }); })).observe(document.body, {childList: true, subtree: true, characterData: true});
+  $$('#gate, dialog').forEach(fix);
+}
 $('#storeWarn').hidden = storageOk;
 syncTip(); fitWindow();
 let lastKey = dayKey();
@@ -2479,7 +2553,7 @@ cloudBoot();
 try { navigator.storage?.persist?.(); } catch {}
 // Served from a web address, the page can be installed as an app and opens with no connection. A local file can do neither, and would log an error for the manifest.
 if (/^https?:$/.test(location.protocol)) {
-  document.head.append(h('link', {rel: 'manifest', href: 'manifest.webmanifest'}));
+  document.head.append(h('link', {rel: 'manifest', href: PHONE ? 'phone.webmanifest' : 'manifest.webmanifest'}));
   navigator.serviceWorker?.register('sw.js').catch(() => {});
 }
 })();

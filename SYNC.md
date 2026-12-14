@@ -87,6 +87,12 @@ The dashboard has a **Wake-up calls and taxis** card. **Add** asks for what it i
 - **The Rooms tab.** A room with something waiting shows small icons on the floor plan (wake-up call, taxi, task, handover), the floor button gets a dot, and the page says how many rooms have something waiting. The room card (here and in the search box at the top) lists what is waiting, with **Done** for a task or a call. It shows your own tasks and notes and everyone's wake-up calls and taxis. Locking Shift Desk clears all of it from the page.
 - **Nothing to run in Supabase.** Tasks and notes carry the room in the existing sync row; calls already have the room number.
 
+## The phone view
+
+`index.html?phone` is the same page with only three things drawn: Tasks, Wake-ups and Roster, one at a time, with a tab bar at the bottom. It signs in to the same account, so it reads and writes the same tasks, the same shared roster and the same wake-up calls as the PC version, with the same merge rules and PIN. It is a view, not a second copy of the data: the shortcut tiles are in the account's data like always, but the phone never draws them, never fetches handover notes (no note is announced or counted there) and never loads the tools. Room numbers on tasks and calls are plain text there, because there is no Rooms tab. It has its own `phone.webmanifest` (start address `./?phone`), so the Home Screen icon opens the phone view. Only the PC can publish a roster.
+
+Limit: an iPhone web app cannot ring or show a pop-up while it is closed. A wake-up call alerts on the phone only while Shift Desk is open there. Real push alerts need a small server, which is not built.
+
 ## Joining two PCs that both changed things
 
 Each PC remembers what the last sync looked like, so when two PCs changed different things, both changes are kept, and a delete on one PC is kept too. If both changed the same entry, the PC that is saving wins. One shortcoming: a PC that was offline for a long time and edited an entry that was deleted elsewhere brings that entry back.

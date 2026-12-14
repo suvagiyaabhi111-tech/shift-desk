@@ -4,6 +4,10 @@ A small dashboard for a front-desk shift: shortcuts to the web pages, files and 
 
 It is one page, `index.html`, and runs in the browser. Open it in Chrome and choose Install app to give it its own window.
 
+## On an iPhone
+
+Open `https://suvagiyaabhi111-tech.github.io/shift-desk/?phone` in Safari, sign in with your Shift Desk account, choose a PIN, then tap Share and Add to Home Screen. It opens full screen like an app with three tabs at the bottom: **Tasks**, **Wake-ups** (wake-up calls and taxis) and **Roster**. There are no shortcuts, notes, rooms or tools in it, and it never loads your links. It is the same account as the PC version, so a task you tick on either shows on the other after the next sync (the phone checks about every minute while it is open, and when you come back to it). Settings has a link to the full Shift Desk. It cannot ring when it is closed: a wake-up call alerts only while the app is open.
+
 ## Rooms and tools
 
 - **Rooms.** `rooms-data.js` holds the 256 rooms of the hotel (type, floor, bed, size, view, bathroom, connecting rooms and so on). The search box in the top band, which "/" jumps to, shows a floating card for a room number or a feature such as "river view". The Rooms tab adds the floor plan. To change a room, edit `rooms-data.js` and nothing else. Without that file the room search and the Rooms tab hide themselves.
