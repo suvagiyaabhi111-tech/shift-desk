@@ -41,6 +41,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --toast-bg:#111827;--toast-fg:#f5f7fa;
   --sh-1:0 1px 2px rgb(0 0 0/.05);--sh-2:0 8px 24px rgb(0 0 0/.08);
   --ease:cubic-bezier(.22,1,.36,1);
+  --barh:56px; /* height of the top band: taller where the tabs drop to a second row */
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -66,6 +67,9 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+/* a jump to #home (the Dashboard tab, the name in the band) lands with the heading clear of the band instead of tucked under it */
+html{scroll-padding-top:calc(var(--barh) + 32px)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:400 14px/20px var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}
 ul,ol{list-style:none}
@@ -81,7 +85,7 @@ a{color:inherit}
 
 /* band */
 .bar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff}
-.bar-in{max-width:1440px;margin:0 auto;height:56px;padding:0 32px;display:flex;align-items:center;gap:24px}
+.bar-in{max-width:1440px;margin:0 auto;height:var(--barh);padding:0 32px;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:500;font-size:17px;line-height:1}
 .logo{height:32px;padding:4px 8px;border-radius:8px;background:#fff}
 .tabs{display:flex;gap:4px}
@@ -142,7 +146,7 @@ select.field{padding-right:8px}
 .card{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--sh-1)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:12px}
 .empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.empty h3{font:500 16px/24px var(--font)}
+.empty :is(h2,h3){font:500 16px/24px var(--font)}
 .empty p{max-width:36rem;color:var(--text-2)}
 .empty .acts{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -173,6 +177,7 @@ select.field{padding-right:8px}
 .tcount b{font:600 16px/16px var(--mono);font-variant-numeric:tabular-nums}
 .tcount.zero{background:var(--raised);color:var(--text-2)}
 .tbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:600 12px/16px var(--mono);font-variant-numeric:tabular-nums}
+.tbadge::before{content:attr(data-n)}
 .field.room{flex:none;width:72px;font:500 13px/16px var(--mono)}
 .field.room.sm{width:64px;height:28px;padding:0 8px}
 #sendRoom{width:144px}
@@ -248,6 +253,7 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .big.word{font-family:var(--font)}
 .big.dim{color:var(--text-2)}
 .when{margin-top:4px;color:var(--text-2)}
+#callWhen:empty{display:none}
 .with{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .with-head{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--text-2);font-size:13px}
 .person{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
@@ -268,6 +274,7 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .task:hover .icon-btn,.task:focus-within .icon-btn,.task .icon-btn[aria-pressed="true"]{opacity:1}
 @media (hover:none){.task .icon-btn{opacity:1}}
 .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.card-foot .btn.ghost{margin-left:-8px} /* the words line up with the boxes above */
 
 /* notes */
 .notes{display:flex;flex-direction:column;gap:8px}
@@ -290,7 +297,7 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .call-what{font-weight:500;overflow-wrap:anywhere}
 .call-when{color:var(--text-2);white-space:nowrap}
 .call .meta{overflow-wrap:anywhere}
-.when{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.timepair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #calls .link{margin-top:8px}
 
 /* roster */
@@ -320,12 +327,13 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 /* dialogs */
 dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
 dialog::backdrop{background:rgb(7 8 13/.48)}
-.dlg{display:flex;flex-direction:column;gap:16px;padding:24px;max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);overflow:auto}
+.dlg{--pad:24px;display:flex;flex-direction:column;gap:16px;padding:var(--pad);max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);overflow:auto}
 .dlg h2{font-size:18px;line-height:24px}
 .dlg h3{font:500 14px/20px var(--font)}
 .dlg-foot{display:flex;justify-content:flex-end;gap:8px}
+.dlg-foot.stick{position:sticky;bottom:calc(var(--pad) * -1);margin:0 calc(var(--pad) * -1) calc(var(--pad) * -1);padding:12px var(--pad);border-top:1px solid var(--line);background:var(--surface)} /* a long dialog keeps its buttons in view */
 .sec{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--raised);align-self:flex-start}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:4px;padding:4px;border-radius:12px;background:var(--raised);align-self:flex-start}
 .seg button{height:28px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text-2)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--sh-1)}
 .steps{display:flex;flex-direction:column;gap:20px}
@@ -400,7 +408,7 @@ button.pc:hover{background:var(--raised)}
 .pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
 
 /* tools: each page of tools/ in its own tab */
-#tools iframe{display:block;width:100%;height:calc(100vh - 56px);height:calc(100dvh - 56px);border:0;background:var(--surface)}
+#tools iframe{display:block;width:100%;height:calc(100vh - var(--barh));height:calc(100dvh - var(--barh));border:0;background:var(--surface)}
 
 /* toasts */
 .toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
@@ -412,7 +420,8 @@ button.pc:hover{background:var(--raised)}
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1240px){.tab span{display:none}.tab{padding:0 10px}} /* six tabs: icons only on a narrower window, the name shows as a tooltip */
 @media (max-width:720px){
-  .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:64px;left:16px;right:16px;width:auto}
+  html{scroll-padding-top:calc(var(--barh) + 24px)}
+  .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:calc(var(--barh) + 8px);left:16px;right:16px;width:auto}
   #syncText{display:none}
   .bar-in{padding:0 16px;gap:12px}.wrap{padding:24px 16px}
   .tab span{display:none}.clock::before{display:none}
@@ -431,12 +440,22 @@ button.pc:hover{background:var(--raised)}
 .icon-btn:active,.tab:active,.seg button:active{transform:scale(.95)}
 .link:active{opacity:.7}
 .seg button{transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}
+/* a narrow window: the tabs drop to a second row, so the search, clock and settings stay on screen */
+@media (max-width:640px){
+  :root{--barh:96px}
+  .bar-in{flex-wrap:wrap;align-content:center;gap:8px 12px;padding:8px 16px}
+  .tabs{order:9;flex:1 0 100%;justify-content:space-between}
+  .tab{flex:1;justify-content:center}
+}
+@media (max-width:480px){.clock{display:none}}
+@media (max-width:400px){html:not(.phone) #brandName{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* the name stays for a screen reader */
 /* ----- Phone view (?phone): tasks, wake-up calls and the roster, one at a time, with a tab bar at the bottom. Nothing else is drawn. ----- */
 .ptabs,.phoneonly{display:none}
 .phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
 .phone .phoneonly{display:flex}
 .phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
 .phone body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.phone{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px) + 16px)}
 .phone .bar{padding-top:env(safe-area-inset-top,0px)}
 .phone .bar-in{height:52px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
 .phone .wrap{padding:16px max(16px,env(safe-area-inset-right)) calc(var(--tabh) + var(--safe-b) + 24px) max(16px,env(safe-area-inset-left))}
@@ -453,12 +472,13 @@ button.pc:hover{background:var(--raised)}
 .phone .field{height:44px}.phone .btn{height:44px;padding:0 16px}.phone .add .btn{width:44px;padding:0}.phone .icon-btn{width:44px;height:44px}
 .phone .chk{width:24px;height:24px;border-radius:7px}.phone .task{min-height:52px}.phone .task .icon-btn{opacity:1}
 .phone .card{padding:16px}
-.phone .rctl{gap:8px 20px}.phone .rctl .who{flex:1 1 100%}.phone .rctl select{min-width:0;flex:1}.phone .card-foot .btn.ghost{margin-left:-16px}
+.phone .rctl{gap:12px 16px}.phone .rctl .who{flex:1 1 100%}.phone .rctl select{min-width:0;flex:1}
+.phone .card-foot .btn.ghost{margin-left:-16px}
 .phone .rgrid{display:flex;flex-direction:column;align-items:stretch;gap:16px}.phone #dayDetail{order:-1}.phone #roster{margin-top:8px}.phone #roster .page-head{margin:16px 0}.phone #roster .page-head h1{font-size:22px;line-height:28px}
 .phone #today .with{display:none}
-.phone dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.phone .dlg{padding:20px;max-height:calc(100dvh - 26px)}
+.phone dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.phone .dlg{--pad:20px;max-height:calc(100dvh - 26px)}
 .phone .gate-card{padding:24px}
-.phone .when>div{min-width:0}.phone input[type=date],.phone input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+.phone .timepair>div{min-width:0}.phone input[type=date],.phone input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
 .phone body{font-size:16px;line-height:24px}.phone .lbl{font-size:14px}.phone .meta,.phone .rchip{font-size:13px}
 #setAlertBox{display:flex;flex-direction:column;gap:8px}
 .phone .brand{min-height:44px}.phone .sync-chip{height:44px;min-width:44px;justify-content:center}.phone .btn.sm{height:44px}
@@ -562,6 +582,7 @@ button.pc:hover{background:var(--raised)}
 </div></header>
 
 <main class="wrap">
+  <h1 id="paneTitle" class="sr-only" hidden></h1>
   <section id="home" aria-label="Dashboard">
     <p id="winTip" class="tip" hidden>This is open as a Chrome tab. In its own window it has no tab bar, and your tiles open in your other Chrome window. <button class="link" id="tipHow" type="button">Show me how</button><button class="link" id="tipHide" type="button">Hide</button></p>
     <div class="page-head"><div><h1 id="dateTitle"></h1><p class="sub mono" id="dateSub" hidden></p></div></div>
@@ -595,7 +616,7 @@ button.pc:hover{background:var(--raised)}
         <section class="card" id="notes" aria-label="Handover notes"></section>
       </aside>
     </div>
-    <section class="card empty" id="callsOff" hidden><h3>Wake-up calls and taxis</h3><p>They need the cloud copy. Sign in on this phone, and run supabase/calls.sql once if you have not (see SYNC.md).</p></section>
+    <section class="card empty" id="callsOff" hidden><h2>Wake-up calls and taxis</h2><p>They need the cloud copy. Sign in on this phone, and run supabase/calls.sql once if you have not (see SYNC.md).</p></section>
   </section>
 
   <section id="rooms" aria-label="Rooms" hidden>
@@ -666,7 +687,7 @@ button.pc:hover{background:var(--raised)}
   <div class="seg" id="segCall" role="group" aria-label="What is it"><button type="button" data-v="wake" aria-pressed="true">Wake-up call</button><button type="button" data-v="taxi" aria-pressed="false">Taxi</button></div>
   <label class="opt"><input type="checkbox" class="chk" id="callGrp"> Group</label>
   <div><label class="lbl" for="callCode" id="callCodeLbl">Room number</label><input class="field" id="callCode" autocomplete="off" maxlength="20" spellcheck="false"></div>
-  <div class="when"><div><label class="lbl" for="callTime">Time</label><input class="field" id="callTime" type="time"></div><div><label class="lbl" for="callDate">Day</label><input class="field" id="callDate" type="date"></div></div>
+  <div class="timepair"><div><label class="lbl" for="callTime">Time</label><input class="field" id="callTime" type="time"></div><div><label class="lbl" for="callDate">Day</label><input class="field" id="callDate" type="date"></div></div>
   <p class="meta" id="callWhen"></p>
   <div><label class="lbl" for="callNote">Note, if needed</label><input class="field" id="callNote" autocomplete="off" maxlength="80" placeholder="For example airport, 2 people"></div>
   <p id="callErr" class="err" role="alert"></p>
@@ -719,7 +740,7 @@ button.pc:hover{background:var(--raised)}
       <p class="muted">Cells Claude could not read show as ?. Fix them in the text above, then read it again.</p></div></li>
   </ol>
   <p id="rosterMsg" class="err" role="alert"></p>
-  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="rosterGo">Read roster</button></div>
+  <div class="dlg-foot stick"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="rosterGo">Read roster</button></div>
 </form></dialog>
 
 <dialog id="dlg-settings" aria-labelledby="setTitle"><div class="dlg">
@@ -762,7 +783,7 @@ button.pc:hover{background:var(--raised)}
     <label class="opt"><input type="checkbox" class="chk" id="setFit"> Fill the screen when it opens in its own window</label>
     <div id="installBox"></div></div>
 
-  <div class="dlg-foot"><button class="btn primary" type="button" data-close>Done</button></div>
+  <div class="dlg-foot stick"><button class="btn primary" type="button" data-close>Done</button></div>
 </div></dialog>
 
 <dialog id="dlg-confirm" aria-labelledby="cfTitle"><form method="dialog" class="dlg">
@@ -1495,10 +1516,10 @@ const roomLink = (no, label = no, cls = 'rchip') => RD && roomNo.has(no) && !PHO
   ? h('button', {class: cls, type: 'button', title: `Open room ${no}`, onclick: () => openRoom(no)}, cls === 'rchip' && ico('bed-double', 12), label)
   : h('span', {class: cls === 'rchip' ? 'rchip' : null}, cls === 'rchip' && ico('bed-double', 12), label);
 const roomProblem = raw => { const v = raw.trim(); if (!v) return ''; const no = cleanRoom(v); return !no ? 'A room number has two to four digits' : RD && !roomNo.has(no) ? `Room ${no} is not in this hotel` : ''; };
-function setBadge(tab, n) { let b = $('.tbadge', tab); if (!n) b?.remove(); else { if (!b) tab.append(b = h('span', {class: 'tbadge', 'aria-hidden': 'true'})); b.textContent = String(n); } }
+function setBadge(tab, n) { let b = $('.tbadge', tab); if (!n) b?.remove(); else { if (!b) tab.append(b = h('span', {class: 'tbadge', 'aria-hidden': 'true'})); b.dataset.n = String(n); } } // the number is drawn by the stylesheet, so the tab's words stay just its name
 function tabBadge(left) { // how many tasks are left, on the Dashboard tab (the Tasks tab on the phone), so it shows from the other tabs too
   const tab = $(PHONE ? '#ptabs [data-pane="tasks"]' : '.tab[data-tab="home"]'), name = PHONE ? 'Tasks' : 'Dashboard'; setBadge(tab, left);
-  tab.title = tab.ariaLabel = left ? `${name}, ${left} ${left === 1 ? 'task' : 'tasks'} left` : name;
+  tab.title = tab.ariaLabel = left ? `${name} ${left} ${PHONE ? '' : left === 1 ? 'task ' : 'tasks '}left` : name; // starts with the words on the tab, so voice control and screen readers agree with the screen
 }
 function renderTasks() {
   const box = $('#tasks'); box.replaceChildren();
@@ -1587,12 +1608,12 @@ function renderRoster() {
   const R = roster(), body = $('#rosterBody'); body.replaceChildren();
   $('#rosterSub').textContent = R ? `${fmtShort(R.dates[0])} to ${fmtShort(R.dates.at(-1))} · ${R.people.length} people` : 'Your shifts and who you work with';
   $('#btnRosterAdd span').textContent = R ? 'Update roster' : 'Add roster'; $('#btnRosterAdd').hidden = !canEditRoster();
-  if (!R) return body.append(canEditRoster() ? h('div', {class: 'card empty'}, h('h3', {}, 'Add your roster'),
+  if (!R) return body.append(canEditRoster() ? h('div', {class: 'card empty'}, h('h2', {}, 'Add your roster'),
     h('p', {}, 'Send a photo of your roster to Claude, then paste the table it gives you. Shift Desk then shows your shifts and who you work with.' + (teamRoster() ? ' Everyone who signs in sees it.' : '')),
     h('button', {class: 'btn primary', type: 'button', onclick: openRosterDlg}, ico('upload'), 'Add roster'))
-    : h('div', {class: 'card empty'}, h('h3', {}, 'No roster yet'), h('p', {}, 'The roster has not been published yet. It shows here as soon as it is.')));
+    : h('div', {class: 'card empty'}, h('h2', {}, 'No roster yet'), h('p', {}, 'The roster has not been published yet. It shows here as soon as it is.')));
   const me = myRow();
-  if (!me) return body.append(h('div', {class: 'card empty'}, h('h3', {}, 'Which one is you?'),
+  if (!me) return body.append(h('div', {class: 'card empty'}, h('h2', {}, 'Which one is you?'),
     h('div', {class: 'names'}, R.people.map(p => h('button', {class: 'btn', type: 'button', onclick: () => { S.me = p.name; save(); renderAll(); }}, p.name)))));
   const off = offSet(S.offCodes), today = ymd(new Date());
   if (!R.dates.includes(selDay)) selDay = R.dates.includes(today) ? today : R.dates.find(d => d >= today) || R.dates[0];
@@ -2530,6 +2551,7 @@ function route() {
   if (PHONE) { // three panes and nothing else
     const pane = ['calls', 'roster'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tasks';
     document.documentElement.dataset.pane = pane; scrollTo(0, 0); closePop();
+    const pt = $('#paneTitle'); pt.hidden = pane === 'roster'; pt.textContent = pane === 'calls' ? 'Wake-up calls and taxis' : 'Tasks'; // the Roster pane has its own visible heading
     $('#home').hidden = false; $('#roster').hidden = pane !== 'roster'; $('main').hidden = false; $('#tools').hidden = true;
     $$('#ptabs a').forEach(a => a.dataset.pane === pane ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (pane === 'roster') renderRoster();
