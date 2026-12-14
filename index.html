@@ -31,7 +31,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --font:"Figtree","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --mono:"Geist Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
   --bg:#f5f7fa;--surface:#fff;--raised:#eceff4;
-  --line:rgb(17 24 39/.08);--line-2:rgb(17 24 39/.16);
+  --line:rgb(17 24 39/.08);--line-2:rgb(17 24 39/.16);--ctl:rgb(17 24 39/.5);
   --text:#111827;--text-2:#4b5565;--text-3:#626b7f;
   --brand:#171e52;
   --primary:#171e52;--primary-hover:#26307a;--on-primary:#fff;
@@ -45,7 +45,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;
-  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);
+  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);--ctl:rgb(238 240 245/.38);
   --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
   --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
@@ -55,7 +55,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;
-  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);
+  --line:rgb(238 240 245/.08);--line-2:rgb(238 240 245/.16);--ctl:rgb(238 240 245/.38);
   --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
   --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
@@ -66,7 +66,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 14px/20px var(--font);-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:400 14px/20px var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}
 ul,ol{list-style:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -118,16 +118,16 @@ h2{font:500 16px/24px var(--font)}
 .btn.sm{height:28px;padding:0 8px;font-size:13px}
 .btn[aria-pressed="true"]{background:var(--raised);color:var(--text)}
 .btn:disabled{opacity:.45;pointer-events:none}
-.icon-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-3);transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease)}
+.icon-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-3);transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .1s var(--ease)}
 .icon-btn:hover{background:var(--raised);color:var(--text)}
 .icon-btn[aria-pressed="true"]{color:var(--accent)}
-.field{width:100%;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text)}
+.field{width:100%;height:36px;padding:0 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--surface);color:var(--text)}
 .field:disabled{background:var(--raised);color:var(--text-2)}
 textarea.field{height:auto;padding:8px 12px;resize:vertical}
 .field:focus-visible{outline-offset:-1px;border-color:transparent}
 select.field{padding-right:8px}
 .lbl{display:block;margin-bottom:4px;font-size:13px;color:var(--text-2)}
-.chk{appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--line-2);border-radius:6px;background:var(--surface);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.chk{appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--ctl);border-radius:6px;background:var(--surface);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .chk:checked{background:var(--accent);border-color:var(--accent)}
 .chk:checked::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .chk:indeterminate{background:var(--accent);border-color:var(--accent)}
@@ -263,7 +263,8 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .task:hover{background:var(--raised)}
 .ttext{flex:1;min-width:0;overflow-wrap:anywhere}
 .task.done .ttext{color:var(--text-3);text-decoration:line-through}
-.task .icon-btn{opacity:0}
+
+.task .icon-btn{opacity:.8}
 .task:hover .icon-btn,.task:focus-within .icon-btn,.task .icon-btn[aria-pressed="true"]{opacity:1}
 @media (hover:none){.task .icon-btn{opacity:1}}
 .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
@@ -317,9 +318,9 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .names{display:flex;flex-wrap:wrap;gap:8px}
 
 /* dialogs */
-dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
 dialog::backdrop{background:rgb(7 8 13/.48)}
-.dlg{display:flex;flex-direction:column;gap:16px;padding:24px;max-height:calc(100vh - 34px);overflow:auto}
+.dlg{display:flex;flex-direction:column;gap:16px;padding:24px;max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);overflow:auto}
 .dlg h2{font-size:18px;line-height:24px}
 .dlg h3{font:500 14px/20px var(--font)}
 .dlg-foot{display:flex;justify-content:flex-end;gap:8px}
@@ -363,11 +364,11 @@ body.locked .bar,body.locked main,body.locked #tools,body.locked #storeWarn{disp
 .bar .sbox{flex:0 1 280px;min-width:144px}
 .brand,.tab{white-space:nowrap}
 .bar .sico{color:rgb(255 255 255/.72)}
-.bar .sbox input{height:36px;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.08);color:#fff;transition:background-color .15s var(--ease)}
+.bar .sbox input{height:36px;border-color:rgb(255 255 255/.4);background:rgb(255 255 255/.08);color:#fff;transition:background-color .15s var(--ease)}
 .bar .sbox input::placeholder{color:rgb(255 255 255/.72)}
 .bar .sbox input:hover,.bar .sbox input:focus{background:rgb(255 255 255/.14)}
 .bar .keycap{border-color:rgb(255 255 255/.24);color:rgb(255 255 255/.72)}
-.rpop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:flex;flex-direction:column;gap:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2);animation:rise .2s var(--ease)}
+.rpop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:flex;flex-direction:column;gap:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 88px);max-height:calc(100dvh - 88px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2);animation:rise .2s var(--ease)}
 .pop-foot{display:flex;justify-content:flex-end}
 .keys{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .key{height:28px;min-width:48px;padding:0 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:500 13px/16px var(--mono);transition:background-color .15s var(--ease),color .15s var(--ease)}
@@ -399,7 +400,7 @@ button.pc:hover{background:var(--raised)}
 .pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
 
 /* tools: each page of tools/ in its own tab */
-#tools iframe{display:block;width:100%;height:calc(100vh - 56px);border:0;background:var(--surface)}
+#tools iframe{display:block;width:100%;height:calc(100vh - 56px);height:calc(100dvh - 56px);border:0;background:var(--surface)}
 
 /* toasts */
 .toasts{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 48px)}
@@ -418,6 +419,18 @@ button.pc:hover{background:var(--raised)}
   .srow{grid-template-columns:40px minmax(0,1fr) 24px}.srow .swith{grid-column:2/4;grid-row:2}
   .toasts{left:16px;bottom:16px}
 }
+/* ----- Polish: controls you can hit, icons you can read, a press you can feel ----- */
+.icon-btn,.sync-chip,.clock,.brand{flex:none} /* a crowded band used to squeeze the lock and settings buttons to the width of their icon */
+.brand{min-height:36px}
+.icon-btn.on-bar{color:rgb(255 255 255/.8)} /* .icon-btn used to win over .on-bar: the icons were 2.9:1 on the navy band in the light theme */
+.icon-btn.on-bar:hover,.sync-chip:hover{background:rgb(255 255 255/.12);color:#fff}
+.link{min-height:24px}
+.chk{position:relative}
+.chk::before{content:"";position:absolute;inset:-5px} /* the box stays 18px, the part that answers a click is 25px */
+.rchip{height:24px;padding:0 8px;border-radius:12px}
+.icon-btn:active,.tab:active,.seg button:active{transform:scale(.95)}
+.link:active{opacity:.7}
+.seg button{transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}
 /* ----- Phone view (?phone): tasks, wake-up calls and the roster, one at a time, with a tab bar at the bottom. Nothing else is drawn. ----- */
 .ptabs,.phoneonly{display:none}
 .phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
@@ -437,15 +450,20 @@ button.pc:hover{background:var(--raised)}
 .ptabs .tbadge{position:absolute;top:2px;left:calc(50% + 8px)}
 /* big enough for a finger, and 16px so iOS does not zoom into a field */
 .phone :is(input,select,textarea),.phone :is(input,select,textarea).field{font-size:16px}
-.phone .field{height:44px}.phone .btn{height:44px;padding:0 16px}.phone .add .btn{width:44px;padding:0}.phone .btn.sm{height:40px}.phone .icon-btn{width:44px;height:44px}
+.phone .field{height:44px}.phone .btn{height:44px;padding:0 16px}.phone .add .btn{width:44px;padding:0}.phone .icon-btn{width:44px;height:44px}
 .phone .chk{width:24px;height:24px;border-radius:7px}.phone .task{min-height:52px}.phone .task .icon-btn{opacity:1}
 .phone .card{padding:16px}
-.phone .rctl{gap:12px}.phone .rctl select{min-width:0;flex:1}
+.phone .rctl{gap:8px 20px}.phone .rctl .who{flex:1 1 100%}.phone .rctl select{min-width:0;flex:1}.phone .card-foot .btn.ghost{margin-left:-16px}
 .phone .rgrid{display:flex;flex-direction:column;align-items:stretch;gap:16px}.phone #dayDetail{order:-1}.phone #roster{margin-top:8px}.phone #roster .page-head{margin:16px 0}.phone #roster .page-head h1{font-size:22px;line-height:28px}
 .phone #today .with{display:none}
 .phone dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.phone .dlg{padding:20px;max-height:calc(100dvh - 26px)}
 .phone .gate-card{padding:24px}
 .phone .when>div{min-width:0}.phone input[type=date],.phone input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+.phone body{font-size:16px;line-height:24px}.phone .lbl{font-size:14px}.phone .meta,.phone .rchip{font-size:13px}
+#setAlertBox{display:flex;flex-direction:column;gap:8px}
+.phone .brand{min-height:44px}.phone .sync-chip{height:44px;min-width:44px;justify-content:center}.phone .btn.sm{height:44px}
+.phone .seg button{height:44px;padding:0 16px}.phone .link{min-height:44px}.phone .opt{min-height:44px}.phone .chk::before{inset:-12px}
+.phone .ptabs a{transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}.phone .ptabs a:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2314,7 +2332,7 @@ function fillCloud() {
   $('#setPersonBox').hidden = !INB.ok; $('#setPerson').value = INB.names[sess?.uid] || '';
   const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
   $('#setAlertBox').hidden = !(INB.ok || CAL.ok); $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
-  $('#alertNote').textContent = perm === 'denied' ? 'Chrome is blocking pop-ups for Shift Desk. Click the padlock next to the address and allow Notifications.' : perm === 'unsupported' ? 'This browser cannot show pop-ups. The sound and the count still work.'
+  $('#alertNote').textContent = perm === 'denied' ? (PHONE ? 'Pop-ups are turned off for Shift Desk. In the iPhone Settings app, open Notifications, then Shift Desk, and allow them.' : 'Chrome is blocking pop-ups for Shift Desk. Click the padlock next to the address and allow Notifications.') : perm === 'unsupported' ? 'This browser cannot show pop-ups. The sound and the count still work.'
     : 'A pop-up shows when Shift Desk is in the background. A note pop-up names who sent it and never shows what it says. A call or taxi pop-up shows the room number or block code.';
   $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
 }
