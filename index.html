@@ -198,12 +198,6 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .rflags ul{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
 .rflag{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:4px 4px 4px 12px;border-radius:8px;background:var(--raised)}
 .rflag-main{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pc{position:relative}
-.pc.flag:not(.on){background:var(--raised);border-color:var(--text-3)}
-.pflags{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px;color:var(--text-2);line-height:0}
-.pc.on .pflags{color:inherit}
-.plan-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px}
-.plan-key span{display:inline-flex;align-items:center;gap:6px}
 .seg button{position:relative}
 .seg button.flag::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .bdrop{position:fixed;z-index:40;height:3px;border-radius:2px;background:var(--accent);pointer-events:none}
@@ -402,17 +396,60 @@ body.locked .bar,body.locked main,body.locked #tools,body.locked #storeWarn{disp
 button.chip{cursor:pointer;transition:background-color .15s var(--ease)}
 button.chip:hover{background:var(--raised)}
 button.chip.hi:hover{background:rgb(46 80 200/.16)}
-.rfind{display:flex;flex-direction:column;gap:12px;max-width:520px;margin-bottom:24px}
+/* rooms: the whole building on one page */
+.rfind{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.rfind .sbox{max-width:520px}
 .rfind .field{height:40px}
 .rfind .sico{top:12px}
+.rfilters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fchip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--text);font-size:13px;line-height:16px;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.fchip .ico{color:var(--text-2)}
+.fchip:hover{background:var(--raised)}
+.fchip[aria-pressed="true"]{border-color:transparent;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.fchip[aria-pressed="true"] .ico{color:inherit}
+.fchip .n{font:600 12px/16px var(--mono);font-variant-numeric:tabular-nums}
+.rrow{display:flex;align-items:center;min-height:32px}
+.rkeys{display:flex;align-items:center;gap:12px;min-width:0}
+.rkeys[hidden]{display:none}
+.rkeys>.meta{white-space:nowrap}
+.rkeys .keys{flex-wrap:nowrap;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
+.rkeys .key{flex:none}
+#rooms .sec-head{position:sticky;top:var(--barh);z-index:4;margin:0 0 8px;padding:8px 0;background:var(--bg)}
+.rjump{display:flex;align-items:center;gap:12px}
 .plan-wrap{overflow-x:auto}
-.plan-cap{display:flex;justify-content:space-between;min-width:640px;margin-bottom:8px}
-.plan{display:grid;grid-template-columns:repeat(14,minmax(40px,1fr));grid-template-rows:repeat(2,56px);gap:4px;min-width:640px}
-.pc{display:grid;place-items:center;min-width:0;padding:0;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;transition:background-color .15s var(--ease),color .15s var(--ease)}
-button.pc:hover{background:var(--raised)}
-.pc.x{border-color:transparent;background:var(--raised);color:var(--text-3);font:400 12px/16px var(--font);text-align:center}
+.bldg{min-width:580px}
+.plan-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-bottom:12px}
+.plan-key::before{content:"Waiting on a room:"}
+.plan-key span{display:inline-flex;align-items:center;gap:6px}
+.plan-cap{display:flex;justify-content:space-between;margin:0 0 8px 52px}
+.floors{display:flex;flex-direction:column;gap:8px}
+.floor{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;scroll-margin-top:32px}
+.fnum{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;color:var(--text-3);font:500 15px/16px var(--mono);font-variant-numeric:tabular-nums;transition:color .15s var(--ease),background-color .3s var(--ease)}
+.floor:hover .fnum{color:var(--text)}
+.floor.sel .fnum{color:var(--accent)}
+.floor.look .fnum{background:var(--accent-soft);color:var(--accent)}
+.fwait{min-width:20px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:600 12px/16px var(--mono);text-align:center}
+.plan{display:grid;grid-template-columns:repeat(14,minmax(34px,1fr));grid-template-rows:repeat(2,40px);gap:4px}
+.pc{position:relative;display:grid;place-items:center;min-width:0;padding:0;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text-2);font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;scroll-margin-top:32px;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+button.pc{cursor:pointer}
+button.pc:hover{border-color:var(--text-3);background:var(--raised);color:var(--text)}
+.pc.x{border:1px dashed var(--line-2);background:transparent;color:var(--text-3);font:400 11px/13px var(--font);text-align:center}
+.pc.flag{padding-bottom:12px}
+.pc.flag:not(.on){background:var(--accent-soft);border-color:var(--text-2);color:var(--text)}
+.pflags{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px;color:var(--accent);line-height:0}
+.pc.hit:not(.on){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.pc.dim:not(.on){border-color:var(--line);background:transparent;color:var(--text-3)}
+button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
+.floors.filtering .pc.x{border-color:var(--line)}
+.pc.hit .pflags,.pc.dim .pflags,.pc.on .pflags{color:inherit}
 .pc.on,button.pc.on:hover{border-color:transparent;background:var(--accent);color:var(--on-accent)}
 .pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
+.rtip{position:fixed;z-index:30;max-width:280px;padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--raised);box-shadow:var(--sh-1);font-size:13px;line-height:16px;pointer-events:none}
+.rtip>*{display:block}
+.rtip strong{font-weight:500}
+.rtip span{color:var(--text-2)}
+@media (max-width:1040px){#rooms .col-side{order:-1}} /* one column: the room card sits above the tall building */
+@media (min-width:1041px){#rooms .col-side{position:sticky;top:calc(var(--barh) + 16px);max-height:calc(100vh - var(--barh) - 32px);max-height:calc(100dvh - var(--barh) - 32px);margin:-4px;padding:4px;overflow-y:auto}}
 
 /* tools: each page of tools/ in its own tab */
 #tools iframe{display:block;width:100%;height:calc(100vh - var(--barh));height:calc(100dvh - var(--barh));border:0;background:var(--surface)}
@@ -635,12 +672,13 @@ button.pc:hover{background:var(--raised)}
     <div class="rfind">
       <div class="sbox"><span class="sico" data-ico="search"></span>
         <input class="field" id="rq2" type="text" aria-label="Find a room by number or feature" placeholder="Room number, or a feature like river view" autocomplete="off" spellcheck="false"></div>
-      <div id="rKeys" hidden></div>
-      <p id="rNone" class="muted" hidden></p>
+      <div class="rfilters" id="rFilters" role="group" aria-label="Show rooms that have"></div>
+      <div class="rrow"><p class="meta" id="rIdle">Tap a feature, or type a number, to light up rooms on every floor</p><div class="rkeys" id="rKeys" hidden></div><p id="rNone" class="muted" hidden></p></div>
     </div>
+    <p class="sr-only" id="rHint">Arrow keys move between rooms. Enter opens a room.</p>
     <div class="grid">
       <div class="col-main">
-        <div class="sec-head"><h2>Floor plan</h2><div class="seg" id="floorSeg" role="group" aria-label="Floor"></div></div>
+        <div class="sec-head"><h2>Floor plan</h2><div class="rjump"><span class="meta">Go to floor</span><div class="seg" id="floorSeg" role="group" aria-label="Floor"></div></div></div>
         <div class="card" id="planBox"></div>
       </div>
       <aside class="col-side" id="roomSide" aria-label="Room details"></aside>
@@ -830,6 +868,7 @@ button.pc:hover{background:var(--raised)}
 
 <div id="bdrop" class="bdrop" hidden></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div class="rtip" id="rtip" hidden aria-hidden="true"></div>
 
 <script src="cloud-config.js"></script>
 <script src="rooms-data.js"></script>
@@ -2410,10 +2449,10 @@ function cloudBoot() {
 const RD = window.ROOMS_DATA && Array.isArray(window.ROOMS_DATA.rooms) ? window.ROOMS_DATA : null; // from rooms-data.js. Without it the room search stays hidden
 const roomNo = new Map((RD?.rooms || []).map(r => [r.r, r]));
 const found = q => findRooms(RD.rooms, RD.typeLabels || {}, q);
-let rSel = '', rFloor = 1, rQ = '', pQ = '', pSel = ''; // the room open on the Rooms tab, the floor shown and the search text, then the same for the popover under the top search
+let rSel = '', rFloor = 0, rQ = '', pQ = '', pSel = ''; // the room open on the Rooms tab, the floor marked on the floor buttons (0: none) and the search text, then the same for the popover under the top search
 const setSel = no => { rSel = no; const r = roomNo.get(no); if (r) rFloor = floorOf(r); }; // opening a room shows its floor
 const keysRow = (list, cur, pick, max) => h('div', {class: 'keys'},
-  list.slice(0, max).map(r => h('button', {class: 'key', type: 'button', 'aria-pressed': String(r.r === cur), onclick: () => pick(r.r)}, r.r)),
+  list.slice(0, max).map(r => h('button', {class: 'key', type: 'button', 'data-fk': 'k' + r.r, 'aria-pressed': String(r.r === cur), onclick: () => pick(r.r)}, r.r)),
   list.length > max && h('span', {class: 'meta'}, `+${list.length - max} more`));
 // Everything waiting on a room: your open tasks and handover notes with that room, and every wake-up call and taxi booked for it. A block code is not a room, so a group call is left out.
 function roomItems() {
@@ -2433,9 +2472,10 @@ function flagRow(i) {
 }
 const roomFlagsBox = no => { const mine = roomItems().filter(i => i.room === no).sort((a, b) => (a.c ? Date.parse(a.c.due) : Infinity) - (b.c ? Date.parse(b.c.due) : Infinity));
   return mine.length ? h('section', {class: 'rflags', 'aria-label': `Waiting on room ${no}`}, h('h3', {}, 'Waiting on this room'), h('ul', {}, mine.map(flagRow))) : null; };
-function openRoom(no) { setSel(no); rQ = ''; $('#rq2').value = ''; closePop(); if (location.hash === '#rooms') route(); else location.hash = '#rooms'; }
+let rShow = false; // set when a room is opened from elsewhere, so the plan scrolls to it
+function openRoom(no) { setSel(no); rQ = ''; rWait = false; $('#rq2').value = ''; rShow = true; closePop(); if (location.hash === '#rooms') route(); else location.hash = '#rooms'; }
 function roomsRefresh() { if (!RD || locked) return; if (!$('#rooms').hidden) renderRooms(); if (!$('#rpop').hidden) drawPop(); }
-function roomsBlank() { $('#planBox').replaceChildren(); $('#roomSide').replaceChildren(); $('#rpop').hidden = true; } // what is waiting on a room does not stay on a locked screen
+function roomsBlank() { for (const id of ['#planBox', '#roomSide', '#rFilters', '#floorSeg']) $(id).replaceChildren(); $('#rpop').hidden = true; $('#rtip').hidden = true; } // what is waiting on a room does not stay on a locked screen
 const roomCard = (r, pick) => h('article', {class: 'rcard', 'aria-label': `Room ${r.r}`},
   h('div', {class: 'rhead'}, h('div', {class: 'rnum'}, r.r), h('div', {}, h('p', {class: 'rtype'}, RD.typeLabels?.[r.t] || r.t), h('p', {class: 'meta'}, r.t))),
   roomFlagsBox(r.r),
@@ -2473,40 +2513,101 @@ addEventListener('keydown', e => { // "/" jumps to the search, like most sites
 
 // Rooms tab: search, floor plan, card.
 const floors = RD ? [...new Set(RD.rooms.map(floorOf))].filter(Boolean).sort((a, b) => a - b) : [];
-function pickRoom(no) { setSel(no); renderRooms(); }
-function planView(fl, room, tally) {
+const smooth = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+const showSel = () => $('#planBox .pc.on')?.scrollIntoView({block: 'nearest', behavior: smooth()}); // bring the open room into view
+function pickRoom(no) { setSel(no); renderRooms(); showSel(); }
+let rWait = false, rTally = new Map(); // only the rooms with something waiting, and what is waiting on each room
+// A word chip adds or removes its word in the search box, so the box and the chips always agree. shortcut: a chip is one word that findRooms looks for.
+const RFILT = [['Waiting', 'alarm-clock'], ['River view', 'waves', 'river'], ['Corner', 'maximize-2', 'corner'], ['Jacuzzi', 'droplets', 'jacuzzi'], ['Walk-in shower', 'shower-head', 'walk-in'],
+  ['Connecting', 'link', 'connecting'], ['Accessible', 'accessibility', 'accessible'], ['King bed', 'bed-double', 'king'], ['Split beds', 'split', 'split'], ['Suites', 'scaling', 'suite']];
+const qWords = () => rQ.toLowerCase().split(/\s+/).filter(w => w && !/^\d+$/.test(w)); // a room number and a feature do not mix
+const matchList = tally => { const q = rQ.trim(); if (!q && !rWait) return null; const l = q ? found(q) : RD.rooms; return rWait ? l.filter(r => tally.has(r.r)) : l; }; // null: nothing is filtered
+function filterChanged() { // the first match opens straight away
+  const list = matchList(tallyRooms(roomItems()));
+  if (list && !list.some(r => r.r === rSel)) setSel(list[0]?.r || '');
+  renderRooms();
+  if (list && !$$('#planBox .pc.hit').some(b => { const r = b.getBoundingClientRect(); return r.bottom > 120 && r.top < innerHeight; })) showSel(); // scroll only when no match is on screen
+}
+function toggleWord(w) { const ws = qWords(); rQ = (ws.includes(w) ? ws.filter(x => x !== w) : [...ws, w]).join(' '); $('#rq2').value = rQ; filterChanged(); }
+function clearFilters() { rQ = ''; rWait = false; $('#rq2').value = ''; renderRooms(); }
+function goFloor(f) {
+  rFloor = f; renderRooms();
+  const el = $(`#planBox .floor[data-f="${f}"]`); if (!el) return;
+  el.scrollIntoView({block: 'start', behavior: smooth()}); el.classList.add('look'); setTimeout(() => el.classList.remove('look'), 1600); // a soft mark shows where you landed
+}
+const waitText = t => Object.keys(FLAG).filter(k => t?.[k]).map(k => FLAG[k].toLowerCase() + (t[k] > 1 ? ` (${t[k]})` : '')).join(', ');
+function floorView(fl, room, tally, hit) {
   const on = new Map(RD.rooms.filter(r => floorOf(r) === fl).map(r => [+r.r - fl * 100, r]));
-  return h('div', {class: 'plan-wrap'},
-    h('div', {class: 'plan-cap meta'}, h('span', {}, 'City end'), h('span', {}, 'Hill Street'), h('span', {}, 'River end')),
-    h('div', {class: 'plan', role: 'group', 'aria-label': `Floor ${fl} plan`}, planCells(fl, new Set(on.keys())).map(c => {
+  const waiting = [...on.values()].filter(r => tally.has(r.r)).length;
+  return h('div', {class: 'floor' + (room && floorOf(room) === fl ? ' sel' : ''), 'data-f': String(fl), role: 'group', 'aria-label': `Floor ${fl}${waiting ? `, ${waiting} with something waiting` : ''}`},
+    h('div', {class: 'fnum', 'aria-hidden': 'true'}, String(fl), waiting > 0 && h('span', {class: 'fwait'}, String(waiting))),
+    h('div', {class: 'plan'}, planCells(fl, new Set(on.keys())).map(c => {
       const at = `grid-column:${c.col}/span ${c.cs};grid-row:${c.row}/span ${c.rs}`;
       if (c.label) return h('span', {class: 'pc x', style: at}, c.label);
-      const r = on.get(c.k);
-      const t = tally.get(r.r), kinds = t ? Object.keys(FLAG).filter(k => t[k]) : [], what = kinds.map(k => FLAG[k].toLowerCase() + (t[k] > 1 ? ` (${t[k]})` : '')).join(', ');
-      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : '') + (kinds.length ? ' flag' : ''), type: 'button', style: at, title: `Room ${r.r}${what ? ': ' + what : ''}`,
+      const r = on.get(c.k), t = tally.get(r.r), kinds = t ? Object.keys(FLAG).filter(k => t[k]) : [], what = waitText(t);
+      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : '') + (kinds.length ? ' flag' : '') + (hit ? (hit.has(r.r) ? ' hit' : ' dim') : ''), type: 'button', style: at, tabindex: '-1', 'data-r': r.r, 'data-fk': 'c' + r.r,
         'aria-label': `Room ${r.r}${what ? ': ' + what : ''}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r, kinds.length > 0 && h('span', {class: 'pflags', 'aria-hidden': 'true'}, kinds.map(k => ico(FLAG_ICON[k], kinds.length > 3 ? 10 : 12))));
-    })),
-    h('div', {class: 'plan-key meta'}, Object.keys(FLAG).map(k => h('span', {}, ico(FLAG_ICON[k], 12), FLAG[k]))));
+    })));
+}
+function buildingView(room, tally, hit) { // every floor, the top one first, like the building
+  const bl = h('div', {class: 'bldg'},
+    h('div', {class: 'plan-key meta'}, Object.keys(FLAG).map(k => h('span', {}, ico(FLAG_ICON[k], 12), FLAG[k]))),
+    h('div', {class: 'plan-cap meta'}, h('span', {}, 'City end'), h('span', {}, 'Hill Street'), h('span', {}, 'River end')),
+    h('div', {class: 'floors' + (hit ? ' filtering' : ''), role: 'group', 'aria-label': 'Rooms by floor', 'aria-describedby': 'rHint'}, [...floors].reverse().map(f => floorView(f, room, tally, hit))));
+  (bl.querySelector('.pc.on') || bl.querySelector('button.pc'))?.setAttribute('tabindex', '0'); // one stop for Tab, the arrow keys do the rest
+  return h('div', {class: 'plan-wrap'}, bl);
 }
 function renderRooms() {
   if (!RD) return;
-  const list = found(rQ), q = rQ.trim();
-  const tally = tallyRooms(roomItems());
+  const fk = document.activeElement?.closest?.('#rooms [data-fk]')?.dataset.fk; // what the keyboard is on, put back after the redraw
+  const q = rQ.trim(), tally = rTally = tallyRooms(roomItems()), list = matchList(tally), hit = list && new Set(list.map(r => r.r));
+  $('#rtip').hidden = true;
   $('#roomsSub').textContent = `${RD.rooms.length} rooms on ${floors.length} floors${tally.size ? ` · ${tally.size} with something waiting` : ''}`;
-  $('#rKeys').replaceChildren(...(list.length > 1 ? [keysRow(list, rSel, pickRoom, 60)] : [])); $('#rKeys').hidden = list.length < 2; // one match needs no row of keys
-  $('#rNone').hidden = !q || !!list.length; $('#rNone').textContent = `No room matches “${q}”`;
+  const words = qWords();
+  $('#rFilters').replaceChildren(...RFILT.map(([label, icon, word]) => {
+    const on = word ? words.includes(word) : rWait;
+    return h('button', {class: 'fchip', type: 'button', 'data-fk': 'w' + label, 'aria-pressed': String(on), onclick: word ? () => toggleWord(word) : () => { rWait = !rWait; filterChanged(); }}, ico(icon), label, !word && tally.size > 0 && h('span', {class: 'n'}, String(tally.size)));
+  }), ...(list ? [h('button', {class: 'btn ghost sm', type: 'button', onclick: clearFilters}, ico('x', 14), 'Clear')] : []));
+  $('#rIdle').hidden = !!list;
+  $('#rKeys').replaceChildren(...(list?.length ? [h('span', {class: 'meta'}, `${list.length} ${list.length === 1 ? 'room matches' : 'rooms match'}`), list.length > 1 && keysRow(list, rSel, pickRoom, 24)].filter(Boolean) : [])); $('#rKeys').hidden = !list?.length;
+  $('#rNone').hidden = !list || !!list.length; $('#rNone').textContent = !q ? 'Nothing is waiting on a room' : `No ${rWait ? 'waiting ' : ''}room matches “${q}”`;
   const room = roomNo.get(rSel);
   const flagged = new Set([...tally.keys()].map(no => floorOf(roomNo.get(no) || {}))); // a dot on a floor that has a room waiting
-  $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', class: flagged.has(f) ? 'flag' : null, 'aria-pressed': String(f === rFloor), 'aria-label': `Floor ${f}${flagged.has(f) ? ', something is waiting' : ''}`, onclick: () => { rFloor = f; renderRooms(); }}, String(f))));
-  $('#planBox').replaceChildren(planView(rFloor, room, tally));
+  $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', class: flagged.has(f) ? 'flag' : null, 'data-fk': 'f' + f, 'aria-pressed': String(f === rFloor), 'aria-label': `Floor ${f}${flagged.has(f) ? ', something is waiting' : ''}`, onclick: () => goFloor(f)}, String(f))));
+  $('#planBox').replaceChildren(buildingView(room, tally, hit));
   $('#roomSide').replaceChildren(room ? h('section', {class: 'card'}, roomCard(room, pickRoom))
-    : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Type a room number or a feature such as river view, or tap a room on the plan.')));
+    : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Tap a room in the building, or type a number or a feature such as river view.')));
+  if (fk) $(`#rooms [data-fk="${fk}"]`)?.focus({preventScroll: true});
 }
-$('#rq2').addEventListener('input', e => {
-  rQ = e.target.value;
-  const list = found(rQ);
-  if (rQ.trim() && !list.some(r => r.r === rSel)) setSel(list[0]?.r || ''); // the first match opens straight away
-  renderRooms();
+$('#rq2').addEventListener('input', e => { rQ = e.target.value; filterChanged(); });
+$('#rq2').addEventListener('keydown', e => { if (e.key === 'Escape' && (rQ || rWait)) { e.preventDefault(); clearFilters(); } });
+// Move over a room to see what it is; the arrow keys walk the plan.
+const planBox = $('#planBox'), tip = $('#rtip');
+const hideTip = () => { tip.hidden = true; };
+function showTip(b) {
+  const r = roomNo.get(b.dataset.r); if (!r) return hideTip();
+  const what = waitText(rTally.get(r.r));
+  tip.replaceChildren(h('strong', {}, `${r.r} · ${RD.typeLabels?.[r.t] || r.t}`), h('span', {}, [r.bed, ...chipsOf(r).filter(c => c[2]).map(c => c[0])].join(' · ')), what && h('span', {}, what[0].toUpperCase() + what.slice(1)));
+  tip.hidden = false;
+  const c = b.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, c.left + c.width / 2 - w / 2)) + 'px';
+  tip.style.top = (c.top - ht - 8 < 64 ? c.bottom + 8 : c.top - ht - 8) + 'px';
+}
+planBox.addEventListener('pointerover', e => { const b = e.pointerType === 'mouse' && e.target.closest?.('button.pc'); b ? showTip(b) : hideTip(); });
+planBox.addEventListener('pointerleave', hideTip);
+planBox.addEventListener('focusin', e => { const b = e.target.closest?.('button.pc'); if (b?.matches(':focus-visible')) showTip(b); });
+planBox.addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, {passive: true});
+planBox.addEventListener('keydown', e => {
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key], cur = e.target.closest?.('button.pc');
+  if (!d || !cur || e.altKey || e.ctrlKey || e.metaKey) return;
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best, near = Infinity;
+  for (const b of $$('button.pc', planBox)) { // the nearest room in that direction, in the same row or column
+    if (b === cur) continue;
+    const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - ax, dy = r.top + r.height / 2 - ay, along = dx * d[0] + dy * d[1], across = Math.abs(dx * d[1] - dy * d[0]);
+    if (along > 4 && across < (d[0] ? a.height : a.width) / 2 && along < near) { near = along; best = b; }
+  }
+  if (best) { e.preventDefault(); cur.tabIndex = -1; best.tabIndex = 0; best.focus(); }
 });
 if (RD) { $('#tabRooms').hidden = false; $('#rsearch').hidden = false; }
 
@@ -2580,7 +2681,7 @@ function route() {
   if (t === 'home' && boardStale()) layoutBoard();
   $$('.tab').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'roster') renderRoster();
-  if (t === 'rooms') renderRooms();
+  if (t === 'rooms') { renderRooms(); if (rShow) showSel(); rShow = false; }
 }
 function renderHead() {
   const me = myRow(), now = new Date(), sub = $('#dateSub');
