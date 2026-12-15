@@ -36,6 +36,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --brand:#171e52;
   --primary:#171e52;--primary-hover:#26307a;--on-primary:#fff;
   --accent:#2e50c8;--on-accent:#fff;--accent-soft:rgb(46 80 200/.08);
+  --k-wake:#b45309;--k-wake-soft:rgb(217 119 6/.14);--k-taxi:#047857;--k-taxi-soft:rgb(4 120 87/.12);--k-task:#2e50c8;--k-task-soft:rgb(46 80 200/.12);--k-note:#be185d;--k-note-soft:rgb(190 24 93/.10);
   --now:#ef9b0c;
   --warn-bg:#fff7e6;--warn-line:#f0d9a8;--warn-text:#7a4b00;
   --toast-bg:#111827;--toast-fg:#f5f7fa;
@@ -50,6 +51,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
   --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
+  --k-wake:#fbbf24;--k-wake-soft:rgb(251 191 36/.16);--k-taxi:#34d399;--k-taxi-soft:rgb(52 211 153/.15);--k-task:#8da4ff;--k-task-soft:rgb(141 164 255/.16);--k-note:#f472b6;--k-note-soft:rgb(244 114 182/.16);
   --warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;
   --toast-bg:#eef0f5;--toast-fg:#0b0d14;
   --sh-1:inset 0 1px 0 rgb(255 255 255/.045);--sh-2:0 8px 24px rgb(0 0 0/.4);
@@ -60,6 +62,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --text:#eef0f5;--text-2:#a3a9b8;--text-3:#8a92a6;
   --primary:#eef0f5;--primary-hover:#fff;--on-primary:#0b0d14;
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
+  --k-wake:#fbbf24;--k-wake-soft:rgb(251 191 36/.16);--k-taxi:#34d399;--k-taxi-soft:rgb(52 211 153/.15);--k-task:#8da4ff;--k-task-soft:rgb(141 164 255/.16);--k-note:#f472b6;--k-note-soft:rgb(244 114 182/.16);
   --warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;
   --toast-bg:#eef0f5;--toast-fg:#0b0d14;
   --sh-1:inset 0 1px 0 rgb(255 255 255/.045);--sh-2:0 8px 24px rgb(0 0 0/.4);
@@ -415,35 +418,49 @@ button.chip.hi:hover{background:rgb(46 80 200/.16)}
 .rkeys .keys{flex-wrap:nowrap;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
 .rkeys .key{flex:none}
 #rooms .sec-head{position:sticky;top:var(--barh);z-index:4;margin:0 0 8px;padding:8px 0;background:var(--bg)}
-.rjump{display:flex;align-items:center;gap:12px}
+.rjump{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.lift{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:56px;height:28px;padding:0 8px;border-radius:8px;background:#0b0d14;box-shadow:inset 0 0 0 1px rgb(238 240 245/.16);color:var(--now);font:500 15px/16px var(--mono);font-variant-numeric:tabular-nums}
+.lift .ico{width:14px;height:14px}
+.k-wake{color:var(--k-wake)}.k-taxi{color:var(--k-taxi)}.k-task{color:var(--k-task)}.k-note{color:var(--k-note)}
+.f-wake{--fk:var(--k-wake);--fk-soft:var(--k-wake-soft)}.f-taxi{--fk:var(--k-taxi);--fk-soft:var(--k-taxi-soft)}.f-task{--fk:var(--k-task);--fk-soft:var(--k-task-soft)}.f-note{--fk:var(--k-note);--fk-soft:var(--k-note-soft)}
 .plan-wrap{overflow-x:auto}
-.bldg{min-width:580px}
+.bldg{min-width:600px}
 .plan-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-bottom:12px}
 .plan-key::before{content:"Waiting on a room:"}
 .plan-key span{display:inline-flex;align-items:center;gap:6px}
-.plan-cap{display:flex;justify-content:space-between;margin:0 0 8px 52px}
-.floors{display:flex;flex-direction:column;gap:8px}
+.plan-cap{display:flex;justify-content:space-between;margin:0 0 8px 64px}
+.floors{position:relative;display:flex;flex-direction:column;gap:10px;padding-left:12px}
+.shaft,.car{position:absolute;left:0;top:0;width:4px;border-radius:2px}
+.shaft{bottom:0;background:var(--line)}
+.car{background:var(--accent);will-change:transform}
 .floor{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;scroll-margin-top:32px}
-.fnum{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;color:var(--text-3);font:500 15px/16px var(--mono);font-variant-numeric:tabular-nums;transition:color .15s var(--ease),background-color .3s var(--ease)}
+.fnum{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;color:var(--text-3);font:500 15px/16px var(--mono);font-variant-numeric:tabular-nums;transition:color .15s var(--ease)}
 .floor:hover .fnum{color:var(--text)}
 .floor.sel .fnum{color:var(--accent)}
-.floor.look .fnum{background:var(--accent-soft);color:var(--accent)}
-.fwait{min-width:20px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:600 12px/16px var(--mono);text-align:center}
-.plan{display:grid;grid-template-columns:repeat(14,minmax(34px,1fr));grid-template-rows:repeat(2,40px);gap:4px}
-.pc{position:relative;display:grid;place-items:center;min-width:0;padding:0;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text-2);font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;scroll-margin-top:32px;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.fwait{min-width:20px;height:16px;padding:0 4px;border-radius:8px;background:var(--fk-soft,var(--accent-soft));color:var(--text);font:600 12px/16px var(--mono);text-align:center}
+.plan{display:grid;grid-template-columns:repeat(14,minmax(34px,1fr));grid-template-rows:repeat(2,40px);gap:4px;padding:4px;border-radius:12px;background:var(--raised)}
+.pc{position:relative;display:grid;place-items:center;min-width:0;padding:0;border:1px solid transparent;border-radius:8px;background:var(--surface);color:var(--text-2);font:500 13px/16px var(--mono);font-variant-numeric:tabular-nums;scroll-margin-top:32px;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
 button.pc{cursor:pointer}
-button.pc:hover{border-color:var(--text-3);background:var(--raised);color:var(--text)}
-.pc.x{border:1px dashed var(--line-2);background:transparent;color:var(--text-3);font:400 11px/13px var(--font);text-align:center}
+button.pc:hover{border-color:var(--text-3);color:var(--text)}
+.pc.x{border:0;background:var(--line);color:var(--text-2);font:400 11px/13px var(--font);text-align:center}
 .pc.flag{padding-bottom:12px}
-.pc.flag:not(.on){background:var(--accent-soft);border-color:var(--text-2);color:var(--text)}
-.pflags{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px;color:var(--accent);line-height:0}
-.pc.hit:not(.on){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
-.pc.dim:not(.on){border-color:var(--line);background:transparent;color:var(--text-3)}
+.pc.flag:not(.on){border-color:var(--fk);background:var(--fk-soft);color:var(--text)}
+.pflags{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:1px;line-height:0}
+.pc.hit:not(.on){box-shadow:inset 0 0 0 2px var(--text);color:var(--text)}
+.pc.dim:not(.on){border-color:transparent;background:transparent;color:var(--text-3)}
 button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
-.floors.filtering .pc.x{border-color:var(--line)}
-.pc.hit .pflags,.pc.dim .pflags,.pc.on .pflags{color:inherit}
+.pc.dim .pflags svg,.pc.on .pflags svg{color:inherit}
 .pc.on,button.pc.on:hover{border-color:transparent;background:var(--accent);color:var(--on-accent)}
 .pc.pair{box-shadow:inset 0 0 0 2px var(--accent)}
+.wcard h3{margin-bottom:8px;font:500 13px/16px var(--font);color:var(--text-2)}
+.wlist{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.wrow{display:grid;grid-template-columns:32px 44px minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px 4px 4px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background-color .15s var(--ease)}
+.wrow:hover{background:var(--raised)}
+.wrow[aria-pressed="true"]{background:var(--accent-soft)}
+.wico{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--fk-soft);color:var(--fk)}
+.wroom{font:500 15px/16px var(--mono);font-variant-numeric:tabular-nums}
+.wmain,.wrow .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wmore{margin-top:4px}
 .rtip{position:fixed;z-index:30;max-width:280px;padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--raised);box-shadow:var(--sh-1);font-size:13px;line-height:16px;pointer-events:none}
 .rtip>*{display:block}
 .rtip strong{font-weight:500}
@@ -678,7 +695,7 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
     <p class="sr-only" id="rHint">Arrow keys move between rooms. Enter opens a room.</p>
     <div class="grid">
       <div class="col-main">
-        <div class="sec-head"><h2>Floor plan</h2><div class="rjump"><span class="meta">Go to floor</span><div class="seg" id="floorSeg" role="group" aria-label="Floor"></div></div></div>
+        <div class="sec-head"><h2>Floor plan</h2><div class="rjump"><div class="lift" id="rLift" aria-hidden="true"><span class="lu" data-ico="chevron-up" data-size="14" hidden></span><span class="ld" data-ico="chevron-down" data-size="14" hidden></span><span class="ln">–</span></div><span class="meta">Go to floor</span><div class="seg" id="floorSeg" role="group" aria-label="Floor"></div></div></div>
         <div class="card" id="planBox"></div>
       </div>
       <aside class="col-side" id="roomSide" aria-label="Room details"></aside>
@@ -2463,11 +2480,12 @@ function roomItems() {
     ...CAL.rows.filter(c => !c.grp && cleanRoom(c.code) && liveCall(c)).map(c => ({kind: c.kind, room: cleanRoom(c.code), text: '', c}))];
 }
 const FLAG_ICON = {wake: 'alarm-clock', taxi: 'car-taxi-front', task: 'clipboard-list', note: 'notebook-pen'};
+const kico = (k, size) => { const i = ico(FLAG_ICON[k], size); i.classList.add('k-' + k); return i; }; // the icon in its own colour: wake-up amber, taxi green, task blue, handover pink
 function flagRow(i) {
   const c = i.c, due = c && Date.parse(c.due), by = c && INB.names[c.by];
   const act = c ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for room ${i.room} done`, onclick: () => finishCall(c)}, ico('check'), 'Done')
     : i.kind === 'task' ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark task ${i.text} done`, onclick: () => { i.t.doneOn = dayKey(); save(); renderTasks(); }}, ico('check'), 'Done') : null;
-  return h('li', {class: 'rflag'}, h('span', {class: 'call-ico'}, ico(FLAG_ICON[i.kind], 18)),
+  return h('li', {class: 'rflag'}, h('span', {class: 'call-ico k-' + i.kind}, ico(FLAG_ICON[i.kind], 18)),
     h('div', {}, h('div', {class: 'rflag-main'}, c ? `${CALL[c.kind]}, ${whenText(due)}` : i.text), h('div', {class: 'meta'}, [c ? null : FLAG[i.kind], i.from && `from ${i.from}`, c && c.note, by && `added by ${by}`].filter(Boolean).join(' · '))), act);
 }
 const roomFlagsBox = no => { const mine = roomItems().filter(i => i.room === no).sort((a, b) => (a.c ? Date.parse(a.c.due) : Infinity) - (b.c ? Date.parse(b.c.due) : Infinity));
@@ -2514,7 +2532,45 @@ addEventListener('keydown', e => { // "/" jumps to the search, like most sites
 // Rooms tab: search, floor plan, card.
 const floors = RD ? [...new Set(RD.rooms.map(floorOf))].filter(Boolean).sort((a, b) => a - b) : [];
 const smooth = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
-const showSel = () => $('#planBox .pc.on')?.scrollIntoView({block: 'nearest', behavior: smooth()}); // bring the open room into view
+const kindsOf = t => t ? Object.keys(FLAG).filter(k => t[k]) : []; // the kinds waiting on a room, most urgent first
+// The lift: a car on a shaft beside the floors and a display that counts the floors as it passes them. A ride takes the page along.
+const car = h('div', {class: 'car', 'aria-hidden': 'true', hidden: true}), shaft = h('div', {class: 'shaft', 'aria-hidden': 'true'});
+let carF = 0, carY = 0, liftRaf = 0, liftEnd = 0; // the floor the car is at (a fraction mid-ride), its place on the page, the ride running now, where it is headed
+const floorEl = f => $(`#planBox .floor[data-f="${f}"]`);
+const holdY = () => { const e = $('#rooms .sec-head'); return parseFloat(getComputedStyle(e).top) + e.offsetHeight + 8; }; // where a floor lands: just under the floor buttons, even before they stick
+function liftShow(f, dir, moving) { const L = $('#rLift'); $('.ln', L).textContent = f ? String(Math.round(f)) : '–'; $('.lu', L).hidden = dir <= 0; $('.ld', L).hidden = dir >= 0; L.classList.toggle('go', moving); }
+function carSet(y, f, dir = 0, moving = false) { carY = y; carF = f; car.style.transform = `translateY(${y}px)`; liftShow(f, dir, moving); }
+function liftTo(to, scroll) {
+  cancelAnimationFrame(liftRaf); liftRaf = 0; liftEnd = to;
+  const el = floorEl(to); if (!el) return;
+  const y1 = el.offsetTop; car.style.height = el.offsetHeight + 'px'; car.hidden = false;
+  if (!carF) { const g = scroll && floorEl(floors[0]); g ? carSet(g.offsetTop, floors[0]) : carSet(y1, to); } // the first ride starts at the bottom floor; otherwise the car just appears
+  const f0 = carF, y0 = carY, s0 = scrollY, s1 = scroll ? Math.max(0, Math.min(el.getBoundingClientRect().top + scrollY - holdY(), document.documentElement.scrollHeight - innerHeight)) : s0;
+  const trips = Math.max(Math.abs(to - f0), Math.abs(s1 - s0) / 300);
+  if (!trips || matchMedia('(prefers-reduced-motion:reduce)').matches) { carSet(y1, to); if (scroll) scrollTo(0, s1); return; }
+  const dur = Math.min(1600, 450 + 130 * trips), t0 = performance.now(), dir = Math.sign(to - f0);
+  liftShow(f0, dir, true);
+  const step = now => { // slow start, quick middle, slow stop, like a lift
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+    carSet(y0 + (y1 - y0) * e, f0 + (to - f0) * e, t < 1 ? dir : 0, t < 1); if (scroll) scrollTo(0, s0 + (s1 - s0) * e);
+    liftRaf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  liftRaf = requestAnimationFrame(step);
+}
+function liftStop() { if (!liftRaf) return; cancelAnimationFrame(liftRaf); liftRaf = 0; const el = floorEl(liftEnd); if (el) carSet(el.offsetTop, liftEnd); } // you took the wheel: the car stops at its floor
+addEventListener('wheel', liftStop, {passive: true}); addEventListener('touchstart', liftStop, {passive: true});
+function placeCar() { // after every redraw the car stands at the open floor; a new floor sends it there
+  const el = rFloor && floorEl(rFloor);
+  if (!el) { car.hidden = true; carF = 0; liftShow(0, 0, false); return; }
+  car.hidden = false; car.style.height = el.offsetHeight + 'px';
+  if (liftRaf) return; // a ride is on and keeps going
+  if (carF !== rFloor) liftTo(rFloor, false); else carSet(el.offsetTop, rFloor);
+}
+function showSel() { // a room off screen: ride to its floor
+  const b = $('#planBox .pc.on'); if (!b) return;
+  const r = b.getBoundingClientRect();
+  if (r.top < holdY() || r.bottom > innerHeight) liftTo(rFloor, true);
+}
 function pickRoom(no) { setSel(no); renderRooms(); showSel(); }
 let rWait = false, rTally = new Map(); // only the rooms with something waiting, and what is waiting on each room
 // A word chip adds or removes its word in the search box, so the box and the chips always agree. shortcut: a chip is one word that findRooms looks for.
@@ -2526,36 +2582,46 @@ function filterChanged() { // the first match opens straight away
   const list = matchList(tallyRooms(roomItems()));
   if (list && !list.some(r => r.r === rSel)) setSel(list[0]?.r || '');
   renderRooms();
-  if (list && !$$('#planBox .pc.hit').some(b => { const r = b.getBoundingClientRect(); return r.bottom > 120 && r.top < innerHeight; })) showSel(); // scroll only when no match is on screen
+  if (list && !$$('#planBox .pc.hit').some(b => { const r = b.getBoundingClientRect(); return r.bottom > 120 && r.top < innerHeight; })) showSel(); // ride only when no match is on screen
 }
 function toggleWord(w) { const ws = qWords(); rQ = (ws.includes(w) ? ws.filter(x => x !== w) : [...ws, w]).join(' '); $('#rq2').value = rQ; filterChanged(); }
 function clearFilters() { rQ = ''; rWait = false; $('#rq2').value = ''; renderRooms(); }
-function goFloor(f) {
-  rFloor = f; renderRooms();
-  const el = $(`#planBox .floor[data-f="${f}"]`); if (!el) return;
-  el.scrollIntoView({block: 'start', behavior: smooth()}); el.classList.add('look'); setTimeout(() => el.classList.remove('look'), 1600); // a soft mark shows where you landed
-}
-const waitText = t => Object.keys(FLAG).filter(k => t?.[k]).map(k => FLAG[k].toLowerCase() + (t[k] > 1 ? ` (${t[k]})` : '')).join(', ');
+function goFloor(f) { rFloor = f; liftTo(f, true); renderRooms(); } // the ride starts first, so the redraw leaves it alone
+const waitText = t => kindsOf(t).map(k => FLAG[k].toLowerCase() + (t[k] > 1 ? ` (${t[k]})` : '')).join(', ');
 function floorView(fl, room, tally, hit) {
   const on = new Map(RD.rooms.filter(r => floorOf(r) === fl).map(r => [+r.r - fl * 100, r]));
-  const waiting = [...on.values()].filter(r => tally.has(r.r)).length;
+  const here = [...on.values()].map(r => kindsOf(tally.get(r.r))[0]).filter(Boolean), waiting = here.length, top = Object.keys(FLAG).find(k => here.includes(k));
+  const label = fl === floors[0] || fl === floors.at(-1); // the lifts and exits are named on the top and bottom floor, quiet in between
   return h('div', {class: 'floor' + (room && floorOf(room) === fl ? ' sel' : ''), 'data-f': String(fl), role: 'group', 'aria-label': `Floor ${fl}${waiting ? `, ${waiting} with something waiting` : ''}`},
-    h('div', {class: 'fnum', 'aria-hidden': 'true'}, String(fl), waiting > 0 && h('span', {class: 'fwait'}, String(waiting))),
+    h('div', {class: 'fnum', 'aria-hidden': 'true'}, String(fl), waiting > 0 && h('span', {class: 'fwait f-' + top}, String(waiting))),
     h('div', {class: 'plan'}, planCells(fl, new Set(on.keys())).map(c => {
       const at = `grid-column:${c.col}/span ${c.cs};grid-row:${c.row}/span ${c.rs}`;
-      if (c.label) return h('span', {class: 'pc x', style: at}, c.label);
-      const r = on.get(c.k), t = tally.get(r.r), kinds = t ? Object.keys(FLAG).filter(k => t[k]) : [], what = waitText(t);
-      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : '') + (kinds.length ? ' flag' : '') + (hit ? (hit.has(r.r) ? ' hit' : ' dim') : ''), type: 'button', style: at, tabindex: '-1', 'data-r': r.r, 'data-fk': 'c' + r.r,
-        'aria-label': `Room ${r.r}${what ? ': ' + what : ''}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r, kinds.length > 0 && h('span', {class: 'pflags', 'aria-hidden': 'true'}, kinds.map(k => ico(FLAG_ICON[k], kinds.length > 3 ? 10 : 12))));
+      if (c.label) return h('span', {class: 'pc x', style: at, title: c.label, 'aria-hidden': label ? null : 'true'}, label ? c.label : '');
+      const r = on.get(c.k), t = tally.get(r.r), kinds = kindsOf(t), what = waitText(t);
+      return h('button', {class: 'pc' + (r === room ? ' on' : '') + (room && r.r === room.con ? ' pair' : '') + (kinds.length ? ' flag f-' + kinds[0] : '') + (hit ? (hit.has(r.r) ? ' hit' : ' dim') : ''), type: 'button', style: at, tabindex: '-1', 'data-r': r.r, 'data-fk': 'c' + r.r,
+        'aria-label': `Room ${r.r}${what ? ': ' + what : ''}`, 'aria-pressed': String(r === room), onclick: () => pickRoom(r.r)}, r.r, kinds.length > 0 && h('span', {class: 'pflags', 'aria-hidden': 'true'}, kinds.map(k => kico(k, kinds.length > 3 ? 10 : 12))));
     })));
 }
 function buildingView(room, tally, hit) { // every floor, the top one first, like the building
   const bl = h('div', {class: 'bldg'},
-    h('div', {class: 'plan-key meta'}, Object.keys(FLAG).map(k => h('span', {}, ico(FLAG_ICON[k], 12), FLAG[k]))),
+    h('div', {class: 'plan-key meta'}, Object.keys(FLAG).map(k => h('span', {}, kico(k, 12), FLAG[k]))),
     h('div', {class: 'plan-cap meta'}, h('span', {}, 'City end'), h('span', {}, 'Hill Street'), h('span', {}, 'River end')),
-    h('div', {class: 'floors' + (hit ? ' filtering' : ''), role: 'group', 'aria-label': 'Rooms by floor', 'aria-describedby': 'rHint'}, [...floors].reverse().map(f => floorView(f, room, tally, hit))));
+    h('div', {class: 'floors' + (hit ? ' filtering' : ''), role: 'group', 'aria-label': 'Rooms by floor', 'aria-describedby': 'rHint'}, shaft, car, [...floors].reverse().map(f => floorView(f, room, tally, hit))));
   (bl.querySelector('.pc.on') || bl.querySelector('button.pc'))?.setAttribute('tabindex', '0'); // one stop for Tab, the arrow keys do the rest
   return h('div', {class: 'plan-wrap'}, bl);
+}
+// Everything waiting, soonest first: a tap opens the room.
+function waitCard() {
+  const all = roomItems().sort((a, b) => (a.c ? Date.parse(a.c.due) : Infinity) - (b.c ? Date.parse(b.c.due) : Infinity) || a.room - b.room);
+  if (!all.length) return null;
+  const row = (i, n) => {
+    const c = i.c, main = c ? `${CALL[c.kind]}, ${whenText(Date.parse(c.due))}` : i.text, by = c && INB.names[c.by];
+    return h('li', {}, h('button', {class: 'wrow f-' + i.kind, type: 'button', 'data-fk': 'n' + n, 'aria-label': `Room ${i.room}: ${main}`, 'aria-pressed': String(i.room === rSel), onclick: () => pickRoom(i.room)},
+      h('span', {class: 'wico'}, ico(FLAG_ICON[i.kind], 16)), h('span', {class: 'wroom'}, i.room),
+      h('div', {}, h('div', {class: 'wmain'}, main), h('div', {class: 'meta'}, [c ? c.note : FLAG[i.kind], i.from && `from ${i.from}`, by && `added by ${by}`].filter(Boolean).join(' · ')))));
+  };
+  return h('section', {class: 'card wcard', 'aria-label': 'Waiting on rooms'}, h('h3', {}, `Waiting on rooms (${all.length})`), h('ul', {class: 'wlist'}, all.slice(0, 4).map(row)),
+    all.length > 4 && h('button', {class: 'btn ghost sm wmore', type: 'button', onclick: () => { rWait = true; filterChanged(); }}, `Show all ${all.length} on the plan`));
 }
 function renderRooms() {
   if (!RD) return;
@@ -2574,9 +2640,9 @@ function renderRooms() {
   const room = roomNo.get(rSel);
   const flagged = new Set([...tally.keys()].map(no => floorOf(roomNo.get(no) || {}))); // a dot on a floor that has a room waiting
   $('#floorSeg').replaceChildren(...floors.map(f => h('button', {type: 'button', class: flagged.has(f) ? 'flag' : null, 'data-fk': 'f' + f, 'aria-pressed': String(f === rFloor), 'aria-label': `Floor ${f}${flagged.has(f) ? ', something is waiting' : ''}`, onclick: () => goFloor(f)}, String(f))));
-  $('#planBox').replaceChildren(buildingView(room, tally, hit));
-  $('#roomSide').replaceChildren(room ? h('section', {class: 'card'}, roomCard(room, pickRoom))
-    : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Tap a room in the building, or type a number or a feature such as river view.')));
+  $('#planBox').replaceChildren(buildingView(room, tally, hit)); placeCar();
+  $('#roomSide').replaceChildren(...[waitCard(), room ? h('section', {class: 'card'}, roomCard(room, pickRoom))
+    : h('section', {class: 'card empty'}, h('h3', {}, 'Pick a room'), h('p', {}, 'Tap a room in the building, or type a number or a feature such as river view.'))].filter(Boolean));
   if (fk) $(`#rooms [data-fk="${fk}"]`)?.focus({preventScroll: true});
 }
 $('#rq2').addEventListener('input', e => { rQ = e.target.value; filterChanged(); });
