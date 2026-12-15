@@ -39,7 +39,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --now:#ef9b0c;
   --warn-bg:#fff7e6;--warn-line:#f0d9a8;--warn-text:#7a4b00;
   --toast-bg:#111827;--toast-fg:#f5f7fa;
-  --sh-1:0 1px 2px rgb(0 0 0/.05);--sh-2:0 8px 24px rgb(0 0 0/.08);
+  --sh-1:0 1px 2px rgb(17 24 39/.05),0 6px 16px rgb(17 24 39/.04);--sh-2:0 8px 24px rgb(0 0 0/.08);
   --ease:cubic-bezier(.22,1,.36,1);
   --barh:56px; /* height of the top band: taller where the tabs drop to a second row */
   color-scheme:light;
@@ -52,7 +52,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
   --warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;
   --toast-bg:#eef0f5;--toast-fg:#0b0d14;
-  --sh-1:none;--sh-2:0 8px 24px rgb(0 0 0/.4);
+  --sh-1:inset 0 1px 0 rgb(255 255 255/.045);--sh-2:0 8px 24px rgb(0 0 0/.4);
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;
@@ -62,7 +62,7 @@ if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   --accent:#8da4ff;--on-accent:#0b0d14;--accent-soft:rgb(141 164 255/.12);
   --warn-bg:#2a2112;--warn-line:#5a4520;--warn-text:#f0c987;
   --toast-bg:#eef0f5;--toast-fg:#0b0d14;
-  --sh-1:none;--sh-2:0 8px 24px rgb(0 0 0/.4);
+  --sh-1:inset 0 1px 0 rgb(255 255 255/.045);--sh-2:0 8px 24px rgb(0 0 0/.4);
   color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -101,7 +101,7 @@ a{color:inherit}
 /* page */
 .wrap{max-width:1440px;margin:0 auto;padding:32px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
-h1{font:500 28px/32px var(--font)}
+h1{font:500 32px/40px var(--font);letter-spacing:-.01em}
 .sub{margin-top:4px;color:var(--text-2)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
 .col-main,.col-side{min-width:0}
@@ -192,7 +192,7 @@ select.field{padding-right:8px}
 .rchip{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:8px;padding:0 6px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text-2);font:500 12px/16px var(--mono);vertical-align:middle;white-space:nowrap}
 button.rchip{cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
 button.rchip:hover{background:var(--raised);color:var(--text)}
-.rlink{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.rlink{min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .rlink:hover{text-decoration-color:currentColor}
 .rflags h3{margin-bottom:8px;font:500 13px/16px var(--font);color:var(--text-2)}
 .rflags ul{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
@@ -219,8 +219,9 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .tile.drop-before::before,.tile.drop-after::after{content:"";position:absolute;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--accent)}
 .tile.drop-before::before{left:-4px}
 .tile.drop-after::after{right:-4px}
-.plate{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:16px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2);transition:background-color .15s var(--ease)}
-.tile:hover .plate{background:var(--surface)}
+.plate{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:16px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2);transition:background-color .15s var(--ease),box-shadow .15s var(--ease),transform .1s var(--ease)}
+.tile:hover .plate{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
+.tile:active .plate{transform:scale(.95)}
 .pimg{width:40px;height:40px;object-fit:contain}
 .init{font:500 18px/24px var(--font)}
 .llist{display:flex;flex-direction:column;max-height:min(46vh,380px);overflow:auto}
@@ -253,6 +254,10 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .big.word{font-family:var(--font)}
 .big.dim{color:var(--text-2)}
 .when{margin-top:4px;color:var(--text-2)}
+.shiftbar{position:relative;height:6px;margin:16px 0 12px;border-radius:3px;background:var(--raised)}
+.shiftbar .fill{position:absolute;top:0;bottom:0;left:0;width:var(--f);border-radius:3px;background:var(--accent)}
+.shiftbar.done .fill{background:var(--text-3)}
+.shiftbar .tick{position:absolute;top:-5px;bottom:-5px;left:var(--f);width:3px;margin-left:-1.5px;border-radius:2px;background:var(--now)}
 #callWhen:empty{display:none}
 .with{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .with-head{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--text-2);font-size:13px}
@@ -295,8 +300,10 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .call-ico{color:var(--text-2)}
 .call-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .call-what{font-weight:500;overflow-wrap:anywhere}
-.call-when{color:var(--text-2);white-space:nowrap}
-.call .meta{overflow-wrap:anywhere}
+.call-when{font-size:16px;font-weight:500;color:var(--text);white-space:nowrap}
+.call .meta{font:400 13px/18px var(--font);color:var(--text-2);overflow-wrap:anywhere}
+.call .eta{color:var(--accent);font-weight:500}
+.call.late .eta{color:var(--warn-text)}
 .timepair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #calls .link{margin-top:8px}
 
@@ -484,6 +491,10 @@ button.pc:hover{background:var(--raised)}
 .phone .brand{min-height:44px}.phone .sync-chip{height:44px;min-width:44px;justify-content:center}.phone .btn.sm{height:44px}
 .phone .seg button{height:44px;padding:0 16px}.phone .link{min-height:44px}.phone .opt{min-height:44px}.phone .chk::before{inset:-12px}
 .phone .ptabs a{transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}.phone .ptabs a:active{transform:scale(.96)}
+/* the phone lists: a hairline between rows, so a row is easy to find with a thumb */
+.phone .task{margin:0;padding:4px 0}.phone .task+.task{border-top:1px solid var(--line);border-radius:0}
+.phone .clist{gap:0}.phone .call{margin:0;padding:10px 0 10px 12px;border-radius:0}.phone .call+.call{border-top:1px solid var(--line)}.phone .call .meta{font-size:14px;line-height:20px}
+.phone .ptabs a[aria-current="page"] .ico{stroke-width:2}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1499,8 +1510,12 @@ function renderToday() {
   const info = todayInfo(me, now, off), next = nextShift(R, me, ymd(now), off);
   const word = !span(info.label), big = info.state === 'off' ? 'Day off' : info.label;
   const when = {now: `Ends in ${fmtDur(info.left || 0)}`, later: `Starts in ${fmtDur(info.until || 0)}`, done: 'Finished for today', code: 'Today', off: R.dates.includes(ymd(now)) ? '' : 'Today is not on this roster'}[info.state];
+  const sp = span(info.label), total = sp ? sp[1] - sp[0] : 0, // how much of the shift has gone, as a track
+    frac = !total ? null : info.state === 'now' ? Math.min(1, Math.max(0, 1 - (info.left || 0) / total)) : info.state === 'later' ? 0 : info.state === 'done' ? 1 : null;
   box.append(h('div', {class: 'now-label'}, 'Your shift'),
     h('div', {class: 'big' + (word ? ' word' : '') + (info.state === 'off' || info.state === 'done' ? ' dim' : '')}, big),
+    frac !== null && h('div', {class: 'shiftbar' + (info.state === 'done' ? ' done' : ''), role: 'progressbar', 'aria-label': 'How much of your shift has passed', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(frac * 100), style: `--f:${(frac * 100).toFixed(1)}%`},
+      frac > 0 && info.state === 'now' && h('span', {class: 'fill'}), info.state === 'done' && h('span', {class: 'fill'}), info.state === 'now' && h('span', {class: 'tick'})),
     (when || (['off', 'done'].includes(info.state) && next)) && h('p', {class: 'when'}, when, ['off', 'done'].includes(info.state) && next && `${when ? '. ' : ''}Next: ${fmt(next.d, {weekday: 'short', day: 'numeric', month: 'short'})}, ${next.label}`));
   if (['now', 'later', 'code'].includes(info.state)) {
     const w = colleagues(R, me, info.date, off);
@@ -2279,7 +2294,7 @@ function callItem(c) {
   const due = Date.parse(c.due), diff = Math.round((due - Date.now()) / 6e4), late = diff <= 0, by = INB.names[c.by];
   return h('li', {class: 'call' + (late ? ' late' : '')}, h('span', {class: 'call-ico'}, ico(c.kind === 'wake' ? 'alarm-clock' : 'car-taxi-front', 18)),
     h('div', {}, h('div', {class: 'call-top'}, h('span', {class: 'call-what'}, c.grp ? callLabel(c) : roomLink(cleanRoom(c.code), callLabel(c), 'rlink')), h('span', {class: 'call-when mono'}, hhmm(new Date(due)))),
-      h('div', {class: 'meta'}, [dayWord(due), CALL[c.kind], late ? (diff === 0 ? 'due now' : `due ${fmtDur(-diff)} ago`) : `in ${fmtDur(diff)}`, c.note, by && `added by ${by}`].filter(Boolean).join(' · '))),
+      h('div', {class: 'meta'}, [dayWord(due), CALL[c.kind], h('span', {class: 'eta'}, late ? (diff === 0 ? 'due now' : `due ${fmtDur(-diff)} ago`) : `in ${fmtDur(diff)}`), c.note, by && `added by ${by}`].filter(Boolean).flatMap((x, i) => [i ? ' · ' : null, x]))),
     h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for ${callLabel(c)} done`, onclick: () => finishCall(c)}, ico('check'), 'Done'));
 }
 const liveCall = c => { const d = Date.parse(c.due), now = Date.now(); return d > now - 6 * 36e5 && d < now + 48 * 36e5; }; // what the card shows: from six hours ago to two days ahead
