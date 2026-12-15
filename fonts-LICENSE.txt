@@ -1,3 +1,6 @@
+Fraunces (c) The Fraunces Project Authors (https://github.com/undercasetype/Fraunces), SIL Open Font License 1.1, same text as below.
+Used for page titles and room numbers; the Latin subset is embedded in index.html (from the @fontsource-variable/fraunces package).
+
 Fonts embedded in index.html, and the same two files in tools/fonts/
 
 === Figtree ===
