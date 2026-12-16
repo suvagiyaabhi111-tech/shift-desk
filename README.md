@@ -1,6 +1,6 @@
 # Shift Desk
 
-A small dashboard for a front-desk shift: shortcuts to the web pages, files and folders you open every shift, a daily to-do list, handover notes and a roster viewer. **Arrange** moves every card to the column you want, and the arrangement follows you to your other PCs (see [SYNC.md](SYNC.md)).
+A small dashboard for a front-desk shift: shortcuts to the web pages, files and folders you open every shift, a daily to-do list, handover notes and a roster viewer. **Arrange** moves every card to the column you want (the page uses the full width of the window, up to 6 columns, so it can fit without scrolling), and the arrangement follows you to your other PCs (see [SYNC.md](SYNC.md)).
 
 It is one page, `index.html`, and runs in the browser. Open it in Chrome and choose Install app to give it its own window.
 

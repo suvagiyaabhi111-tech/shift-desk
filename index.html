@@ -96,7 +96,7 @@ a{color:inherit}
 
 /* band */
 .bar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;box-shadow:inset 0 -1px 0 rgb(212 176 106/.45)} /* a thin brass trim along the bottom of the band */
-.bar-in{max-width:1440px;margin:0 auto;height:var(--barh);padding:0 32px;display:flex;align-items:center;gap:24px}
+.bar-in{height:var(--barh);padding:0 32px;display:flex;align-items:center;gap:24px}
 @media (max-width:1500px){.bar-in{gap:20px}}
 @media (max-width:760px){html:not(.phone) .clock{display:none}} /* the band is full here: the clock is on the dashboard too */
 .brand svg{--brass:var(--brass-hi)}.gate-mark svg{--brass:var(--brass-hi)}
@@ -114,7 +114,7 @@ a{color:inherit}
 .on-bar:hover{background:rgb(255 255 255/.12);color:#fff}
 
 /* page */
-.wrap{max-width:1440px;margin:0 auto;padding:32px}
+.wrap{padding:24px 32px 32px} /* the whole width of the window: on a big screen the dashboard shows more columns instead of empty margins */
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
 h1{font:500 36px/44px var(--serif);letter-spacing:-.005em}
 .page-head h1::after{content:"";display:block;width:36px;height:2px;margin-top:8px;background:var(--brass)}
@@ -172,6 +172,10 @@ select.field{padding-right:8px}
 /* the board: cards in columns you chose */
 .grid.board{grid-template-columns:minmax(0,1fr)}
 .grid.board .col-side{display:none}
+#home.hasboard .page-head{align-items:center;flex-wrap:wrap;margin-bottom:16px}
+#home.hasboard .page-head .sec-actions{justify-content:flex-end}
+.grid.board .sec-head{display:none}
+body.has-chatfab #home.hasboard:not(.arranging) .bcol:last-child{padding-bottom:72px} /* the chat bubble sits over the corner of the last column */
 .groups.cols{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
 .bcol{display:flex;flex-direction:column;gap:16px;min-width:0}
 .bcell{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -675,6 +679,7 @@ body.locked .chatwin{display:none}
 @media (prefers-reduced-motion:reduce){.chatfab.ping::after{animation:none;opacity:.9}}
 body.locked .chatfab{display:none}
 body.has-chatfab .wrap{padding-bottom:104px}
+body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 .phone .chatfab{display:none!important}
 .chatrows{display:flex;flex-direction:column;margin:0 -12px -8px;padding:0;list-style:none}
 .chatrows .crow{padding:6px 12px;min-height:56px;border-radius:8px}
@@ -850,11 +855,12 @@ body.has-chatfab .wrap{padding-bottom:104px}
       <div class="col-main">
         <div class="sec-head">
           <h2 id="secTitle">Shortcuts</h2>
-          <div class="sec-actions">
+          <div class="sec-actions" id="secActions">
             <button class="btn" id="btnShared" type="button" data-ico="users" hidden>Shared list</button>
             <button class="btn" id="btnPaste" type="button" data-ico="list-plus">Paste a list</button>
             <button class="btn" id="btnAdd" type="button" title="Add a shortcut" data-ico="plus">Add</button>
             <button class="btn ghost" id="btnEdit" type="button" title="Edit your shortcuts" aria-pressed="false" data-ico="pencil">Edit</button>
+            <button class="btn ghost" id="btnFit" type="button" title="Spread the cards over the whole width of the window" data-ico="maximize-2" hidden>Fit to screen</button>
             <button class="btn ghost" id="btnArrange" type="button" title="Move the cards around the dashboard" aria-pressed="false" data-ico="layout-grid">Arrange</button>
           </div>
         </div>
@@ -1369,7 +1375,7 @@ function cleanRoster(r) { // a roster from the cloud, an import or a colleague: 
 }
 // The dashboard board: every card in a column you chose, as a list of card ids per column. The ids are 'today', 'calls', 'tasks', 'notes' and 'g:<group name>'. Only these ids go online, never what is in a card.
 // shortcut: a shortcut group's id is its name, so a renamed group counts as a new card and lands in the column with the fewest cards.
-const BOARD_COLS = 4, BOARD_IDS = 60;
+const BOARD_COLS = 6, BOARD_IDS = 60;
 function cleanBoard(b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.cols) || !b.cols.length) return null;
   const seen = new Set();
@@ -1391,7 +1397,7 @@ function boardMove(cols, id, ci, beforeId) {
   c.splice(at < 0 ? c.length : at, 0, id);
   return out;
 }
-const fitCols = w => Math.max(1, Math.min(BOARD_COLS, Math.floor((w + 16) / 316))); // a column needs about 300px
+const fitCols = w => Math.max(1, Math.min(BOARD_COLS, Math.floor((w + 16) / 296))); // a column needs about 280px
 // A room number is two to four digits, alone or after the word room. Tasks, handover notes and calls can carry one, so the Rooms tab can flag the room.
 const cleanRoom = v => /^\s*(?:rooms?\s*)?(\d{2,4})\s*$/i.exec(typeof v === 'string' || typeof v === 'number' ? String(v) : '')?.[1] || ''; // "412", " 412 " and "Room 412" work; "ABC12" or "12:30" do not
 const withRoom = x => { const room = cleanRoom(x?.room); return room ? {room} : {}; }; // no key when there is no room, so older entries keep the same shape
@@ -1584,7 +1590,7 @@ function renderGroups() {
 const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['chat', 'Chat'], ['notes', 'Handover notes'], ['games', 'Games']];
 const SIDE = Object.fromEntries(CARDS.map(([id]) => [id, $('#' + id)])); // held here, because laying out the board takes them out of the page for a moment
 let arranging = false, GC = [], LEAD = null, boardN = 0, cardDrag = '';
-const homeWidth = () => $('#home').clientWidth || Math.min(innerWidth, 1440) - 64;
+const homeWidth = () => $('#home').clientWidth || innerWidth - 64;
 const boardEls = () => new Map([...CARDS.map(([id, name]) => [id, {el: SIDE[id], name}]), ...GC.map(g => [g.id, g])]);
 const boardCols = () => $$('#groups > .bcol').map(c => $$(':scope > .bcell', c).map(x => x.dataset.card));
 const boardShown = () => S.board ? Math.min(S.board.cols.length, fitCols(homeWidth())) : 0;
@@ -1594,8 +1600,12 @@ function layoutBoard() {
   const box = $('#groups'), side = $('#home .col-side'), n = boardShown();
   if (arranging && (!S.board || n < S.board.cols.length)) arranging = false; // a narrower window cannot show every column to move cards between
   const els = boardEls(), on = !!S.board;
-  $('#home .grid').classList.toggle('board', on); $('#home').classList.toggle('arranging', arranging); box.classList.toggle('cols', on);
+  $('#home .grid').classList.toggle('board', on); $('#home').classList.toggle('arranging', arranging); $('#home').classList.toggle('hasboard', on); box.classList.toggle('cols', on);
   $('#secTitle').textContent = on ? 'Dashboard' : 'Shortcuts';
+  const act = $('#secActions'), to = on ? $('#home .page-head') : $('#home .sec-head'), had = act.contains(document.activeElement) ? document.activeElement : null;
+  if (act.parentNode !== to) { to.append(act); had?.focus(); } // with a board the buttons sit beside the date, so the cards start higher up
+  $('#gHint').hidden = on && !editing;
+  $('#btnFit').hidden = !on || arranging || S.board.cols.length >= fitCols(homeWidth());
   $('#arrBar').hidden = !arranging; $('#btnArrange').setAttribute('aria-pressed', String(arranging)); $('#btnArrange').lastChild.textContent = arranging ? 'Done' : 'Arrange';
   boardN = n;
   if (!on) { side.append(...CARDS.map(([id]) => SIDE[id])); box.replaceChildren(...[LEAD, ...GC.map(g => g.el)].filter(Boolean)); return; }
@@ -1605,7 +1615,7 @@ function layoutBoard() {
     return h('div', {class: 'bcol'}, ci === 0 && LEAD, ids.map(id => h('div', {class: 'bcell', 'data-card': id},
       arranging && cardBar(id, els.get(id).name, ci, n, vis), els.get(id).el)));
   }));
-  if (arranging) $('#colSeg').replaceChildren(...[2, 3, 4].map(c => h('button', {type: 'button', 'aria-pressed': String(c === n), disabled: c > fitCols(homeWidth()),
+  if (arranging) $('#colSeg').replaceChildren(...[2, 3, 4, 5, 6].map(c => h('button', {type: 'button', 'aria-pressed': String(c === n), disabled: c > fitCols(homeWidth()),
     title: c > fitCols(homeWidth()) ? 'The window is too narrow for this many columns' : null, onclick: () => setCols(c)}, String(c))));
 }
 function cardBar(id, name, ci, n, vis) {
@@ -1642,7 +1652,7 @@ function arrangeToggle() {
   const need = S.board?.cols.length; if (need > fitCols(homeWidth())) return toast(`This layout has ${need} columns. Make the window wider to move cards`);
   arranging = true;
   if (S.board) return layoutBoard();
-  S.board = {cols: Array.from({length: Math.min(3, fitCols(homeWidth()))}, () => [])}; layoutBoard(); balance();
+  S.board = {cols: Array.from({length: fitCols(homeWidth())}, () => [])}; layoutBoard(); balance();
 }
 function resetBoard() {
   const was = S.board; if (!was) return;
@@ -3706,7 +3716,7 @@ addEventListener('message', e => {
 $('#btnAdd').onclick = () => openItemDlg();
 $('#btnPaste').onclick = () => $('#dlg-paste').showModal();
 $('#btnEdit').onclick = e => { editing = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing)); $('#btnEdit').lastChild.textContent = editing ? 'Done' : 'Edit'; renderGroups(); };
-$('#btnArrange').onclick = arrangeToggle; $('#btnBalance').onclick = () => { const was = S.board; balance(); toast('Cards balanced across the columns', {label: 'Undo', fn: () => { S.board = was; save(); layoutBoard(); }}); };
+$('#btnFit').onclick = () => setCols(fitCols(homeWidth())); $('#btnArrange').onclick = arrangeToggle; $('#btnBalance').onclick = () => { const was = S.board; balance(); toast('Cards balanced across the columns', {label: 'Undo', fn: () => { S.board = was; save(); layoutBoard(); }}); };
 $('#btnReset').onclick = resetBoard;
 $('#groups').addEventListener('dragstart', e => { const b = e.target.closest?.('.bbar'); if (!b) return; const cell = b.parentNode; cardDrag = cell.dataset.card; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', cardDrag); e.dataTransfer.setDragImage(cell, 16, 16); cell.classList.add('drag'); });
 $('#groups').addEventListener('dragover', e => { if (!cardDrag) return; e.preventDefault(); showDrop(e); });
