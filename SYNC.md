@@ -13,7 +13,7 @@ Shift Desk can keep one shared copy of your data so that a change on one PC show
 
 Shortcuts, tasks, notes, the roster, the team name and logo, the shortcut icon images and the dashboard arrangement (which card sits in which column). The Group envelopes tool adds its saved groups (name, keywords, the envelope text lines and which logo) and its logo library, so every PC has the same designs.
 
-**Never in the shared copy:** guest names, the room lists saved inside envelope groups (and how many envelopes each room prints), printer alignment and print direction, and every other tool setting. Those stay in the browser on that PC. Group names, keywords and envelope text are typed by you and do go into the shared copy, so keep guest names out of them. A logo over 400 KB (1.2 MB for all logos together) stays on the PC it was added on, and the tool says so.
+**Never in the shared copy:** guest names, the room lists saved inside envelope groups (and how many envelopes each room prints, and the name on each), printer alignment and print direction, and every other tool setting. Those stay in the browser on that PC. Group names, keywords and envelope text are typed by you and do go into the shared copy, so keep guest names out of them. A logo over 400 KB (1.2 MB for all logos together) stays on the PC it was added on, and the tool says so.
 
 ## How it is protected
 
