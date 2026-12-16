@@ -9,7 +9,7 @@
 <title>Shift Desk</title>
 <meta name="theme-color" content="#15244a">
 <script>
-// Phone view: open Shift Desk with ?phone (the iPhone Home Screen icon keeps that) to get only tasks, wake-up calls and the roster.
+// Phone view: open Shift Desk with ?phone (the iPhone Home Screen icon keeps that) to get only tasks, wake-up calls, the roster and the chat.
 if (/[?&]phone(?:[=&]|$)/.test(location.search)) {
   document.documentElement.classList.add('phone');
   document.querySelector('meta[name="viewport"]').content += ',viewport-fit=cover'; // use the whole screen, the page keeps clear of the notch itself
@@ -615,11 +615,77 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 @keyframes drop{from{transform:translateY(calc(var(--fall,3) * -54px));opacity:.3}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new{animation:none}}
 @media (max-width:420px){.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
+/* ----- team chat: a window docked in the corner on the PC, a tab on the phone ----- */
+.chatwin{position:fixed;z-index:40;right:24px;bottom:24px;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 96px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
+body.locked .chatwin{display:none}
+.chatwin:focus{outline:none}
+.chat-head{display:flex;align-items:center;gap:4px;min-height:56px;padding:8px 8px 8px 16px;background:var(--brand);color:#fff;box-shadow:inset 0 -1px 0 rgb(212 176 106/.45)}
+.chat-head :focus-visible{outline-color:#fff}
+.chat-head.back{padding-left:8px}
+.chat-title{flex:1;min-width:0}
+.chat-title h2{font:500 18px/24px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-sub{display:block;font:400 13px/16px var(--font);color:rgb(255 255 255/.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-sub .here{display:inline-flex;margin-left:10px;color:var(--brass-hi);font:500 12px/16px var(--mono)}
+.chat-sub .here::before{background:var(--brass-hi)}
+.chat-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.chat-list{flex:1;min-height:0;margin:0;padding:4px 0;list-style:none;overflow:auto}
+.crow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.crow:hover{background:var(--raised)}
+.crow:focus-visible{outline-offset:-2px}
+.cav{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:inset 0 0 0 1px rgb(212 176 106/.5);font:500 16px/1 var(--serif)}
+.cav.room{color:var(--brass-hi)}
+.cmain{min-width:0;display:flex;flex-direction:column}
+.cname{display:flex;align-items:center;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cname .here{margin-left:10px}
+.crow.unread .cname{font-weight:700}
+.cprev{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow.unread .cprev{color:var(--text)}
+.cside{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chat-empty{margin:auto;padding:24px;max-width:280px;text-align:center;color:var(--text-2)}
+.chat-msgs{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px;overflow:auto;overscroll-behavior:contain}
+.chat-day{align-self:center;margin:14px 0 6px;padding:2px 12px;border-radius:10px;background:var(--raised);font:500 12px/16px var(--mono);color:var(--text-2)}
+.chat-day:first-child{margin-top:2px}
+.cmsg{display:flex;flex-direction:column;max-width:84%;margin-top:3px}
+.cmsg.first{margin-top:12px}
+.cmsg.mine{align-self:flex-end;align-items:flex-end}
+.cmsg.theirs{align-self:flex-start;align-items:flex-start}
+.cmsg-who{margin:0 0 2px 4px;font:500 12px/16px var(--mono);color:var(--text-2)}
+.cmsg-row{display:flex;align-items:center;gap:2px;max-width:100%}
+.cbub{min-width:0;padding:8px 12px 6px;border-radius:16px;background:var(--raised);overflow-wrap:anywhere}
+.cmsg.theirs .cbub{border-bottom-left-radius:4px}
+.cmsg.mine .cbub{background:var(--brand);color:#fff;border-bottom-right-radius:4px;box-shadow:inset 0 0 0 1px rgb(212 176 106/.4)}
+.cmsg-text{display:block;white-space:pre-wrap}
+.cmsg-time{display:block;margin-top:2px;text-align:right;font:400 12px/16px var(--mono);color:var(--text-2)}
+.cmsg.mine .cmsg-time{color:rgb(255 255 255/.8)}
+.ctake{flex:none;width:28px;height:28px;opacity:0}
+.cmsg:hover .ctake,.cmsg:focus-within .ctake,.cmsg.sel .ctake{opacity:1}
+.chat-new{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);box-shadow:var(--sh-2)}
+.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 4px;border-top:1px solid var(--line)}
+.chat-compose textarea.field{flex:1;min-width:0;height:40px;min-height:40px;max-height:120px;padding:9px 12px;border-radius:12px;resize:none;font:inherit;line-height:20px}
+.chat-compose .btn{height:40px;flex:none}
+.chat-note{margin:0;padding:2px 16px 10px;font-size:12px;line-height:16px;color:var(--text-2)}
+#chatErr{margin:0;padding:0 16px 6px}#chatErr:empty{display:none}
+.chatfab{position:fixed;z-index:39;right:24px;bottom:24px;display:grid;place-items:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--brand);color:var(--brass-hi);box-shadow:0 0 0 1.5px var(--brass-line),0 8px 24px rgb(0 0 0/.28);cursor:pointer;transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.chatfab:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--brass-hi),0 12px 28px rgb(0 0 0/.34)}
+.chatfab:active{transform:scale(.95)}
+.chatfab:focus-visible{outline:3px solid var(--brass-hi);outline-offset:3px}
+.chatfab .tbadge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--now);color:#14110a;box-shadow:0 0 0 2px var(--bg)}
+.chatfab.ping::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--brass-hi);animation:fabring 1.2s var(--ease) 2;pointer-events:none}
+@keyframes fabring{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.chatfab.ping::after{animation:none;opacity:.9}}
+body.locked .chatfab{display:none}
+body.has-chatfab .wrap{padding-bottom:104px}
+.phone .chatfab{display:none!important}
+.chatrows{display:flex;flex-direction:column;margin:0 -12px -8px;padding:0;list-style:none}
+.chatrows .crow{padding:6px 12px;min-height:56px;border-radius:8px}
+.chatrows .cav{width:36px;height:36px;font-size:15px}
+.chatrows .crow{grid-template-columns:36px minmax(0,1fr) auto}
+@media (prefers-reduced-motion:no-preference){.chatwin:not([hidden]){animation:rise .25s var(--ease)}}
 /* ----- Phone view (?phone): tasks, wake-up calls and the roster, one at a time, with a tab bar at the bottom. Nothing else is drawn. ----- */
 .ptabs,.phoneonly{display:none}
 .phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
 .phone .phoneonly{display:flex}
-.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #games,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
+.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #games,.phone #chat,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
 .phone body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .phone{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px) + 16px)}
 .phone .bar{padding-top:env(safe-area-inset-top,0px)}
@@ -628,6 +694,16 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .phone .grid{display:block}
 .phone .col-side{display:flex;flex-direction:column;gap:16px}
 .phone[data-pane="tasks"] :is(#today,#calls,#callsOff,#roster),.phone[data-pane="calls"] :is(#today,#tasks,#roster),.phone[data-pane="roster"] :is(#tasks,#calls,#callsOff){display:none!important}
+.phone[data-pane="chat"] :is(#today,#tasks,#calls,#callsOff,#roster){display:none!important}
+.phone:not([data-pane="chat"]) .chatwin{display:none!important}
+.phone .chatwin{left:0;right:0;width:auto;border:0;border-radius:0;box-shadow:none;animation:none;top:calc(52px + env(safe-area-inset-top,0px));height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - var(--tabh) - var(--safe-b))}
+.phone #chatClose{display:none}
+.phone .ctake{width:44px;height:44px}.phone .cmsg:not(.sel) .ctake{display:none}
+.phone .crow{min-height:68px}.phone .chat-compose .btn{height:44px;width:44px;padding:0}.phone .chat-compose textarea.field{height:44px;min-height:44px}.phone .ctxt{display:none}
+.phone .chat-sub,.phone .chat-note{font-size:13px}
+.phone.chat-typing .ptabs{display:none}
+.phone.chat-typing .chatwin{top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60}
+.phone.chat-typing .chat-head{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 .phone .toasts{left:16px;right:16px;bottom:calc(var(--tabh) + var(--safe-b) + 12px);max-width:none}
 .phone .ptabs{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;gap:4px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + var(--safe-b)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--brass-line);background:var(--surface)}
 .ptabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;color:var(--text-2);font:500 12px/16px var(--font);text-decoration:none}
@@ -731,6 +807,12 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /></symbol>
 <!-- Icons: Lucide (ISC license), https://lucide.dev -->
+<symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z" /> <path d="M22 2 11 13" /></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+<symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" /> <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /> <path d="m2 2 20 20" /></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
 </defs></svg>
 
 <p id="storeWarn" class="store-warn" role="alert" hidden>This browser is not saving your changes. Export a backup from Settings before you close the window.</p>
@@ -791,6 +873,7 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
         <section class="card" id="today" aria-label="Your shift"></section>
         <section class="card" id="calls" aria-label="Wake-up calls and taxis" hidden></section>
         <section class="card" id="tasks" aria-label="Tasks"></section>
+        <section class="card" id="chat" aria-label="Chat" hidden></section>
         <section class="card" id="notes" aria-label="Handover notes"></section>
         <section class="card" id="games" aria-label="Games" hidden></section>
       </aside>
@@ -828,7 +911,10 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
   <a href="#tasks" data-pane="tasks" data-ico="clipboard-list" data-size="22"><span>Tasks</span></a>
   <a href="#calls" data-pane="calls" data-ico="alarm-clock" data-size="22"><span>Wake-ups</span></a>
   <a href="#roster" data-pane="roster" data-ico="calendar-days" data-size="22"><span>Roster</span></a>
+  <a href="#chat" data-pane="chat" data-ico="message-circle" data-size="22" id="ptabChat" hidden><span>Chat</span></a>
 </nav>
+<button id="chatfab" class="chatfab" type="button" aria-label="Chat" title="Chat" data-ico="message-circle" data-size="26" hidden></button>
+<section id="chatwin" class="chatwin" aria-label="Team chat" tabindex="-1" hidden></section>
 <div id="tools" hidden></div>
 
 <dialog id="dlg-item" aria-labelledby="itemTitle"><form id="formItem" class="dlg" novalidate>
@@ -1377,7 +1463,7 @@ function planCells(fl, has) { // has: the last two digits of the rooms on this f
 /* core:end */
 
 /* ---------- app ---------- */
-const PHONE = document.documentElement.classList.contains('phone'); // the phone view: no shortcuts, notes, rooms or tools, only tasks, wake-up calls and the roster
+const PHONE = document.documentElement.classList.contains('phone'); // the phone view: no shortcuts, notes, rooms or tools, only tasks, wake-up calls, the roster and the chat
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function h(tag, a = {}, ...kids) {
@@ -1495,7 +1581,7 @@ function renderGroups() {
 
 /* ----- the board: every card in a column of your choice ----- */
 // Until you press Arrange the dashboard keeps its original layout (S.board is empty). After that each card sits in a column, and the columns are saved and shared with your other PCs.
-const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['notes', 'Handover notes'], ['games', 'Games']];
+const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['chat', 'Chat'], ['notes', 'Handover notes'], ['games', 'Games']];
 const SIDE = Object.fromEntries(CARDS.map(([id]) => [id, $('#' + id)])); // held here, because laying out the board takes them out of the page for a moment
 let arranging = false, GC = [], LEAD = null, boardN = 0, cardDrag = '';
 const homeWidth = () => $('#home').clientWidth || Math.min(innerWidth, 1440) - 64;
@@ -1970,7 +2056,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql, games.sql, tasks.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql, games.sql, tasks.sql, chat.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1984,7 +2070,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); setBadge($('#ptabs [data-pane="calls"]'), 0); $('#callsOff').hidden = true; roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); setBadge($('#ptabs [data-pane="calls"]'), 0); $('#callsOff').hidden = true; roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; chatBlank(); };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -2030,7 +2116,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal(); lsSet(GKEY, null); GM = noGam(); lsSet(TKEY, null); STK = noTk(); tkShare = {on: false, sel: new Set()};
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal(); lsSet(GKEY, null); GM = noGam(); lsSet(TKEY, null); STK = noTk(); tkShare = {on: false, sel: new Set()}; lsSet(CHKEY, null); CHAT = noChat();
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -2070,7 +2156,7 @@ function setSync(state, msg = '') { sync.state = state; sync.err = msg; if (stat
 $('#syncBtn').onclick = async () => { await run(true); toast(statusText()); };
 
 /* sync */
-const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !$('#gate').contains(a); };
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !$('#gate').contains(a) && !$('#chatwin').contains(a); }; // the chat box draws itself, so writing in it does not hold the dashboard back
 const uiBusy = () => !!$('dialog[open]') || typing();
 function refreshUi() { if (locked) return; if (uiBusy()) { uiStale = true; return; } uiStale = false; renderAll(); }
 const done = () => setTimeout(() => { if (locked) return; if (pullLater && !uiBusy()) run(true); if (uiStale && !uiBusy()) refreshUi(); }, 0);
@@ -2124,7 +2210,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); await loadGames(); await loadShared(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); await loadGames(); await loadShared(); await loadChat('full'); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -2319,11 +2405,11 @@ function ding() {
     setTimeout(() => c.close(), 900);
   } catch {}
 }
-function popup(body, tag, goTo) { // the Windows pop-up, only when Shift Desk is in the background or locked
+function popup(body, tag, goTo, open) { // the Windows pop-up, only when Shift Desk is in the background or locked
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus() && !locked)) return;
   try {
     const n = new Notification('Shift Desk', {body, tag, icon: 'icons/icon-192.png'});
-    n.onclick = () => { window.focus(); n.close(); if (!locked) { location.hash = '#home'; $(goTo)?.scrollIntoView({block: 'center'}); } };
+    n.onclick = () => { window.focus(); n.close(); if (!locked) { if (open) open(); else { location.hash = '#home'; $(goTo)?.scrollIntoView({block: 'center'}); } } };
   } catch {}
 }
 function alertNew(fresh) {
@@ -3047,6 +3133,288 @@ async function leaveShared(t) {
   catch (x) { tkFail(x); } finally { tkPending--; }
 }
 
+/* ----- team chat ----- */
+// The Team room and private chats between two colleagues. A message is one row in the cloud (supabase/chat.sql): text only, up to 500 characters, hidden after 7 days and deleted when anyone signs in.
+// Nobody can edit a message, only take back their own. The Team room is read by everyone who has signed in, a private chat only by the two people in it.
+// Guest names and card numbers do not belong here: the window says so, and a card number is cut down to its last four digits.
+// shortcut: nothing is pushed to the other screen. A window that is open asks what is new every 2 seconds, a screen with chat from the last 10 minutes every 6 seconds, any other open screen every 10 seconds and a hidden one every 20 seconds.
+// The list of messages that still exist is checked every 10 seconds while the window is open and every 3 minutes otherwise, so a message that was taken back goes away. Which messages you have read is kept in the cloud, so the PC and the phone agree.
+const CHKEY = 'shiftdesk.chat', CHSEL = 'id,from_id,to_id,body,created_at', CHAT_MAX = 300, CHAT_LEN = 500;
+const noChat = () => ({rows: [], reads: {}, seen: [], mute: {}, ok: false, missing: false, uid: ''});
+const isConv = c => c === 'room' || CAT_ID.test(c);
+const chatMs = s => { // the cloud writes times with microseconds ("2026-12-17T10:00:00.123456+00:00"), which not every browser reads, so cut them down to milliseconds first
+  const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d(?::?\d\d)?)?$/.exec(s); if (!m) return NaN;
+  const z = !m[4] || m[4] === 'Z' ? 'Z' : m[4].length === 3 ? m[4] + ':00' : m[4].includes(':') ? m[4] : m[4].slice(0, 3) + ':' + m[4].slice(3);
+  return Date.parse(`${m[1]}T${m[2]}.${((m[3] || '') + '000').slice(0, 3)}${z}`);
+};
+const chatRow = m => {
+  const id = str(m?.id), from = str(m?.from_id ?? m?.from), to = str(m?.to_id ?? m?.to), at = str(m?.created_at ?? m?.at), t = chatMs(at), body = maskCards(str(m?.body).slice(0, CHAT_LEN)).text;
+  return CAT_ID.test(id) && CAT_ID.test(from) && (!to || CAT_ID.test(to)) && from !== to && Number.isFinite(t) && body.trim() ? {id, from, to, body, at, t} : null;
+};
+let CHAT = {...noChat(), ...(cloudOn ? lsGet(CHKEY) : null), missing: false}, chatPurged = '', chatFullAt = 0;
+CHAT = {...noChat(), rows: (Array.isArray(CHAT.rows) ? CHAT.rows : []).map(chatRow).filter(Boolean), ok: CHAT.ok === true, uid: str(CHAT.uid),
+  reads: Object.fromEntries(Object.entries(CHAT.reads && typeof CHAT.reads === 'object' ? CHAT.reads : {}).filter(([k, v]) => isConv(k) && Number.isFinite(v))),
+  seen: (Array.isArray(CHAT.seen) ? CHAT.seen : []).filter(x => typeof x === 'string').slice(-400), mute: {room: CHAT.mute?.room === true}};
+const chatSave = () => lsSet(CHKEY, {rows: CHAT.rows, reads: CHAT.reads, seen: CHAT.seen, mute: CHAT.mute, ok: CHAT.ok, uid: CHAT.uid});
+const chatOn = () => cloudOn && !!sess && !locked && CHAT.ok;
+const chatConvOf = m => m.to ? (m.from === sess.uid ? m.to : m.from) : 'room'; // 'room', or the id of the other person in a private chat
+const chatMine = m => !m.to || m.from === sess.uid || m.to === sess.uid;
+const chatMsgs = c => CHAT.rows.filter(m => chatMine(m) && chatConvOf(m) === c);
+const chatTitle = c => c === 'room' ? 'Team room' : nameOf(c);
+function chatSummary() { // for each chat: how many messages from others you have not read, and the last message
+  const out = new Map(), me = sess.uid;
+  for (const m of CHAT.rows) {
+    if (!chatMine(m)) continue;
+    const c = chatConvOf(m), s = out.get(c) || {unread: 0, last: null};
+    s.last = m; if (m.from !== me && m.t > (CHAT.reads[c] || 0)) s.unread++; out.set(c, s);
+  }
+  return out;
+}
+function chatConvs() { // the Team room first, then the people: those with something unread, then the most recent talk, then by name
+  const sum = chatSummary(), mk = (id, name) => ({id, name, ...(sum.get(id) || {unread: 0, last: null})});
+  const people = sendOthers().map(([id, n]) => mk(id, n)).sort((a, b) => (b.unread > 0) - (a.unread > 0) || (b.last?.t || 0) - (a.last?.t || 0) || a.name.localeCompare(b.name));
+  return [mk('room', 'Team room'), ...people];
+}
+const chatTotal = () => [...chatSummary()].reduce((n, [c, s]) => n + (c === 'room' && CHAT.mute.room ? 0 : s.unread), 0); // the Team room does not count while its alerts are off
+const chatClock = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+const chatWhen = t => ymd(new Date(t)) === ymd(new Date()) ? chatClock(t) : new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+const chatDay = d => d === ymd(new Date()) ? 'Today' : d === ymd(new Date(Date.now() - 864e5)) ? 'Yesterday' : new Date(d + 'T12:00:00').toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
+const initials = name => Array.from(name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => Array.from(w)[0]).join('')).join('').toUpperCase() || '?';
+
+/* where chat is open, and what is shown */
+let chatPrevTotal = 0, chatIsOpen = false, chatConv = '', chatSig = '', chatSel = '', chatStick = false, chatBelow = 0, chatDrawn = new Set(), chatPane = () => document.documentElement.dataset.pane === 'chat';
+const chatDraft = {};
+const chatViewing = () => chatOn() && (PHONE ? chatPane() : chatIsOpen);
+const chatWatching = c => chatViewing() && chatConv === c && !document.hidden && document.hasFocus(); // is this chat in front of you right now?
+async function ensureMyName() { // a person who has only used the phone has no name yet, and a message needs one
+  if (INB.names[sess.uid]) return;
+  for (const n of [baseName(), baseName() + ' 2', baseName() + ' 3']) if (await saveName(n)) { INB.names[sess.uid] = n; inbSave(); return; }
+}
+
+/* loading, and noticing what changed */
+async function loadChat(kind) { // 'full': everything, once after signing in. 'check': what is new, and which messages are gone. Otherwise just what is new
+  const look = () => JSON.stringify([CHAT.rows.map(r => r.id), CHAT.reads, CHAT.ok, CHAT.missing, INB.names, Object.keys(GM.here).filter(hereNow)]), before = look();
+  try {
+    if (CHAT.uid !== sess.uid) CHAT = {...noChat(), uid: sess.uid};
+    if (chatPurged !== sess.uid) { await rest('rpc/shiftdesk_purge_chat', {method: 'POST', body: {}}); chatPurged = sess.uid; }
+    const wasOk = CHAT.ok, seen = new Set(CHAT.seen);
+    if (kind === 'full' && wasOk && CHAT.rows.length && Date.now() - chatFullAt < 12e4) kind = 'new'; // the sync cycle asks every minute: no need to read everything again
+    const news = async () => { // only what is new, with a little overlap so a message that was saved late is not missed
+      const since = new Date(Math.max(...CHAT.rows.map(m => m.t)) - 10000).toISOString();
+      const r = (await rest(`shiftdesk_chat?select=${CHSEL}&created_at=gt.${encodeURIComponent(since)}&order=created_at.asc&limit=100`)).data;
+      if (!Array.isArray(r)) throw new Error('The chat answered in an unexpected way');
+      const have = new Set(CHAT.rows.map(m => m.id)); CHAT.rows.push(...r.map(chatRow).filter(m => m && !have.has(m.id)));
+    }, marks = async () => {
+      const k = (await rest('shiftdesk_chat_reads?select=conv,read_at')).data;
+      if (Array.isArray(k)) for (const x of k) { const at = chatMs(str(x?.read_at)), c = str(x?.conv); if (isConv(c) && Number.isFinite(at)) { CHAT.reads[c] = Math.max(CHAT.reads[c] || 0, at); chatMarked[c] = Math.max(chatMarked[c] || 0, at); } }
+    };
+    if (kind === 'full' || !wasOk || !CHAT.rows.length) {
+      const r = (await rest(`shiftdesk_chat?select=${CHSEL}&order=created_at.desc&limit=${CHAT_MAX}`)).data;
+      if (!Array.isArray(r)) throw new Error('The chat answered in an unexpected way');
+      CHAT.rows = r.map(chatRow).filter(Boolean); await marks(); chatFullAt = Date.now();
+    } else {
+      await news();
+      if (kind === 'check') { // which messages are still there: only their ids are asked for
+        const r = (await rest(`shiftdesk_chat?select=id,created_at&order=created_at.desc&limit=${CHAT_MAX}`)).data;
+        if (Array.isArray(r)) { const alive = new Set(r.map(x => str(x?.id))), oldest = r.length >= CHAT_MAX ? Math.min(...r.map(x => chatMs(str(x?.created_at)))) : 0; CHAT.rows = CHAT.rows.filter(m => alive.has(m.id) || m.t < oldest); }
+        await marks(); chatFullAt = Date.now();
+      }
+    }
+    CHAT.rows = CHAT.rows.filter(m => m.t > Date.now() - 7 * 864e5); // the cloud hides them after 7 days
+    CHAT.rows.sort((a, b) => a.t - b.t || a.id.localeCompare(b.id)); if (CHAT.rows.length > CHAT_MAX) CHAT.rows = CHAT.rows.slice(-CHAT_MAX);
+    CHAT.ok = true; CHAT.missing = false;
+    if (!INB.names[sess.uid] || CHAT.rows.some(m => !INB.names[m.from] || (m.to && !INB.names[m.to])) || Date.now() - peopleAt > (chatViewing() ? 10000 : 120000)) await loadPeople().catch(() => {});
+    await ensureMyName().catch(() => {});
+    const others = CHAT.rows.filter(m => m.from !== sess.uid && chatMine(m)), fresh = others.filter(m => !seen.has(m.id));
+    CHAT.seen = others.map(m => m.id).slice(-400);
+    if (wasOk && fresh.length) chatAlert(fresh);
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) CHAT = {...noChat(), uid: sess.uid, missing: true}; // chat.sql has not been run: no chat for colleagues, a note for you
+    // offline or a hiccup: what this PC last saw stays
+  }
+  chatSave(); if (before !== look()) chatRender();
+}
+function chatAlert(fresh) { // a sound, a message on the screen and, when Shift Desk is in the background, a Windows pop-up. It names the person and never shows what they wrote: anyone at the desk could see it
+  const by = new Map(); for (const m of fresh) { const c = chatConvOf(m); if (!by.has(c)) by.set(c, []); by.get(c).push(m); }
+  const lines = [];
+  for (const [c, list] of by) {
+    if (chatWatching(c) || (c === 'room' && CHAT.mute.room)) continue;
+    const who = [...new Set(list.map(m => nameOf(m.from)))].join(', ');
+    lines.push({c, text: c === 'room' ? (list.length === 1 ? `${who} wrote in the Team room` : `${list.length} new messages in the Team room`) : list.length === 1 ? `${who} sent you a message` : `${list.length} new messages from ${who}`});
+  }
+  if (!lines.length) return;
+  for (const l of lines) if (!locked) toast(l.text, {label: 'Open', fn: () => openChat(l.c)});
+  if (alertsOn()) { ding(); popup(lines.length === 1 ? lines[0].text : `${lines.length} chats have new messages`, 'shiftdesk-chat', null, () => openChat(lines[0].c)); }
+}
+const chatMarked = {}, chatMarking = {};
+function chatMarkRead() { // what you are looking at counts as read, here and in the cloud
+  if (!chatConv || !chatWatching(chatConv)) return;
+  const c = chatConv, last = chatMsgs(c).filter(m => m.from !== sess.uid).pop(); if (!last) return;
+  if ((CHAT.reads[c] || 0) < last.t) { CHAT.reads[c] = last.t; chatSave(); chatBadges(); }
+  if ((chatMarked[c] || 0) >= last.t || chatMarking[c]) return;
+  chatMarking[c] = true;
+  rest('shiftdesk_chat_reads?on_conflict=user_id,conv', {method: 'POST', body: {user_id: sess.uid, conv: c, read_at: last.at}, prefer: 'resolution=merge-duplicates,return=minimal'})
+    .then(() => { chatMarked[c] = Math.max(chatMarked[c] || 0, last.t); }).catch(() => {}).finally(() => { chatMarking[c] = false; });
+}
+let chatAt = 0, chatBusy = false;
+async function chatTick() {
+  if (!cloudOn || !sess || !CHAT.ok || chatBusy) return;
+  const hot = Date.now() - (CHAT.rows[CHAT.rows.length - 1]?.t || 0) < 6e5, gap = document.hidden ? 19900 : chatViewing() ? 1900 : hot ? 5900 : 9900;
+  if (Date.now() - chatAt < gap) return;
+  chatAt = Date.now(); chatBusy = true;
+  try { await loadChat(Date.now() - chatFullAt > (chatViewing() ? 9000 : 18e4) ? 'check' : 'new'); await beat(); } catch {} finally { chatBusy = false; }
+}
+setInterval(chatTick, 1000);
+addEventListener('focus', () => { if (chatViewing()) { chatAt = 0; chatMarkRead(); chatSig = ''; drawChat(); } });
+
+/* the parts you see: the button in the top band, the tab on the phone, the card, the window */
+function chatBadges() {
+  const on = chatOn(), total = on ? chatTotal() : 0, label = total ? `Chat, ${total} unread` : 'Chat';
+  const fab = $('#chatfab'), open = chatIsOpen && !$('#chatwin').hidden; fab.hidden = !on || PHONE || open; document.body.classList.toggle('has-chatfab', on && !PHONE); setBadge(fab, Math.min(total, 99)); fab.ariaLabel = fab.title = label;
+  fab.classList.toggle('ping', total > chatPrevTotal); chatPrevTotal = total;
+  $('#ptabChat').hidden = !(on && PHONE); setBadge($('#ptabChat'), total); $('#ptabChat').ariaLabel = $('#ptabChat').title = label;
+}
+function chatRender() { chatBadges(); renderChatCard(); drawChat(); }
+function chatBlank() { chatIsOpen = false; chatConv = ''; chatSig = ''; chatSel = ''; for (const k of Object.keys(chatDraft)) delete chatDraft[k]; chatDrawn = new Set(); $('#chatwin').replaceChildren(); $('#chatwin').hidden = true; $('#chatfab').hidden = $('#ptabChat').hidden = true; setBadge($('#chatfab'), 0); setBadge($('#ptabChat'), 0); chatPrevTotal = 0; document.body.classList.remove('has-chatfab'); }
+function chatRow2(c) { // one line in the list of chats, in the window and on the card
+  const room = c.id === 'room', last = c.last, who = last ? (last.from === sess.uid ? 'You: ' : room ? nameOf(last.from).split(' ')[0] + ': ' : '') : '';
+  return h('button', {class: 'crow' + (c.unread ? ' unread' : ''), type: 'button', onclick: () => openChat(c.id), 'aria-label': `${c.name}${c.unread ? `, ${c.unread} unread` : ''}`},
+    h('span', {class: 'cav' + (room ? ' room' : '')}, room ? ico('users', 20) : initials(c.name)),
+    h('span', {class: 'cmain'}, h('span', {class: 'cname'}, c.name, !room && hereNow(c.id) ? h('span', {class: 'here'}, 'here now') : null),
+      h('span', {class: 'cprev'}, last ? who + last.body.replace(/\s+/g, ' ') : room ? 'Everyone who has signed in can read this' : 'Say hello')),
+    h('span', {class: 'cside'}, last ? h('span', {class: 'meta'}, chatWhen(last.t)) : null, c.unread ? h('span', {class: 'tbadge', 'data-n': String(Math.min(c.unread, 99)), 'aria-hidden': 'true'}) : null));
+}
+function renderChatCard() {
+  const box = $('#chat'), base = cloudOn && !locked && !!sess && !PHONE;
+  box.hidden = !(base && (CHAT.ok || (CHAT.missing && CAT.admin)));
+  if (box.hidden) return;
+  if (!CHAT.ok) return box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Chat')), h('p', {class: 'muted'}, 'Chat needs one more step. Run supabase/chat.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
+  const need = chatTotal(), convs = chatConvs().filter(c => c.id === 'room' || c.last || c.unread).slice(0, 5);
+  box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Chat', need ? h('span', {class: 'tbadge', 'data-n': String(need), 'aria-hidden': 'true'}) : null, need ? h('span', {class: 'sr-only'}, ` ${need} unread`) : null),
+    h('button', {class: 'btn sm', type: 'button', onclick: () => openChat(chatPick())}, ico('message-circle'), 'Open chat')),
+    h('ul', {class: 'chatrows'}, convs.map(c => h('li', {}, chatRow2(c)))));
+}
+function chatShell() { // the window is built once, so what you are typing is not lost when a message arrives
+  const win = $('#chatwin'); if (win.firstChild) return;
+  win.setAttribute('role', PHONE ? 'region' : 'dialog');
+  win.append(
+    h('div', {class: 'chat-head', id: 'chatHead'},
+      h('button', {class: 'icon-btn on-bar', type: 'button', id: 'chatBack', 'aria-label': 'Back to all chats', title: 'All chats', onclick: () => chatGo('')}, ico('arrow-left', 18)),
+      h('div', {class: 'chat-title'}, h('h2', {id: 'chatTitle'}, 'Chat'), h('span', {class: 'chat-sub', id: 'chatSub'})),
+      h('button', {class: 'icon-btn on-bar', type: 'button', id: 'chatMute', 'aria-label': 'Alerts for the Team room', onclick: toggleMute}),
+      h('button', {class: 'icon-btn on-bar', type: 'button', id: 'chatClose', 'aria-label': 'Close chat', title: 'Close', onclick: closeChat}, ico('x', 18))),
+    h('div', {class: 'chat-body', id: 'chatBody'}),
+    h('form', {class: 'chat-compose', id: 'chatForm', novalidate: true, onsubmit: e => { e.preventDefault(); sendChat(); }},
+      h('textarea', {id: 'chatText', class: 'field', rows: 1, maxlength: CHAT_LEN, 'aria-label': 'Message', placeholder: 'Write a message', autocomplete: 'off', oninput: chatInput, onkeydown: chatKey}),
+      h('button', {class: 'btn primary', type: 'submit', id: 'chatSend', 'aria-label': 'Send message', onpointerdown: e => e.preventDefault()}, ico('send', 16), h('span', {class: 'ctxt'}, 'Send'))), // pressing Send must not take the cursor out of the box, or the phone keyboard drops and the button moves away from the finger
+    h('p', {class: 'err', id: 'chatErr', role: 'alert'}),
+    h('p', {class: 'chat-note', id: 'chatNote'}, 'Keep guest names and card numbers out of chat. Messages are deleted after 7 days.'),
+    h('p', {class: 'sr-only', id: 'chatLive', 'aria-live': 'polite'}));
+  win.addEventListener('keydown', e => { if (e.key === 'Escape' && !PHONE) { e.preventDefault(); closeChat(); } });
+}
+function drawChat(force) {
+  const win = $('#chatwin'), show = chatOn() && (PHONE ? chatPane() : chatIsOpen);
+  win.hidden = !show; if (!show) return;
+  chatShell();
+  const conv = chatConv, convs = conv ? null : chatConvs(), body = $('#chatBody'), room = conv === 'room';
+  const sig = JSON.stringify(conv ? [conv, chatMsgs(conv).map(m => m.id), chatSel, hereNow(conv), INB.names[conv], CHAT.mute.room, nameOf(sess.uid)] : [convs.map(c => [c.id, c.name, c.unread, c.last?.id, hereNow(c.id)])]);
+  $('#chatBack').hidden = !conv; $('#chatHead').classList.toggle('back', !!conv);
+  $('#chatMute').hidden = !room;
+  $('#chatBody').hidden = false; $('#chatForm').hidden = $('#chatNote').hidden = !conv;
+  $('#chatTitle').textContent = conv ? chatTitle(conv) : 'Chat';
+  const sub = $('#chatSub'); sub.replaceChildren(); if (conv) { sub.append(room ? 'Everyone who has signed in' : `Private: only you and ${nameOf(conv)}`); if (!room && hereNow(conv)) sub.append(h('span', {class: 'here'}, 'here now')); }
+  if (room) { const on = !CHAT.mute.room, b = $('#chatMute'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Alerts for the Team room are on. Click to turn them off' : 'Alerts for the Team room are off. Click to turn them on'; b.replaceChildren(ico(on ? 'bell' : 'bell-off', 18)); }
+  if (!force && sig === chatSig) { chatMarkRead(); return; }
+  chatSig = sig;
+  if (!conv) { body.replaceChildren(h('ul', {class: 'chat-list'}, convs.map(c => h('li', {}, chatRow2(c))), convs.length === 1 ? h('li', {}, h('p', {class: 'chat-empty'}, 'Your colleagues show up here after they sign in once. Until then you can write in the Team room.')) : null)); chatDrawn = new Set(); return; }
+  drawThread(body, conv);
+  chatMarkRead();
+}
+let chatShown = {conv: '', ids: [], sel: '', names: ''}; // what the thread on screen was built from, so a new message is added at the bottom and the rest stays as it is (a half selected piece of text is not lost)
+function msgNodes(msgs, from, conv) {
+  const me = sess.uid, out = []; let prev = from ? msgs[from - 1] : null, day = prev ? ymd(new Date(prev.t)) : '';
+  for (const m of msgs.slice(from)) {
+    const d = ymd(new Date(m.t)), mine = m.from === me, start = !prev || prev.from !== m.from || m.t - prev.t > 3e5 || d !== day;
+    if (d !== day) { out.push(h('div', {class: 'chat-day'}, chatDay(d))); day = d; }
+    out.push(h('div', {class: 'cmsg ' + (mine ? 'mine' : 'theirs') + (start ? ' first' : '') + (chatSel === m.id ? ' sel' : ''), 'data-id': m.id},
+      !mine && room_(conv) && start ? h('span', {class: 'cmsg-who'}, nameOf(m.from)) : null,
+      h('div', {class: 'cmsg-row'},
+        mine ? h('button', {class: 'icon-btn ctake', type: 'button', 'aria-label': `Take back your message: ${m.body.slice(0, 40)}`, title: 'Take it back', onclick: () => takeBack(m)}, ico('undo-2', 16)) : null,
+        h('div', {class: 'cbub', onclick: mine && PHONE ? () => { chatSel = chatSel === m.id ? '' : m.id; chatSig = ''; drawChat(); } : null}, h('span', {class: 'cmsg-text'}, m.body), h('time', {class: 'cmsg-time', datetime: new Date(m.t).toISOString()}, chatClock(m.t))))));
+    prev = m;
+  }
+  return out;
+}
+function drawThread(body, conv) {
+  const msgs = chatMsgs(conv), me = sess.uid;
+  let box = $('.chat-msgs', body), pill = $('.chat-new', body); const first = !box;
+  if (first) { box = h('div', {class: 'chat-msgs', tabindex: 0, 'aria-label': `Messages with ${chatTitle(conv)}`, onscroll: () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 60 && chatBelow) { chatBelow = 0; pill.hidden = true; } }});
+    pill = h('button', {class: 'btn sm chat-new', type: 'button', hidden: true, onclick: () => { box.scrollTop = box.scrollHeight; chatBelow = 0; pill.hidden = true; }}, ico('arrow-down', 14), 'New messages'); body.replaceChildren(box, pill); chatShown = {conv: '', ids: [], sel: '', names: ''}; }
+  const atBottom = first || box.scrollHeight - box.scrollTop - box.clientHeight < 60, was = box.scrollTop, fresh = msgs.filter(m => m.from !== me && !chatDrawn.has(m.id));
+  const ids = msgs.map(m => m.id), names = [...new Set(msgs.map(m => m.from))].map(nameOf).join('|');
+  const grew = chatShown.conv === conv && chatShown.ids.length > 0 && chatShown.sel === chatSel && chatShown.names === names && ids.length >= chatShown.ids.length && chatShown.ids.every((id, i) => ids[i] === id);
+  if (grew) { if (ids.length > chatShown.ids.length) box.append(...msgNodes(msgs, chatShown.ids.length, conv)); }
+  else { const out = msgNodes(msgs, 0, conv); if (!out.length) out.push(h('p', {class: 'chat-empty'}, conv === 'room' ? 'Nothing here yet. Write the first message for the whole team.' : `Nothing here yet. Say hello to ${nameOf(conv)}.`)); box.replaceChildren(...out); }
+  chatShown = {conv, ids, sel: chatSel, names};
+  if (first || chatStick || atBottom) { box.scrollTop = box.scrollHeight; chatStick = false; chatBelow = 0; pill.hidden = true; }
+  else { if (!grew) box.scrollTop = was; if (fresh.length) { chatBelow += fresh.length; pill.hidden = false; } }
+  chatDrawn = new Set(ids);
+  if (fresh.length && chatWatching(conv)) $('#chatLive').textContent = fresh.length === 1 ? `${nameOf(fresh[0].from)}: ${fresh[0].body}` : `${fresh.length} new messages`;
+}
+const room_ = c => c === 'room';
+
+/* opening, closing, writing */
+function chatGo(conv) { // '' is the list of chats
+  const ta = $('#chatText'); if (ta && chatConv) chatDraft[chatConv] = ta.value;
+  chatConv = conv; chatSig = ''; chatSel = ''; chatStick = true; chatBelow = 0; chatDrawn = new Set(); chatShown = {conv: '', ids: [], sel: '', names: ''};
+  const win = $('#chatwin'); if (win.firstChild) { $('#chatErr').textContent = ''; $('#chatBody').replaceChildren(); }
+  drawChat(true);
+  const t = $('#chatText'); if (t && conv) { t.value = chatDraft[conv] || ''; chatSize(); if (!PHONE) t.focus(); }
+  chatAt = 0; chatTick();
+}
+function chatPick() { // the bubble and the card button: the one chat with something unread, otherwise where you left off
+  const un = [...chatSummary()].filter(([c, s]) => s.unread && !(c === 'room' && CHAT.mute.room)); return un.length === 1 ? un[0][0] : chatConv;
+}
+function openChat(conv = chatConv) {
+  if (!chatOn()) return;
+  if (PHONE) { if (location.hash !== '#chat') location.hash = '#chat'; else drawChat(true); } else chatIsOpen = true;
+  chatGo(conv || ''); chatBadges();
+  if (!PHONE && !conv) $('#chatwin').focus({preventScroll: true}); // so Escape works from the list too
+  loadPeople().then(() => chatRender()).catch(() => {}); // a colleague who signed in a moment ago is in the list
+}
+function closeChat() { const t = $('#chatText'); if (t && chatConv) chatDraft[chatConv] = t.value; chatIsOpen = false; $('#chatwin').hidden = true; chatBadges(); renderChatCard(); if (!PHONE) $('#chatfab').focus(); }
+$('#chatfab').onclick = () => openChat(chatPick());
+function toggleMute() { CHAT.mute.room = !CHAT.mute.room; chatSave(); toast(CHAT.mute.room ? 'Alerts for the Team room are off. Messages still show here' : 'Alerts for the Team room are on'); chatSig = ''; chatRender(); }
+function chatSize() { const t = $('#chatText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 120) + 'px'; }
+function chatInput() { const t = $('#chatText'), card = maskCards(t.value); if (card.hit) { t.value = card.text; cardToast(); } chatSize(); if (chatConv) chatDraft[chatConv] = t.value; }
+function chatKey(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !PHONE) { e.preventDefault(); sendChat(); } } // on the phone the return key starts a new line and the Send button sends
+const chatFail = x => { if (x instanceof AuthError) { gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); return ''; } return x instanceof TypeError ? 'Cannot reach the cloud. Your message was not sent. Try again in a moment' : x.message; };
+async function sendChat() {
+  const ta = $('#chatText'), conv = chatConv; if (!ta || !conv || locked) return;
+  const card = maskCards(ta.value.trim()), body = card.text.trim().slice(0, CHAT_LEN); if (!body) return;
+  if (card.hit) cardToast();
+  ta.value = ''; chatDraft[conv] = ''; chatSize(); $('#chatErr').textContent = '';
+  try {
+    await ensureMyName();
+    const res = await rest(`shiftdesk_chat?select=${CHSEL}`, {method: 'POST', body: {body, ...(conv !== 'room' && {to_id: conv})}, prefer: 'return=representation'}), row = chatRow(res.data?.[0]);
+    if (!row) throw new Error('The cloud did not accept that message. Run supabase/chat.sql first (see SYNC.md)');
+    if (!CHAT.rows.some(m => m.id === row.id)) { CHAT.rows.push(row); CHAT.rows.sort((a, b) => a.t - b.t || a.id.localeCompare(b.id)); }
+    chatStick = true; chatSave(); chatRender(); chatAt = 0;
+  } catch (x) { const msg = chatFail(x); if (!ta.value) { ta.value = body; chatDraft[conv] = body; chatSize(); } if (msg) $('#chatErr').textContent = msg; }
+}
+async function takeBack(m) {
+  try {
+    await rest(`shiftdesk_chat?id=eq.${m.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
+    CHAT.rows = CHAT.rows.filter(x => x.id !== m.id); chatSel = ''; chatSave(); chatRender(); toast('Message taken back');
+  } catch (x) { const msg = chatFail(x); if (msg) toast(msg); }
+}
+if (PHONE) { // the phone keyboard covers the bottom of the page: while you type, the chat takes the whole visible area and the tab bar steps aside
+  document.addEventListener('focusin', e => document.documentElement.classList.toggle('chat-typing', e.target.id === 'chatText'));
+  document.addEventListener('focusout', e => { if (e.target.id === 'chatText') document.documentElement.classList.remove('chat-typing'); });
+  if (window.visualViewport) { const fit = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty('--vvt', v.offsetTop + 'px'); r.setProperty('--vvh', v.height + 'px'); }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit(); }
+}
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
@@ -3071,7 +3439,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY, GKEY, TKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY, GKEY, TKEY, CHKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
@@ -3362,12 +3730,13 @@ document.addEventListener('click', e => { if (e.target.closest('[data-close]')) 
 function route() {
   if (locked) return;
   if (PHONE) { // three panes and nothing else
-    const pane = ['calls', 'roster'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tasks';
+    const pane = ['calls', 'roster'].includes(location.hash.slice(1)) || (location.hash === '#chat' && chatOn()) ? location.hash.slice(1) : 'tasks';
     document.documentElement.dataset.pane = pane; scrollTo(0, 0); closePop();
-    const pt = $('#paneTitle'); pt.hidden = pane === 'roster'; pt.textContent = pane === 'calls' ? 'Wake-up calls and taxis' : 'Tasks'; // the Roster pane has its own visible heading
+    const pt = $('#paneTitle'); pt.hidden = pane === 'roster'; pt.textContent = pane === 'calls' ? 'Wake-up calls and taxis' : pane === 'chat' ? 'Chat' : 'Tasks'; // the Roster pane has its own visible heading
     $('#home').hidden = false; $('#roster').hidden = pane !== 'roster'; $('main').hidden = false; $('#tools').hidden = true;
     $$('#ptabs a').forEach(a => a.dataset.pane === pane ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (pane === 'roster') renderRoster();
+    if (pane === 'chat') { drawChat(true); chatTick(); }
     return;
   }
   const tool = TOOLS.find(x => location.hash === '#' + x[1])?.[1];
@@ -3387,7 +3756,7 @@ function renderHead() {
   const info = me && todayInfo(me, now, offSet(S.offCodes));
   sub.hidden = !info; if (info) sub.textContent = info.state === 'off' ? 'Day off' : info.label;
 }
-function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderCalls(); renderGames(); renderRoster(); }
+function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderCalls(); renderGames(); chatRender(); renderRoster(); }
 
 $$('[data-ico]').forEach(el => el.prepend(ico(el.dataset.ico, +el.dataset.size || 16)));
 addEventListener('hashchange', route);
