@@ -199,6 +199,18 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 .name-in::placeholder,.tag input::placeholder{color:var(--ink-3);font-weight:400}
 .rm{flex:none;width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer}
 .rm:hover{background:var(--hover);color:var(--danger)}
+/* Copies: most rooms need one envelope; a room with two guests may need two. The box turns accent-coloured when it is more than one. */
+.copies{display:flex;align-items:center;flex:none;height:34px;border:1px solid var(--line-2);border-radius:8px;background:var(--field);overflow:hidden}
+.copies button{width:25px;height:100%;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;padding:0}
+.copies button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.copies button:disabled{opacity:.35;cursor:not-allowed}
+.copies output{min-width:28px;text-align:center;font:700 13px/1 var(--brand);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.copies.multi{border-color:var(--accent)}
+.copies.multi output{color:var(--accent)}
+.copies-chip{position:absolute;left:8px;bottom:8px;pointer-events:none;font:700 12px/1 var(--brand);border-radius:20px;padding:6px 10px;white-space:nowrap;background:#23223B;color:#fff}   /* solid, so it reads on the white paper and on a scanned envelope picture */
+.grid.size-s .card-foot{flex-wrap:wrap}
+.grid.size-s .name-in{flex:1 1 100%;order:9}
+.grid.size-s .card-foot .tag{margin-right:auto}
 /* Lines for each envelope: one box per line under each card, set up in the bar above the cards */
 .card-lines{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin:8px 38px 0 47px}
 .card-lines label{display:contents}
@@ -351,8 +363,8 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
   .brand h1{font-size:16px;line-height:24px}
   .brand p{margin-top:0}
   .brand svg{color:var(--text-2)}
-  .off-label,.status-chip,.line-lbl{font-weight:500}
-  .seq,.tag input{font-family:var(--mono);font-weight:500}
+  .off-label,.status-chip,.line-lbl,.copies-chip{font-weight:500}
+  .seq,.tag input,.copies output{font-family:var(--mono);font-weight:500}
   .btn{font-weight:500;font-size:14px}
   .btn.primary{background:var(--primary);border-color:transparent;color:var(--on-primary)}
   .btn.primary:hover:not(:disabled){background:var(--primary-hover);border-color:transparent}
@@ -467,6 +479,7 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
         <div class="count"><strong id="count-main"></strong><span id="count-sub"></span></div>
         <button class="btn sm" id="btn-all">Tick all</button>
         <button class="btn sm" id="btn-none">Untick all</button>
+        <button class="btn sm" id="btn-copies" title="Print more than one envelope for the ticked rooms">Copies…</button>
         <label class="sort">Sort by
           <select class="input" id="sort-sel">
             <option value="room">Room number</option>
@@ -511,6 +524,22 @@ dialog::backdrop{background:rgba(20,21,43,.5)}
       <button type="button" class="btn" id="g-cancel">Cancel</button>
       <button type="button" class="btn" id="g-saveas">Save as new group</button>
       <button type="submit" class="btn primary" id="g-save">Save group</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Copies of each envelope -->
+<dialog id="dlg-copies" aria-labelledby="cp-title">
+  <form class="dlg" method="dialog" id="cp-form">
+    <h2 id="cp-title">Copies of each envelope</h2>
+    <p>Every room prints one envelope unless you say otherwise. For one room, use the − and + under its envelope. To change many rooms at once, use this.</p>
+    <label class="check"><input type="radio" name="cp-mode" value="same" checked><span>The same number for every ticked room</span></label>
+    <label class="field" style="margin:-4px 0 14px 26px;max-width:150px"><span class="lbl">Copies of each</span><input class="input" id="cp-n" type="number" min="1" max="9" step="1" value="2" inputmode="numeric" required></label>
+    <label class="check"><input type="radio" name="cp-mode" value="adults"><span>One for each adult in the room<small>Counted from the rooming list, or from the names on the envelope. A room with no count gets one.</small></span></label>
+    <p class="hint">To go back to one envelope per room, choose the first option and type 1. Only ticked rooms change.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="cp-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="cp-apply">Apply</button>
     </div>
   </form>
 </dialog>
@@ -652,6 +681,7 @@ const DEFAULT_LAYOUT = Object.freeze({ logoX: 102, logoY: 9.5, logoW: 99, logoH:
 // design (saved with a group); each envelope's own text lives on the envelope item (item.custom[id]).
 const DEFAULT_DESIGN = Object.freeze({ logoId: null, logoScale: 100, logoAlign: 'center', roomLabel: 'ROOM NUMBER:', showName: true, nameLabel: 'GUEST NAME:', nameStyle: 'tfl', extraLine: '', customLines: Object.freeze([]) });
 const MAX_CUSTOM_LINES = 3;
+const MAX_COPIES = 9;   // envelopes printed for one room, at most
 /* A design object that never shares arrays with the defaults or with a saved group. */
 function freshDesign(d) {
   const src = d ? JSON.parse(JSON.stringify(d)) : {};
@@ -750,7 +780,7 @@ const S = {
   logos: [],           // { id, name, dataUrl, w, h, added }
   design: freshDesign(),
   groupId: null,
-  items: [],           // envelopes: { id, room, parts:[{title,first,last,raw}], nameOverride, include, order, records, status }
+  items: [],           // envelopes: { id, room, parts:[{title,first,last,raw}], nameOverride, include, order, records, status, copies }
   source: null,        // { kind:'xml'|'manual'|'group', ... }
   libOpen: false
 };
@@ -759,11 +789,15 @@ const logoUrls = new Map();
 let bgUrl = null;
 
 function newItem(o) {
-  return Object.assign({ id: uid(), room: '', parts: [], nameOverride: null, include: true, order: orderCounter++, records: [], status: '', custom: {} }, o);
+  return Object.assign({ id: uid(), room: '', parts: [], nameOverride: null, include: true, order: orderCounter++, records: [], status: '', custom: {}, copies: 1 }, o);
 }
 const currentGroup = () => S.groups.find(g => g.id === S.groupId) || null;
 const currentLogo = () => S.logos.find(l => l.id === S.design.logoId) || null;
 const includedItems = () => orderedItems().filter(i => i.include);
+/* How many envelopes print for a room: 1 unless asked for more. Kept on this PC only (it is not part of a group's synced design). */
+const copiesOf = (it) => Math.min(MAX_COPIES, Math.max(1, Math.floor(Number(it && it.copies)) || 1));
+const pageCount = (items) => items.reduce((n, i) => n + copiesOf(i), 0);
+const seqLabel = (first, it) => { const c = copiesOf(it); return c > 1 ? `${first}\u2013${first + c - 1}` : String(first); };
 
 /* =====================================================================
    Persistence
@@ -1091,7 +1125,7 @@ function applyGroup(g, loadRooms) {
   } else if (loadRooms === true && g.rooms && g.rooms.length) loadGroupRooms(g);
 }
 function loadGroupRooms(g) {
-  S.items = g.rooms.map(r => newItem({ room: r.room, nameOverride: r.name || '' }));
+  S.items = g.rooms.map(r => newItem({ room: r.room, nameOverride: r.name || '', copies: Math.min(MAX_COPIES, Math.max(1, Math.floor(Number(r.copies)) || 1)) }));
   S.source = { kind: 'group', groupId: g.id };
 }
 function selectGroup(id) {
@@ -1102,7 +1136,7 @@ function selectGroup(id) {
   saveSession();
   renderAll(!hadRooms && S.items.length > 0);
 }
-function snapshotRooms() { return orderedItems().map(it => ({ room: it.room, name: displayName(it) })); }
+function snapshotRooms() { return orderedItems().map(it => copiesOf(it) > 1 ? { room: it.room, name: displayName(it), copies: copiesOf(it) } : { room: it.room, name: displayName(it) }); }
 function suggestGroupName() {
   const src = S.source;
   if (src && src.kind === 'xml') { const b = src.blocks.find(x => x.code === src.block); return (b && b.desc) || ''; }
@@ -1409,7 +1443,7 @@ function renderAll(deal) {
   renderMain(deal); renderPrint();
 }
 function renderTopbar() {
-  const n = includedItems().length;
+  const n = pageCount(includedItems());
   $('#print-label').textContent = n ? `Print ${plural(n, 'envelope')}` : 'Print';
   $('#btn-print').disabled = !n;
   $('#btn-test').disabled = !n;
@@ -1601,6 +1635,8 @@ function renderToolbar() {
   $('#count-main').textContent = plural(all, 'envelope');
   const sub = $('#count-sub');
   sub.replaceChildren(inc === all ? `All ${all === 1 ? '' : all + ' '}ticked to print.` : `${inc} of ${all} ticked to print.`);
+  const total = pageCount(includedItems());
+  if (total > inc) sub.append(` ${plural(total, 'envelope')} will print with the extra copies.`);
   if (noRoom) sub.append(' ', h('span', { class: 'warn' }, `${plural(noRoom, 'envelope')} without a room number.`));
   $('#sort-sel').value = S.settings.sort;
   const size = S.settings.previewSize || 'm';
@@ -1610,18 +1646,26 @@ function renderToolbar() {
   grid.classList.toggle('size-l', size === 'l');
   renderLineBarCounts();
 }
+function buildCopies(item) {
+  const c = copiesOf(item);
+  return h('span', { class: 'copies' + (c > 1 ? ' multi' : ''), role: 'group', 'aria-label': 'Envelopes to print for this room', title: 'How many envelopes to print for this room. Usually 1.' },
+    h('button', { type: 'button', 'data-f': 'copies-down', title: 'One fewer envelope', 'aria-label': 'One fewer envelope for this room', disabled: c <= 1 }, svgIcon('<path d="M5 12h14"/>', 14)),
+    h('output', { 'aria-live': 'polite' }, `×${c}`),
+    h('button', { type: 'button', 'data-f': 'copies-up', title: 'One more envelope', 'aria-label': 'One more envelope for this room', disabled: c >= MAX_COPIES }, svgIcon(ICON_PLUS, 14)));
+}
 function buildCard(item, seq, i) {
   const card = h('article', { class: 'card' + (item.include ? '' : ' off'), 'data-id': item.id, style: `--i:${i}` });
   const wrap = h('div', { class: 'env-wrap', title: infoTitle(item) }, buildEnv(item, false));
   if (item.status) wrap.append(h('span', { class: 'status-chip' }, fixCase(item.status) || item.status));
   if (!item.include) wrap.append(h('span', { class: 'off-label' }, 'Not printing'));
+  if (copiesOf(item) > 1) wrap.append(h('span', { class: 'copies-chip' }, `${copiesOf(item)} copies`));
   const cb = h('input', { type: 'checkbox', 'data-f': 'include', 'aria-label': `Print room ${showRoom(item.room) || '(no number)'}` });
   cb.checked = item.include;
   const room = h('input', { 'data-f': 'room', value: showRoom(item.room), placeholder: '–', maxlength: 12, autocomplete: 'off', 'aria-label': 'Room number' });
   const name = h('input', { class: 'name-in', 'data-f': 'name', value: displayName(item), placeholder: 'No name', autocomplete: 'off', 'aria-label': 'Guest name' });
   card.append(wrap, h('div', { class: 'card-foot' },
     h('label', { class: 'pick', title: 'Print order. Matches the page numbers in the print window.' }, cb, h('span', { class: 'seq' }, seq || '–')),
-    h('span', { class: 'tag' }, room), name,
+    h('span', { class: 'tag' }, room), name, buildCopies(item),
     h('button', { class: 'rm', 'data-f': 'remove', title: 'Remove this envelope', 'aria-label': 'Remove this envelope' }, svgIcon(ICON_X, 15))
   ));
   const lines = S.design.customLines || [];
@@ -1643,7 +1687,7 @@ function renderGrid(deal) {
   const grid = $('#grid');
   const focus = rememberFocus();
   let seq = 0;
-  grid.replaceChildren(...orderedItems().map((it, i) => buildCard(it, it.include ? ++seq : 0, i)));
+  grid.replaceChildren(...orderedItems().map((it, i) => { const first = seq + 1; if (it.include) seq += copiesOf(it); return buildCard(it, it.include ? seqLabel(first, it) : 0, i); }));
   restoreFocus(focus);
   if (deal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     grid.classList.remove('dealing'); void grid.offsetWidth; grid.classList.add('dealing');
@@ -1656,7 +1700,8 @@ function updateSeqs() {
   $$('#grid .card').forEach(card => {
     const it = byId.get(card.dataset.id);
     if (!it) return;
-    card.querySelector('.seq').textContent = it.include ? ++seq : '–';
+    card.querySelector('.seq').textContent = it.include ? seqLabel(seq + 1, it) : '–';
+    if (it.include) seq += copiesOf(it);
   });
 }
 function rememberFocus() {
@@ -1676,13 +1721,12 @@ function renderPrint() {
   const pr = $('#print-root');
   const items = includedItems();
   if (!items.length) { pr.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty-msg' }, 'No envelopes are ticked to print.'))); return; }
-  pr.replaceChildren(...items.map(it => h('section', { class: 'page', 'data-id': it.id }, buildEnv(it, true))));
+  pr.replaceChildren(...items.flatMap(it => Array.from({ length: copiesOf(it) }, () => h('section', { class: 'page', 'data-id': it.id }, buildEnv(it, true)))));
 }
 function refreshItem(item) {
   const card = $(`#grid .card[data-id="${item.id}"]`);
   if (card) { card.querySelector('.env').replaceWith(buildEnv(item, false)); card.querySelector('.env-wrap').title = infoTitle(item); }
-  const page = $(`#print-root .page[data-id="${item.id}"]`);
-  if (page) page.replaceChildren(buildEnv(item, true));
+  $$(`#print-root .page[data-id="${item.id}"]`).forEach(page => page.replaceChildren(buildEnv(item, true)));
 }
 const rerenderEnvelopes = debounce(() => { if (S.items.length) renderGrid(false); else renderHero(); renderPrint(); }, 90);
 function designChanged() {
@@ -1715,6 +1759,41 @@ function setInclude(item, on) {
     if (!on && !lbl) wrap.append(h('span', { class: 'off-label' }, 'Not printing'));
     if (on && lbl) lbl.remove();
   }
+}
+/* Change how many envelopes print for a room, without redrawing every card (so a typed-in box keeps its place). */
+function setCopies(item, n) {
+  item.copies = Math.min(MAX_COPIES, Math.max(1, Math.floor(Number(n)) || 1));
+  const card = $(`#grid .card[data-id="${item.id}"]`);
+  if (card) {
+    card.querySelector('.copies').replaceWith(buildCopies(item));
+    const wrap = card.querySelector('.env-wrap'), chip = wrap.querySelector('.copies-chip');
+    if (chip) chip.remove();
+    if (item.copies > 1) wrap.append(h('span', { class: 'copies-chip' }, `${item.copies} copies`));
+  }
+}
+function afterCopies() { updateSeqs(); renderToolbar(); renderTopbar(); renderPrint(); }
+function openCopies() {
+  if (!includedItems().length) { toast('Tick at least one envelope first.'); return; }
+  const dlg = $('#dlg-copies');
+  $('#cp-n').disabled = false;
+  dlg.querySelector('input[value="same"]').checked = true;
+  dlg.showModal();
+  $('#cp-n').select();
+}
+function applyCopies() {
+  const mode = $('#dlg-copies input[name="cp-mode"]:checked').value;
+  const n = Math.min(MAX_COPIES, Math.max(1, Math.floor(Number($('#cp-n').value)) || 1));
+  const targets = includedItems();
+  // One for each adult: the adults in the rooming list, else the names on the envelope, else one.
+  const want = (it) => mode === 'adults'
+    ? Math.min(MAX_COPIES, Math.max(1, it.records.reduce((t, r) => t + (r.adults || 0), 0) || it.parts.length || 1))
+    : n;
+  const before = new Map(S.items.map(i => [i.id, copiesOf(i)]));
+  targets.forEach(it => setCopies(it, want(it)));
+  afterCopies();
+  const more = targets.filter(it => copiesOf(it) > 1).length;
+  toast(more ? `${plural(more, 'room')} will print more than one envelope.` : 'Every ticked room prints one envelope.', 'info', 6000,
+    { label: 'Undo', fn: () => { S.items.forEach(i => { if (before.has(i.id)) setCopies(i, before.get(i.id)); }); afterCopies(); } });
 }
 function addRoomsFromInput() {
   const ta = $('#rooms-in');
@@ -1830,9 +1909,9 @@ async function doPrint(test) {
   // A labelled line left empty prints the label with nothing after it: check before using up envelopes.
   const toPrint = test ? items.slice(0, 1) : items;
   const empty = (S.design.customLines || []).filter(cl => (cl.label || '').trim())
-    .map(cl => ({ cl, n: toPrint.filter(i => !customValue(i, cl.id)).length })).filter(x => x.n);
+    .map(cl => ({ cl, n: toPrint.filter(i => !customValue(i, cl.id)).reduce((t, i) => t + (test ? 1 : copiesOf(i)), 0) })).filter(x => x.n);
   if (empty.length) {
-    const what = empty.map(x => `${lineName(x.cl)} is empty on ${x.n === toPrint.length && x.n > 1 ? `all ${x.n} envelopes` : plural(x.n, 'envelope')}`).join(', and ');
+    const what = empty.map(x => `${lineName(x.cl)} is empty on ${x.n === (test ? 1 : pageCount(toPrint)) && x.n > 1 ? `all ${x.n} envelopes` : plural(x.n, 'envelope')}`).join(', and ');
     const ok = await confirmBox('Some envelopes are missing a line', `${what}. Those envelopes will print the label with nothing after it.`, 'Print anyway');
     if (!ok) {
       const first = toPrint.find(i => !customValue(i, empty[0].cl.id));
@@ -2038,6 +2117,10 @@ function bindUI() {
   // Toolbar
   $('#btn-all').addEventListener('click', () => { S.items.forEach(i => setInclude(i, true)); updateSeqs(); renderToolbar(); renderTopbar(); renderPrint(); });
   $('#btn-none').addEventListener('click', () => { S.items.forEach(i => setInclude(i, false)); updateSeqs(); renderToolbar(); renderTopbar(); renderPrint(); });
+  $('#btn-copies').addEventListener('click', openCopies);
+  $('#cp-cancel').addEventListener('click', () => $('#dlg-copies').close());
+  $('#cp-form').addEventListener('submit', e => { e.preventDefault(); $('#dlg-copies').close(); applyCopies(); });   // close first, so the Undo message is not left inside the closed window
+  $$('#dlg-copies input[name="cp-mode"]').forEach(r => r.addEventListener('change', () => { $('#cp-n').disabled = r.value !== 'same'; }));
   $('#sort-sel').addEventListener('change', e => { S.settings.sort = e.target.value; saveSettings(); renderGrid(false); renderPrint(); });
   $$('input[name="psize"]').forEach(r => r.addEventListener('change', () => { S.settings.previewSize = r.value; saveSettings(); renderToolbar(); }));
   $('#btn-tip-ok').addEventListener('click', () => { S.settings.tipDismissed = true; saveSettings(); $('#tip').hidden = true; });
@@ -2050,6 +2133,14 @@ function bindUI() {
     const it = itemOf(e.target);
     if (!it) return;
     if (e.target.closest('[data-f="remove"]')) { removeItem(it.id); return; }
+    const cp = e.target.closest('[data-f="copies-up"], [data-f="copies-down"]');
+    if (cp) {
+      setCopies(it, copiesOf(it) + (cp.dataset.f === 'copies-up' ? 1 : -1));
+      afterCopies();
+      const again = $(`#grid .card[data-id="${it.id}"] [data-f="${cp.dataset.f}"]`);   // keep the keyboard focus on the same button
+      if (again && !again.disabled) again.focus({ preventScroll: true });
+      return;
+    }
     if (e.target.closest('.env-wrap')) { setInclude(it, !it.include); updateSeqs(); renderToolbar(); renderTopbar(); renderPrint(); }
   });
   grid.addEventListener('change', e => {
