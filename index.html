@@ -576,6 +576,7 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .gp.turn{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
 .gp-name{min-width:0;font-weight:500;overflow-wrap:anywhere}
 .gp-sub{display:block;font:400 12px/16px var(--mono);color:var(--text-3)}
+.gp-sub .here{margin-left:8px}.gp-sub .here:first-child{margin-left:0}
 .gp-mark{margin-left:auto;display:grid;place-items:center;flex:none;width:28px;height:28px}
 .gp-mark svg{width:22px;height:22px}
 .gp-mark .hole{width:28px;height:28px}.gp-mark .disc{inset:3px}
@@ -601,6 +602,34 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .disc.b{background:radial-gradient(circle,#f2ecdd 0 34%,#13203f 37% 49%,#f2ecdd 52%)}
 .disc.new{animation:drop .42s cubic-bezier(.3,.7,.4,1)}
 .disc.win{outline:3px solid #fff;outline-offset:1px}
+.five{--cs:40px;position:relative;display:grid;grid-template-columns:repeat(9,var(--cs));padding:8px;border-radius:16px;background:var(--raised);border:1px solid var(--line-2)}
+.five::before{content:"";position:absolute;inset:calc(8px + var(--cs) / 2);border:1px solid var(--ctl);background:repeating-linear-gradient(to bottom,var(--ctl) 0 1px,transparent 1px var(--cs)),repeating-linear-gradient(to right,var(--ctl) 0 1px,transparent 1px var(--cs))}
+.fcell{position:relative;width:var(--cs);height:var(--cs);margin:0;padding:0;border:0;border-radius:8px;background:transparent;cursor:default}
+.fcell .disc{inset:5px}
+.fcell.can{cursor:pointer}
+.fcell.can:hover::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--brass)}
+.fcell.last::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#13203f;box-shadow:0 0 0 1px rgb(255 255 255/.7)}
+.fcell.win .disc{outline:3px solid var(--text);outline-offset:1px}
+.fcell .disc.new{animation:pop .28s var(--ease)}
+.fcell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dots{--me:var(--brass);display:grid;grid-template-columns:repeat(4,24px 52px) 24px;grid-template-rows:repeat(4,24px 52px) 24px;padding:12px;border-radius:16px;background:var(--raised);border:1px solid var(--line-2)}
+.dots[data-me="b"]{--me:var(--text)}
+.dot{position:relative;z-index:1;place-self:center;width:12px;height:12px;border-radius:50%;background:var(--text)}
+.dline{position:relative;margin:0;padding:0;border:0;border-radius:6px;background:transparent;cursor:default}
+.dline::before{content:"";position:absolute;border-radius:4px;background:var(--line-2)}
+.dline.h::before{left:-8px;right:-8px;top:50%;height:6px;margin-top:-3px}
+.dline.v::before{top:-8px;bottom:-8px;left:50%;width:6px;margin-left:-3px}
+.dline.a::before{background:var(--brass)}
+.dline.b::before{background:var(--text)}
+.dline.can{cursor:pointer}
+.dline.can:hover::before,.dline.can:focus-visible::before{background:var(--me);opacity:.6}
+.dline.last::before{box-shadow:0 0 0 3px rgb(212 176 106/.5)}
+.dline:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dbox{position:relative;display:grid;place-items:center;border-radius:6px}
+.dbox.a{background:rgb(212 176 106/.22)}
+.dbox.b{background:var(--accent-soft)}
+.dbox .disc{position:relative;inset:auto;width:26px;height:26px}
+.dbox .disc.new{animation:pop .28s var(--ease)}
 .rps{display:flex;flex-direction:column;gap:16px;width:100%}
 .rpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px;border:1px solid var(--line-2);border-radius:14px;background:var(--raised);font-weight:500}
@@ -617,8 +646,9 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .rr.live .rv{color:var(--text-2)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(calc(var(--fall,3) * -54px));opacity:.3}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new{animation:none}}
-@media (max-width:420px){.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new,.fcell .disc.new,.dbox .disc.new{animation:none}}
+@media (max-height:780px){.five{--cs:34px}.dots{grid-template-columns:repeat(4,22px 44px) 22px;grid-template-rows:repeat(4,22px 44px) 22px}}
+@media (max-width:420px){.five{--cs:34px}.dots{grid-template-columns:repeat(4,22px 44px) 22px;grid-template-rows:repeat(4,22px 44px) 22px}.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
 /* ----- team chat: a window docked in the corner on the PC, a tab on the phone ----- */
 .chatwin{position:fixed;z-index:40;right:24px;bottom:24px;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 96px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
 body.locked .chatwin{display:none}
@@ -807,6 +837,8 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol>
 <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" /></symbol>
 <symbol id="i-connect4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /> <circle cx="7.2" cy="16.8" r="1.5" /> <circle cx="10.4" cy="13.6" r="1.5" /> <circle cx="13.6" cy="10.4" r="1.5" /> <circle cx="16.8" cy="7.2" r="1.5" /></symbol>
+<symbol id="i-five" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /> <path d="M14.8 8.2h-4.6l-.7 3.6a3 3 0 0 1 1.9-.6 2.7 2.7 0 0 1 2.8 2.8 2.8 2.8 0 0 1-2.8 2.8c-1.1 0-2-.5-2.5-1.3" /></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /> <circle cx="19" cy="5" r="1.5" /> <circle cx="5" cy="19" r="1.5" /> <circle cx="19" cy="19" r="1.5" /> <path d="M7.5 5h9" /> <path d="M19 7.5v9" /> <path d="M5 7.5v9" /></symbol>
 <symbol id="i-rock" viewBox="0 0 24 24"><path d="m3.5 15 2.5-7 5-4 6 2 3.5 5-2 6.5H7z" /> <path d="m6 8 4 3 7-1" /></symbol>
 <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /> <path d="M15 3v4h4" /> <path d="M9.5 12h6" /> <path d="M9.5 16h6" /></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
@@ -2661,13 +2693,15 @@ function dueCalls() {
 setInterval(dueCalls, 20000);
 
 /* ----- games with a colleague ----- */
-// Tic-tac-toe, Connect 4 and rock paper scissors against a colleague who has Shift Desk open. A game is one row in the cloud (supabase/games.sql) that holds only the two players and the moves,
+// Tic-tac-toe, Connect 4, five in a row, dots and boxes and rock paper scissors against a colleague who has Shift Desk open. A game is one row in the cloud (supabase/games.sql) that holds only the two players and the moves,
 // never a guest name, and it is deleted after 3 days. The database keeps the rules (whose turn it is, one piece on one empty square, each player only adds their own pick).
 // shortcut: nothing is pushed to the other PC. A window that is open asks for its one game every 2 seconds, a PC with a game in progress asks for its games every 6 seconds and every other PC every 20 seconds.
 const GKEY = 'shiftdesk.games', GSEL = 'id,kind,p1,p2,status,turn,board,m1,m2,winner,updated_at';
 const GAMES = {
   tictactoe: {name: 'Tic-tac-toe', blurb: 'Three in a row wins', icon: 'hash', turns: true, blank: '.'.repeat(9)},
   connect4: {name: 'Connect 4', blurb: 'Drop discs and make four in a line', icon: 'connect4', turns: true, blank: '.'.repeat(42)},
+  five: {name: 'Five in a row', blurb: 'Line up five stones in a row on a 9 by 9 board', icon: 'five', turns: true, blank: '.'.repeat(81), rule: 'Line up five of your stones in a row: across, down or corner to corner.'},
+  dots: {name: 'Dots and boxes', blurb: 'Draw lines between dots. Close a box to claim it and go again', icon: 'dots', turns: true, blank: '.'.repeat(56), rule: 'Draw one line between two dots. Close a box to claim it and play again. Most boxes wins.'},
   rps: {name: 'Rock paper scissors', blurb: 'First to win two rounds. Picks stay hidden until you have both chosen', icon: 'scissors', turns: false, blank: ''},
 };
 // the rules, as plain functions of the moves. 'a' is a piece of the player who sent the challenge, 'b' of the player who was challenged
@@ -2678,15 +2712,33 @@ function tttEnd(b) { // {mark, line} when three are in a row, {draw} when the bo
 }
 const C4W = 7, C4H = 6; // square number = row * 7 + column, and row 0 is the top
 const c4Row = (b, col) => { for (let r = C4H - 1; r >= 0; r--) if (b[r * C4W + col] === '.') return r; return -1; }; // the row a disc dropped in this column lands on, or -1 when the column is full
-function c4End(b) {
-  for (let r = 0; r < C4H; r++) for (let c = 0; c < C4W; c++) {
-    const m = b[r * C4W + c]; if (m === '.') continue;
+function lineEnd(b, W, H, n) { // {mark, line} when someone has n in a line (across, down or corner to corner), {draw} when the board is full, otherwise null
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const m = b[r * W + c]; if (m === '.') continue;
     for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-      const cells = [0, 1, 2, 3].map(k => [r + dr * k, c + dc * k]);
-      if (cells.every(([y, x]) => y >= 0 && y < C4H && x >= 0 && x < C4W && b[y * C4W + x] === m)) return {mark: m, line: cells.map(([y, x]) => y * C4W + x)};
+      const cells = Array.from({length: n}, (_, k) => [r + dr * k, c + dc * k]);
+      if (cells.every(([y, x]) => y >= 0 && y < H && x >= 0 && x < W && b[y * W + x] === m)) return {mark: m, line: cells.map(([y, x]) => y * W + x)};
     }
   }
   return b.includes('.') ? null : {draw: true};
+}
+const c4End = b => lineEnd(b, C4W, C4H, 4);
+const F_N = 9, F_WIN = 5; // five in a row: 9 by 9 squares, square number = row * 9 + column
+const fiveEnd = b => lineEnd(b, F_N, F_N, F_WIN);
+// Dots and boxes: 5 by 5 dots, so 4 by 4 boxes. The board is 56 marks: lines 0-19 go across (row r of dots, between column c and c + 1 is r * 4 + c), lines 20-39 go down (row r of boxes, dot column c is 20 + r * 5 + c),
+// then the 16 boxes (40 + r * 4 + c). A box takes the mark of whoever drew its last line, and closing a box means you go again. The same rules are in supabase/games.sql.
+const D_N = 5, D_B = D_N - 1, D_EDGES = 2 * D_N * D_B, D_BOXES = D_B * D_B;
+const dBoxLines = k => { const left = D_N * D_B + Math.floor(k / D_B) * D_N + k % D_B; return [k, k + D_B, left, left + 1]; }; // the four lines around box k: top, bottom, left, right
+const dClosed = (b, k) => dBoxLines(k).every(i => b[i] !== '.');
+function dotsDraw(b, line, mark) { // the board once a line is drawn, with the boxes it closed claimed too, and how many that was
+  let s = b.slice(0, line) + mark + b.slice(line + 1), closed = 0;
+  for (let k = 0; k < D_BOXES; k++) if (s[D_EDGES + k] === '.' && dClosed(s, k)) { s = s.slice(0, D_EDGES + k) + mark + s.slice(D_EDGES + k + 1); closed++; }
+  return {board: s, closed};
+}
+const dotsCount = (b, m) => [...b.slice(D_EDGES)].filter(x => x === m).length;
+function dotsEnd(b) { // over when every box is claimed: the most boxes wins
+  if (b.slice(D_EDGES).includes('.')) return null;
+  const a = dotsCount(b, 'a'), c = dotsCount(b, 'b'); return a === c ? {draw: true} : {mark: a > c ? 'a' : 'b'};
 }
 const RPS = {r: 'Rock', p: 'Paper', s: 'Scissors'}, RPS_BEATS = {r: 's', s: 'p', p: 'r'}, RPS_ICON = {r: 'rock', p: 'paper', s: 'scissors'}, RPS_WINS = 2, RPS_MAX = 5;
 function rpsPlay(m1, m2) { // the rounds both players have picked for, and who has won how many. Over at two round wins, or after five rounds
@@ -2702,7 +2754,7 @@ function rpsPlay(m1, m2) { // the rounds both players have picked for, and who h
 function gameEnd(g) {
   let e = null;
   if (g.status === 'invited' || g.status === 'declined') return null;
-  if (g.kind === 'tictactoe') e = tttEnd(g.board); else if (g.kind === 'connect4') e = c4End(g.board);
+  if (g.kind === 'tictactoe') e = tttEnd(g.board); else if (g.kind === 'connect4') e = c4End(g.board); else if (g.kind === 'five') e = fiveEnd(g.board); else if (g.kind === 'dots') e = dotsEnd(g.board);
   else if (g.kind === 'rps') { const r = rpsPlay(g.m1, g.m2); if (r.over) e = {winner: r.winner}; }
   if (e) return {winner: e.draw ? 0 : e.mark ? (e.mark === 'a' ? 1 : 2) : e.winner, line: e.line || []};
   if (g.status === 'done') return {winner: g.winner === g.p1 ? 1 : g.winner === g.p2 ? 2 : 0, line: [], quit: true};
@@ -2717,6 +2769,12 @@ const gameRow = g => {
   const moves = v => str(v).replace(/[^a-z0-9]/g, '').slice(0, 20), turn = str(g.turn), winner = str(g.winner);
   return {id: g.id, kind, p1, p2, status, turn: turn === p1 || turn === p2 ? turn : '', board, m1: moves(g.m1), m2: moves(g.m2), winner: winner === p1 || winner === p2 ? winner : '', raw};
 };
+const LAST = {}; // game id -> the square (or line) played last, so the board can ring it. Only known for moves this page has seen
+function trackLast(prev, row) {
+  if (!prev || !row || prev.id !== row.id || prev.board === row.board) return;
+  const at = []; for (let i = 0; i < (row.kind === 'dots' ? D_EDGES : row.board.length); i++) if (prev.board[i] === '.' && row.board[i] !== '.') at.push(i);
+  if (at.length === 1) LAST[row.id] = at[0];
+}
 const noGam = () => ({rows: [], here: {}, ok: false, missing: false, uid: ''});
 let GM = {...noGam(), ...(cloudOn ? lsGet(GKEY) : null), here: {}, missing: false}, purgedGames = '', OPEN = '', moving = false, gSig = '', gBoard = null;
 GM = {...noGam(), rows: (Array.isArray(GM.rows) ? GM.rows : []).map(gameRow).filter(Boolean), ok: GM.ok === true, uid: str(GM.uid)};
@@ -2790,6 +2848,7 @@ async function loadGames() {
     const r = (await rest(`shiftdesk_games?select=${GSEL}&order=updated_at.desc&limit=40`)).data;
     if (!Array.isArray(r)) throw new Error('The games answered in an unexpected way');
     const rows = r.map(gameRow).filter(Boolean), wasOk = GM.ok, prev = GM.rows;
+    for (const g of rows) trackLast(prev.find(p => p.id === g.id), g);
     GM.rows = rows; GM.ok = true; GM.missing = false;
     if (!moving) for (const g of rows) settleGame(g);
     if (rows.some(g => [g.p1, g.p2].some(id => !INB.names[id])) || Date.now() - peopleAt > 15000) await loadPeople();
@@ -2806,7 +2865,7 @@ async function loadOpenGame() { // the one game in the window: a small question,
   const id = OPEN; if (!id || moving) return;
   const r = (await rest(`shiftdesk_games?id=eq.${id}&select=${GSEL}`)).data;
   if (!Array.isArray(r) || id !== OPEN || moving) return;
-  const row = gameRow(r[0]), i = GM.rows.findIndex(x => x.id === id), prev = GM.rows[i];
+  const row = gameRow(r[0]), i = GM.rows.findIndex(x => x.id === id), prev = GM.rows[i]; trackLast(prev, row);
   if (!row) { if (i >= 0) GM.rows.splice(i, 1); }
   else { if (i >= 0) GM.rows[i] = row; else GM.rows.unshift(row); settleGame(row); announceGames(prev ? [prev] : [], [row]); }
   if (Date.now() - peopleAt > 10000) await loadPeople().catch(() => {});
@@ -2921,7 +2980,7 @@ $('#formChallenge').addEventListener('submit', async e => {
   if (same) { $('#dlg-challenge').close(); toast(`You already have ${GAMES[chGame].name} going with ${nameOf(chWho)}`); return openGame(same.id); }
   btn.disabled = true;
   try { const row = await sendChallenge(chWho, chGame); $('#dlg-challenge').close(); renderGames(); openGame(row.id); toast(`Challenge sent to ${nameOf(chWho)}`); }
-  catch (x) { if (x instanceof AuthError) { $('#dlg-challenge').close(); gamesFail(x); } else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+  catch (x) { if (x instanceof AuthError) { $('#dlg-challenge').close(); gamesFail(x); } else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : /games_(kind|board)_check/.test(x.message) ? 'The cloud is not ready for this game yet. Whoever looks after Shift Desk needs to run supabase/games.sql again (see SYNC.md)' : x.message); }
   finally { btn.disabled = false; }
 });
 
@@ -2935,6 +2994,13 @@ $('#dlg-game').addEventListener('close', () => { OPEN = ''; gBoard = null; gSig 
 const markSvg = m => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 56 56'); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = m === 'a' ? '<path class="mk a" d="M13 13 43 43M43 13 13 43"/>' : '<circle class="mk b" cx="28" cy="28" r="16"/>'; return s; };
 const legendMark = (g, m) => g.kind === 'rps' ? null : h('span', {class: 'gp-mark'}, g.kind === 'tictactoe' ? markSvg(m) : h('span', {class: 'hole'}, h('span', {class: `disc ${m}`})));
+function gridKeys(e) { // arrow keys move between the squares of the five in a row board, Home and End jump to the ends of a row
+  const t = e.target.closest('[data-k]'), m = /^f(\d+)$/.exec(t?.dataset.k || ''); if (!m) return;
+  const i = +m[1], r = Math.floor(i / F_N), c = i % F_N;
+  const to = {ArrowLeft: c > 0 ? i - 1 : i, ArrowRight: c < F_N - 1 ? i + 1 : i, ArrowUp: r > 0 ? i - F_N : i, ArrowDown: r < F_N - 1 ? i + F_N : i, Home: r * F_N, End: r * F_N + F_N - 1}[e.key];
+  const next = to === undefined ? null : $(`#gameBoard [data-k="f${to}"]`); if (!next) return;
+  e.preventDefault(); t.tabIndex = -1; next.tabIndex = 0; next.focus();
+}
 function boardEl(g) {
   const live = g.status === 'playing' && !gameEnd(g), can = live && myTurn(g), e = gameEnd(g), line = new Set(e?.line || []);
   const fresh = i => !!gBoard && gBoard.id === g.id && gBoard.b[i] === '.' && g.board[i] !== '.';
@@ -2950,6 +3016,31 @@ function boardEl(g) {
       Array.from({length: C4H}, (_, r) => { const i = r * C4W + c, m = g.board[i];
         return h('span', {class: 'hole'}, m === '.' ? null : h('span', {class: `disc ${m}` + (line.has(i) ? ' win' : '') + (fresh(i) ? ' new' : ''), style: fresh(i) ? `--fall:${r + 1}` : null})); }));
   }));
+  const who = m => m === myMark(g) ? 'your' : `${nameOf(oppId(g))}'s`;
+  if (g.kind === 'five') {
+    const f = document.activeElement?.dataset?.k, rove = f && /^f\d+$/.test(f) ? +f.slice(1) : (F_N * F_N - 1) / 2; // one square is the tab stop, the arrow keys move between squares
+    return h('div', {class: 'five', role: 'group', 'aria-label': 'Five in a row board', onkeydown: gridKeys}, [...g.board].map((m, i) => {
+      const ok = can && m === '.', r = Math.floor(i / F_N), c = i % F_N;
+      return h('button', {class: 'fcell' + (ok ? ' can' : '') + (line.has(i) ? ' win' : '') + (LAST[g.id] === i ? ' last' : ''), type: 'button', 'data-k': 'f' + i, tabindex: i === rove ? null : '-1', 'aria-disabled': ok ? null : 'true',
+        'aria-label': `Row ${r + 1}, column ${c + 1}: ${m === '.' ? 'empty' : `${who(m)} stone`}${line.has(i) ? ', in the winning line' : ''}${LAST[g.id] === i ? ', the last stone played' : ''}`, onclick: ok ? () => playMove(g.id, i) : null},
+        m === '.' ? null : h('span', {class: `disc ${m}` + (fresh(i) ? ' new' : '')}));
+    }));
+  }
+  if (g.kind === 'dots') {
+    const side = 2 * D_N - 1, cells = []; // the board is a grid of dots (even rows and columns), lines between them and boxes in the gaps
+    for (let pr = 0; pr < side; pr++) for (let pc = 0; pc < side; pc++) {
+      if (pr % 2 === 0 && pc % 2 === 0) { cells.push(h('span', {class: 'dot', 'aria-hidden': 'true'})); continue; }
+      if (pr % 2 === 1 && pc % 2 === 1) {
+        const k = D_EDGES + ((pr - 1) / 2) * D_B + (pc - 1) / 2, m = g.board[k];
+        cells.push(h('span', {class: 'dbox' + (m === '.' ? '' : ' ' + m), 'aria-hidden': 'true'}, m === '.' ? null : h('span', {class: `disc ${m}` + (fresh(k) ? ' new' : '')}))); continue;
+      }
+      const across = pr % 2 === 0, r = across ? pr / 2 : (pr - 1) / 2, c = across ? (pc - 1) / 2 : pc / 2, i = across ? r * D_B + c : D_N * D_B + r * D_N + c, m = g.board[i], ok = can && m === '.';
+      cells.push(h('button', {class: `dline ${across ? 'h' : 'v'}` + (m === '.' ? '' : ' ' + m) + (ok ? ' can' : '') + (LAST[g.id] === i ? ' last' : ''), type: 'button', 'data-k': 'd' + i, tabindex: m === '.' ? null : '-1', 'aria-disabled': ok ? null : 'true',
+        'aria-label': `Line ${across ? `across, dot row ${r + 1}, from column ${c + 1} to ${c + 2}` : `down, dot column ${c + 1}, from row ${r + 1} to ${r + 2}`}: ${m === '.' ? 'not drawn' : `drawn by ${m === myMark(g) ? 'you' : nameOf(oppId(g))}`}${LAST[g.id] === i ? ', the last line drawn' : ''}`,
+        onclick: ok ? () => playMove(g.id, i) : null}));
+    }
+    return h('div', {class: 'dots', role: 'group', 'aria-label': 'Dots and boxes board', 'data-me': myMark(g)}, cells);
+  }
   const R = rpsPlay(g.m1, g.m2), mine = myPicks(g), n = nameOf(oppId(g)), picked = live && mine.length > R.rounds.length ? mine[R.rounds.length] : '', ok = live && !picked;
   return h('div', {class: 'rps'},
     R.rounds.length ? h('ul', {class: 'rrounds', 'aria-label': 'Rounds so far'}, R.rounds.map((r, i) => {
@@ -2973,14 +3064,16 @@ function drawGame(force) {
   if (g.status === 'invited') { words = g.p2 === sess.uid ? `${n} challenged you` : `Waiting for ${n} to say yes`; hint = g.p2 === sess.uid ? `${G.blurb}.` : 'The game opens here as soon as they accept. You can close this window and carry on: you get an alert when they answer.'; }
   else if (g.status === 'declined') words = `${n} cannot play right now`;
   else if (e) { words = endText(g, e); if (e.winner === me) cls += ' win'; }
-  else if (myTurn(g)) { words = G.turns ? 'Your move' : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
+  else if (myTurn(g)) { words = G.turns ? (g.kind === 'dots' && g.board[LAST[g.id]] === myMark(g) ? 'You closed a box. Go again' : 'Your move') : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
   else { words = G.turns ? `Waiting for ${n}'s move` : `Waiting for ${n}'s pick`; if (!G.turns) hint = `You picked ${RPS[myPicks(g)[myPicks(g).length - 1]] || 'something'}. It shows as soon as ${n} has picked too.`; }
+  if (G.rule && live) hint = G.rule;
   stat.textContent = words; stat.className = cls; note.textContent = hint;
-  const R = g.kind === 'rps' && (g.status === 'playing' || g.status === 'done') ? rpsPlay(g.m1, g.m2) : null, mark = m => m ? legendMark(g, m) : null, sub = (txt, id) => h('span', {class: 'gp-sub'}, txt, id && hereNow(id) ? h('span', {class: 'here'}, 'here now') : null);
+  const R = g.kind === 'rps' && (g.status === 'playing' || g.status === 'done') ? rpsPlay(g.m1, g.m2) : null, mark = m => m ? legendMark(g, m) : null, sub = (txt, id) => h('span', {class: 'gp-sub'}, txt, id && hereNow(id) ? [txt ? ' ' : null, h('span', {class: 'here'}, 'here now')] : null);
   const turnOf = id => live && GAMES[g.kind].turns && g.turn === id;
+  const score = (no, m) => R ? `${no === 1 ? R.w1 : R.w2} won` : g.kind === 'dots' ? `${dotsCount(g.board, m)} ${dotsCount(g.board, m) === 1 ? 'box' : 'boxes'}` : ''; // rounds won, or boxes claimed
   players.replaceChildren(
-    h('div', {class: 'gp' + (turnOf(sess.uid) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, 'You'), R ? sub(`${me === 1 ? R.w1 : R.w2} won`) : null), mark(me === 1 ? 'a' : 'b')),
-    h('div', {class: 'gp' + (turnOf(oppId(g)) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, n), R ? sub(`${me === 1 ? R.w2 : R.w1} won`, oppId(g)) : sub('', oppId(g))), mark(me === 1 ? 'b' : 'a')));
+    h('div', {class: 'gp' + (turnOf(sess.uid) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, 'You'), score(me, me === 1 ? 'a' : 'b') ? sub(score(me, me === 1 ? 'a' : 'b')) : null), mark(me === 1 ? 'a' : 'b')),
+    h('div', {class: 'gp' + (turnOf(oppId(g)) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, n), sub(score(me === 1 ? 2 : 1, me === 1 ? 'b' : 'a'), oppId(g))), mark(me === 1 ? 'b' : 'a')));
   if (g.status === 'invited' || g.status === 'declined') stage.replaceChildren(); else stage.replaceChildren(boardEl(g));
   const close = h('button', {class: 'btn', type: 'button', 'data-close': ''}, 'Close');
   foot.replaceChildren(...(g.status === 'invited' && g.p2 === sess.uid ? [h('button', {class: 'btn', type: 'button', onclick: async () => { await declineGame(g); $('#dlg-game').close(); }}, 'Not now'), h('button', {class: 'btn primary', type: 'button', onclick: () => acceptGame(g)}, 'Play')]
@@ -2998,17 +3091,17 @@ async function playMove(id, x) { // x: a square (tic-tac-toe), a column (Connect
     const k = me === 1 ? 'm1' : 'm2', next = {...g, [k]: g[k] + x}, e = gameEnd(next); patch = {[k]: next[k]};
     if (e) { patch.status = 'done'; patch.winner = e.winner === 1 ? g.p1 : e.winner === 2 ? g.p2 : null; }
   } else {
-    let i = x; if (g.kind === 'connect4') { const r = c4Row(g.board, x); if (r < 0) return; i = r * C4W + x; } else if (g.board[i] !== '.') return;
-    const board = g.board.slice(0, i) + mark + g.board.slice(i + 1), e = gameEnd({...g, board});
-    patch = e ? {board, turn: null, status: 'done', winner: e.winner === 0 ? null : sess.uid} : {board, turn: oppId(g)};
+    let i = x; if (g.kind === 'connect4') { const r = c4Row(g.board, x); if (r < 0) return; i = r * C4W + x; } else if (g.board[i] !== '.' || (g.kind === 'dots' && i >= D_EDGES)) return;
+    const next = g.kind === 'dots' ? dotsDraw(g.board, i, mark) : {board: g.board.slice(0, i) + mark + g.board.slice(i + 1), closed: 0}, e = gameEnd({...g, board: next.board});
+    patch = e ? {board: next.board, turn: null, status: 'done', winner: e.winner === 0 ? null : e.winner === 1 ? g.p1 : g.p2} : {board: next.board, turn: next.closed ? sess.uid : oppId(g)}; // closing a box means you go again
   }
-  const was = {...g}, at = GM.rows.indexOf(g); moving = true;
-  GM.rows[at] = {...g, ...patch, turn: patch.turn === undefined ? g.turn : patch.turn ?? '', winner: patch.winner === undefined ? g.winner : patch.winner ?? ''}; drawGame(true); // your move shows at once, before the cloud has answered
+  const was = {...g}, at = GM.rows.indexOf(g), lastWas = LAST[id]; moving = true;
+  GM.rows[at] = {...g, ...patch, turn: patch.turn === undefined ? g.turn : patch.turn ?? '', winner: patch.winner === undefined ? g.winner : patch.winner ?? ''}; trackLast(g, GM.rows[at]); drawGame(true); // your move shows at once, before the cloud has answered
   try {
     const row = await gamePatch(g, patch, `&status=eq.playing${GAMES[g.kind].turns ? '&turn=eq.' + sess.uid : ''}`);
-    if (!row) { const k = GM.rows.findIndex(r => r.id === id); if (k >= 0) GM.rows[k] = was; moving = false; await loadOpenGame(); toast(`${nameOf(oppId(g))} got there first. Take another look`); }
+    if (!row) { const k = GM.rows.findIndex(r => r.id === id); if (k >= 0) GM.rows[k] = was; LAST[id] = lastWas; moving = false; await loadOpenGame(); toast(`${nameOf(oppId(g))} got there first. Take another look`); }
     $('#gameErr').textContent = '';
-  } catch (x) { const i = GM.rows.findIndex(r => r.id === id); if (i >= 0) GM.rows[i] = was; $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your move was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
+  } catch (x) { const i = GM.rows.findIndex(r => r.id === id); if (i >= 0) GM.rows[i] = was; LAST[id] = lastWas; $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your move was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
   finally { moving = false; drawGame(true); renderGames(); }
 }
 
