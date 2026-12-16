@@ -525,11 +525,92 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 }
 @media (max-width:480px){.clock{display:none}}
 @media (max-width:900px){html:not(.phone) #brandName{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* the name stays for a screen reader */
+/* ----- Games: challenge a colleague who has Shift Desk open ----- */
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-head .tbadge{margin-left:8px;vertical-align:2px}
+.glist{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.gm{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;margin:0 -8px;padding:6px 4px 6px 12px;border-radius:8px}
+.gm:hover{background:var(--raised)}
+.gm.act{box-shadow:inset 3px 0 0 var(--accent)}
+.gm-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--raised);color:var(--text-2)}
+.gm.act .gm-ico{background:var(--accent-soft);color:var(--text)}
+.gm-what{display:block;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.gm-what:hover{text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.gm-btns{display:flex;align-items:center;gap:4px}
+.gm-note{margin-top:8px}
+.here{display:inline-flex;align-items:center;gap:6px;font:500 12px/16px var(--mono);color:var(--k-taxi)}
+.here::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k-taxi)}
+.meta .here{margin-left:10px}
+.rad{appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--ctl);border-radius:50%;background:var(--surface);cursor:pointer;position:relative}
+.rad::before{content:"";position:absolute;inset:-5px}
+.rad:checked{border-color:var(--accent);background:var(--accent)}
+.rad:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--on-accent)}
+.pick .grow{min-width:0;overflow-wrap:anywhere}
+.gpick{display:grid;gap:8px}
+.gopt{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;min-height:60px;padding:8px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);cursor:pointer}
+.gopt:hover{background:var(--raised)}
+.gopt:has(input:checked){border-color:var(--brass);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--brass)}
+.gopt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.gopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gopt-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--raised);color:var(--text)}
+.gopt-name{display:block;font:500 16px/22px var(--serif);font-variant-numeric:lining-nums}
+.gopt-blurb{display:block;color:var(--text-2)}
+.gdlg .gtop h2{font:500 22px/28px var(--serif);font-variant-numeric:lining-nums}
+.gstatus{min-height:26px;font:500 18px/26px var(--serif);font-variant-numeric:lining-nums}
+.gstatus.win{color:var(--brass)}
+.gplayers{display:flex;gap:8px}
+.gp{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}
+.gp.turn{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.gp-name{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.gp-sub{display:block;font:400 12px/16px var(--mono);color:var(--text-3)}
+.gp-mark{margin-left:auto;display:grid;place-items:center;flex:none;width:28px;height:28px}
+.gp-mark svg{width:22px;height:22px}
+.gp-mark .hole{width:28px;height:28px}.gp-mark .disc{inset:3px}
+.gstage{display:flex;justify-content:center;padding:8px 0}
+.gnote:empty,.gstage:empty{display:none}
+.mk{fill:none;stroke-width:6;stroke-linecap:round}
+.mk.a{stroke:var(--text)}.mk.b{stroke:var(--brass)}
+.ttt{display:grid;grid-template-columns:repeat(3,92px);grid-auto-rows:92px;gap:8px}
+.tcell{display:grid;place-items:center;padding:0;border:1px solid var(--line-2);border-radius:14px;background:var(--raised);cursor:default}
+.tcell.can{cursor:pointer}
+.tcell.can:hover{border-color:var(--brass);background:var(--accent-soft)}
+.tcell.win{border-color:var(--brass);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--brass)}
+.tcell svg{width:56px;height:56px}
+.tcell.new svg{animation:pop .28s var(--ease)}
+.c4{display:grid;grid-template-columns:repeat(7,48px);gap:6px;padding:10px;border-radius:16px;background:var(--brand);border:1px solid var(--brass-line)}
+.c4col{display:grid;grid-template-rows:repeat(6,48px);gap:6px;margin:0;padding:0;border:0;border-radius:24px;background:transparent;cursor:default}
+.c4col.can{cursor:pointer}
+.c4col.can:hover{background:rgb(212 176 106/.18)}
+.c4col:focus-visible{outline:2px solid var(--brass-hi);outline-offset:3px}
+.hole{position:relative;width:48px;height:48px;border-radius:50%;background:#070b16;box-shadow:inset 0 2px 5px rgb(0 0 0/.7)}
+.disc{position:absolute;inset:4px;border-radius:50%}
+.disc.a{background:radial-gradient(circle at 35% 30%,#efd7a1,#d4b06a 55%,#a98443)}
+.disc.b{background:radial-gradient(circle,#f2ecdd 0 34%,#13203f 37% 49%,#f2ecdd 52%)}
+.disc.new{animation:drop .42s cubic-bezier(.3,.7,.4,1)}
+.disc.win{outline:3px solid #fff;outline-offset:1px}
+.rps{display:flex;flex-direction:column;gap:16px;width:100%}
+.rpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px;border:1px solid var(--line-2);border-radius:14px;background:var(--raised);font-weight:500}
+.rbtn svg{width:34px;height:34px}
+.rbtn:hover:not([aria-disabled="true"]){border-color:var(--brass);background:var(--accent-soft)}
+.rbtn[aria-disabled="true"]{cursor:default}
+.rbtn[aria-pressed="true"]{border-color:var(--brass);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--brass)}
+.rrounds{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.rr{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:8px;background:var(--raised)}
+.rr .rn{font:500 12px/16px var(--mono);color:var(--text-3)}
+.rr .rp{display:flex;align-items:center;gap:6px;min-width:0}
+.rr .rp.w{font-weight:600}
+.rr .rv{grid-column:2 / 4;font-size:13px;color:var(--text-2)}
+.rr.live .rv{color:var(--text-2)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes drop{from{transform:translateY(calc(var(--fall,3) * -54px));opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new{animation:none}}
+@media (max-width:420px){.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
 /* ----- Phone view (?phone): tasks, wake-up calls and the roster, one at a time, with a tab bar at the bottom. Nothing else is drawn. ----- */
 .ptabs,.phoneonly{display:none}
 .phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
 .phone .phoneonly{display:flex}
-.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
+.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #games,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
 .phone body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .phone{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px) + 16px)}
 .phone .bar{padding-top:env(safe-area-inset-top,0px)}
@@ -632,6 +713,14 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
 <symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol>
 <symbol id="i-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></symbol>
+<symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" /></symbol>
+<symbol id="i-connect4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /> <circle cx="7.2" cy="16.8" r="1.5" /> <circle cx="10.4" cy="13.6" r="1.5" /> <circle cx="13.6" cy="10.4" r="1.5" /> <circle cx="16.8" cy="7.2" r="1.5" /></symbol>
+<symbol id="i-rock" viewBox="0 0 24 24"><path d="m3.5 15 2.5-7 5-4 6 2 3.5 5-2 6.5H7z" /> <path d="m6 8 4 3 7-1" /></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /> <path d="M15 3v4h4" /> <path d="M9.5 12h6" /> <path d="M9.5 16h6" /></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /></symbol>
 <!-- Icons: Lucide (ISC license), https://lucide.dev -->
 </defs></svg>
 
@@ -694,6 +783,7 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
         <section class="card" id="calls" aria-label="Wake-up calls and taxis" hidden></section>
         <section class="card" id="tasks" aria-label="Tasks"></section>
         <section class="card" id="notes" aria-label="Handover notes"></section>
+        <section class="card" id="games" aria-label="Games" hidden></section>
       </aside>
     </div>
     <section class="card empty" id="callsOff" hidden><h2>Wake-up calls and taxis</h2><p>They need the cloud copy. Sign in on this phone, and run supabase/calls.sql once if you have not (see SYNC.md).</p></section>
@@ -792,6 +882,29 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
   <p id="sendErr" class="err" role="alert"></p>
   <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnSendGo">Send</button></div>
 </form></dialog>
+
+<dialog id="dlg-challenge" aria-labelledby="chTitle"><form id="formChallenge" class="dlg" novalidate>
+  <h2 id="chTitle">Challenge a colleague</h2>
+  <p class="muted">They get an alert, and the game opens on their screen when they say yes. Each move shows on both screens within a couple of seconds. Only the moves are saved, and they are deleted after 3 days.</p>
+  <p class="muted" id="chNone" hidden>No colleague has signed in yet. Each colleague shows up here after they sign in once.</p>
+  <div id="chWhoBox" role="radiogroup" aria-labelledby="chWhoLbl">
+    <div class="lbl-row"><span class="lbl" id="chWhoLbl">Who do you want to play?</span><span class="meta" id="chHere"></span></div>
+    <div class="sendbox"><div id="chWho" class="sendlist"></div></div>
+  </div>
+  <div id="chGameBox" role="radiogroup" aria-labelledby="chGameLbl"><span class="lbl" id="chGameLbl">Which game?</span><div id="chGames" class="gpick"></div></div>
+  <p id="chErr" class="err" role="alert"></p>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="btnChGo">Send challenge</button></div>
+</form></dialog>
+
+<dialog id="dlg-game" aria-labelledby="gameTitle"><div class="dlg gdlg">
+  <div class="gtop"><h2 id="gameTitle"></h2><button class="icon-btn" type="button" data-close aria-label="Close the game" data-ico="x"></button></div>
+  <p class="gstatus" id="gameStatus" role="status" aria-live="polite"></p>
+  <div class="gplayers" id="gamePlayers"></div>
+  <div class="gstage" id="gameBoard"></div>
+  <p class="muted gnote" id="gameNote"></p>
+  <p id="gameErr" class="err" role="alert"></p>
+  <div class="dlg-foot" id="gameFoot"></div>
+</div></dialog>
 
 <dialog id="dlg-paste" aria-labelledby="pasteTitle"><form id="formPaste" class="dlg" novalidate>
   <h2 id="pasteTitle">Paste a list</h2>
@@ -1373,7 +1486,7 @@ function renderGroups() {
 
 /* ----- the board: every card in a column of your choice ----- */
 // Until you press Arrange the dashboard keeps its original layout (S.board is empty). After that each card sits in a column, and the columns are saved and shared with your other PCs.
-const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['notes', 'Handover notes']];
+const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['notes', 'Handover notes'], ['games', 'Games']];
 const SIDE = Object.fromEntries(CARDS.map(([id]) => [id, $('#' + id)])); // held here, because laying out the board takes them out of the page for a moment
 let arranging = false, GC = [], LEAD = null, boardN = 0, cardDrag = '';
 const homeWidth = () => $('#home').clientWidth || Math.min(innerWidth, 1440) - 64;
@@ -1838,7 +1951,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql, games.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -1898,7 +2011,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal();
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal(); lsSet(GKEY, null); GM = noGam();
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -1992,7 +2105,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); await loadGames(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -2431,6 +2544,358 @@ function dueCalls() {
 }
 setInterval(dueCalls, 20000);
 
+/* ----- games with a colleague ----- */
+// Tic-tac-toe, Connect 4 and rock paper scissors against a colleague who has Shift Desk open. A game is one row in the cloud (supabase/games.sql) that holds only the two players and the moves,
+// never a guest name, and it is deleted after 3 days. The database keeps the rules (whose turn it is, one piece on one empty square, each player only adds their own pick).
+// shortcut: nothing is pushed to the other PC. A window that is open asks for its one game every 2 seconds, a PC with a game in progress asks for its games every 6 seconds and every other PC every 20 seconds.
+const GKEY = 'shiftdesk.games', GSEL = 'id,kind,p1,p2,status,turn,board,m1,m2,winner,updated_at';
+const GAMES = {
+  tictactoe: {name: 'Tic-tac-toe', blurb: 'Three in a row wins', icon: 'hash', turns: true, blank: '.'.repeat(9)},
+  connect4: {name: 'Connect 4', blurb: 'Drop discs and make four in a line', icon: 'connect4', turns: true, blank: '.'.repeat(42)},
+  rps: {name: 'Rock paper scissors', blurb: 'First to win two rounds. Picks stay hidden until you have both chosen', icon: 'scissors', turns: false, blank: ''},
+};
+// the rules, as plain functions of the moves. 'a' is a piece of the player who sent the challenge, 'b' of the player who was challenged
+const T3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function tttEnd(b) { // {mark, line} when three are in a row, {draw} when the board is full, otherwise null
+  for (const l of T3) { const m = b[l[0]]; if (m !== '.' && m === b[l[1]] && m === b[l[2]]) return {mark: m, line: l}; }
+  return b.includes('.') ? null : {draw: true};
+}
+const C4W = 7, C4H = 6; // square number = row * 7 + column, and row 0 is the top
+const c4Row = (b, col) => { for (let r = C4H - 1; r >= 0; r--) if (b[r * C4W + col] === '.') return r; return -1; }; // the row a disc dropped in this column lands on, or -1 when the column is full
+function c4End(b) {
+  for (let r = 0; r < C4H; r++) for (let c = 0; c < C4W; c++) {
+    const m = b[r * C4W + c]; if (m === '.') continue;
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const cells = [0, 1, 2, 3].map(k => [r + dr * k, c + dc * k]);
+      if (cells.every(([y, x]) => y >= 0 && y < C4H && x >= 0 && x < C4W && b[y * C4W + x] === m)) return {mark: m, line: cells.map(([y, x]) => y * C4W + x)};
+    }
+  }
+  return b.includes('.') ? null : {draw: true};
+}
+const RPS = {r: 'Rock', p: 'Paper', s: 'Scissors'}, RPS_BEATS = {r: 's', s: 'p', p: 'r'}, RPS_ICON = {r: 'rock', p: 'paper', s: 'scissors'}, RPS_WINS = 2, RPS_MAX = 5;
+function rpsPlay(m1, m2) { // the rounds both players have picked for, and who has won how many. Over at two round wins, or after five rounds
+  const rounds = [], n = Math.min(m1.length, m2.length); let w1 = 0, w2 = 0;
+  for (let i = 0; i < n; i++) {
+    const a = m1[i], b = m2[i], w = !RPS[a] || !RPS[b] || a === b ? 0 : RPS_BEATS[a] === b ? 1 : 2;
+    rounds.push({a, b, w}); if (w === 1) w1++; else if (w === 2) w2++;
+  }
+  const over = w1 >= RPS_WINS || w2 >= RPS_WINS || n >= RPS_MAX;
+  return {rounds, w1, w2, over, winner: !over ? null : w1 > w2 ? 1 : w2 > w1 ? 2 : 0};
+}
+// How a game ended: {winner: 1, 2, or 0 for a draw, line}, or null while it goes on. It comes from the moves, so a screen never has to trust a "winner" it was handed, except when someone gave up.
+function gameEnd(g) {
+  let e = null;
+  if (g.status === 'invited' || g.status === 'declined') return null;
+  if (g.kind === 'tictactoe') e = tttEnd(g.board); else if (g.kind === 'connect4') e = c4End(g.board);
+  else if (g.kind === 'rps') { const r = rpsPlay(g.m1, g.m2); if (r.over) e = {winner: r.winner}; }
+  if (e) return {winner: e.draw ? 0 : e.mark ? (e.mark === 'a' ? 1 : 2) : e.winner, line: e.line || []};
+  if (g.status === 'done') return {winner: g.winner === g.p1 ? 1 : g.winner === g.p2 ? 2 : 0, line: [], quit: true};
+  return null;
+}
+
+const GSTATUS = ['invited', 'playing', 'done', 'declined'];
+const gameRow = g => {
+  const kind = str(g?.kind), G = GAMES[kind], p1 = str(g?.p1), p2 = str(g?.p2), status = str(g?.status), raw = str(g?.updated_at ?? g?.raw), board = str(g?.board);
+  if (!G || !CAT_ID.test(str(g?.id)) || !CAT_ID.test(p1) || !CAT_ID.test(p2) || p1 === p2 || !GSTATUS.includes(status) || !Number.isFinite(Date.parse(raw))) return null;
+  if (board.length !== G.blank.length || !/^[.ab]*$/.test(board)) return null;
+  const moves = v => str(v).replace(/[^a-z0-9]/g, '').slice(0, 20), turn = str(g.turn), winner = str(g.winner);
+  return {id: g.id, kind, p1, p2, status, turn: turn === p1 || turn === p2 ? turn : '', board, m1: moves(g.m1), m2: moves(g.m2), winner: winner === p1 || winner === p2 ? winner : '', raw};
+};
+const noGam = () => ({rows: [], here: {}, ok: false, missing: false, uid: ''});
+let GM = {...noGam(), ...(cloudOn ? lsGet(GKEY) : null), here: {}, missing: false}, purgedGames = '', OPEN = '', moving = false, gSig = '', gBoard = null;
+GM = {...noGam(), rows: (Array.isArray(GM.rows) ? GM.rows : []).map(gameRow).filter(Boolean), ok: GM.ok === true, uid: str(GM.uid)};
+const gamSave = () => lsSet(GKEY, {rows: GM.rows, ok: GM.ok, uid: GM.uid});
+const meNo = g => g.p1 === sess.uid ? 1 : 2, oppId = g => g.p1 === sess.uid ? g.p2 : g.p1, myMark = g => meNo(g) === 1 ? 'a' : 'b';
+const myPicks = g => meNo(g) === 1 ? g.m1 : g.m2, theirPicks = g => meNo(g) === 1 ? g.m2 : g.m1;
+const hereNow = id => Date.now() - (GM.here[id] || 0) < 3 * 6e4;
+function myTurn(g) { // is this game waiting for me?
+  if (g.status === 'invited') return g.p2 === sess.uid;
+  if (g.status !== 'playing' || gameEnd(g)) return false;
+  return GAMES[g.kind].turns ? g.turn === sess.uid : myPicks(g).length === rpsPlay(g.m1, g.m2).rounds.length;
+}
+function endText(g, e) {
+  const n = nameOf(oppId(g)), won = e.winner === meNo(g);
+  if (e.winner === 0) return e.quit ? 'The game was ended' : 'A draw';
+  if (e.quit) return won ? `${n} gave up. You win` : 'You gave up';
+  return won ? 'You won' : `${n} won`;
+}
+function gameLine(g) { // the words for a row on the card: what it is, and where it stands
+  const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g);
+  if (g.status === 'invited') return g.p2 === sess.uid ? {what: `${n} challenged you`, sub: G.name, act: true} : {what: `${G.name} with ${n}`, sub: `Waiting for ${n} to accept`};
+  if (g.status === 'declined') return {what: `${G.name} with ${n}`, sub: `${n} cannot play right now`};
+  if (e) return {what: `${G.name} with ${n}`, sub: endText(g, e), over: true};
+  if (myTurn(g)) return {what: `${G.name} with ${n}`, sub: G.turns ? 'Your move' : 'Make your pick', act: true};
+  return {what: `${G.name} with ${n}`, sub: G.turns ? `Waiting for ${n}'s move` : `Waiting for ${n}'s pick`};
+}
+const gamesSorted = () => GM.rows.filter(g => g.status !== 'declined' || g.p1 === sess.uid)
+  .map(g => ({g, k: myTurn(g) ? 0 : gameEnd(g) || g.status === 'declined' ? 2 : 1})).sort((a, b) => a.k - b.k || b.g.raw.localeCompare(a.g.raw)).map(x => x.g);
+
+/* loading, and noticing what changed */
+let PSEL = 'user_id,name,seen_at', peopleAt = 0;
+async function loadPeople() { // names, and when each colleague last had Shift Desk open
+  const get = () => rest(`shiftdesk_people?select=${PSEL}`);
+  let r; try { r = (await get()).data; } catch (e) { if (!PSEL.includes('seen_at') || !/seen_at/.test(e.message)) throw e; PSEL = 'user_id,name'; r = (await get()).data; }
+  if (!Array.isArray(r)) return;
+  const here = {};
+  for (const p of r) {
+    const id = str(p?.user_id); if (!CAT_ID.test(id)) continue;
+    if (str(p.name)) INB.names[id] = p.name.slice(0, 40);
+    const at = Date.parse(str(p.seen_at)); if (Number.isFinite(at)) here[id] = at;
+  }
+  GM.here = here; peopleAt = Date.now(); inbSave();
+}
+let gAlerted = new Set();
+function gameAlert(text, id, label = 'Play') {
+  if (!locked) toast(text, {label, fn: () => openGame(id)});
+  if (alertsOn()) { ding(); popup(text, 'shiftdesk-game', '#games'); }
+}
+function gameChanged(prev, g) { // the words for what just happened to a game, or '' when nothing needs telling
+  const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g), was = prev && gameEnd(prev);
+  if (!prev) return g.status === 'invited' && g.p2 === sess.uid ? `${n} challenged you to ${G.name}` : '';
+  if (prev.status === 'invited' && g.status === 'declined' && g.p1 === sess.uid) return `${n} cannot play right now`;
+  if (e && !was) return `${endText(g, e)}: ${G.name} with ${n}`;
+  if (myTurn(g) && !myTurn(prev)) return prev.status === 'invited' ? `${n} accepted your ${G.name} challenge. You go first` : `${n} played ${G.name}. ${G.turns ? 'Your move' : 'Make your pick'}`;
+  return '';
+}
+function announceGames(prevRows, rows) {
+  for (const g of rows) {
+    const text = gameChanged(prevRows.find(p => p.id === g.id), g);
+    if (!text || gAlerted.has(g.id + text)) continue; gAlerted.add(g.id + text);
+    if (OPEN === g.id && $('#dlg-game').open && !document.hidden && document.hasFocus() && !locked) continue; // the open window already shows it
+    gameAlert(text, g.id, g.status === 'done' || gameEnd(g) ? 'See' : 'Play');
+  }
+}
+async function loadGames() {
+  if (PHONE) return; // games are not in the phone view, so they are neither fetched nor announced
+  const look = () => JSON.stringify([GM.rows, GM.ok, GM.missing, INB.names, Object.keys(GM.here).filter(hereNow)]), before = look(); // what the card shows: the games, the names and who is here now
+  try {
+    if (GM.uid !== sess.uid) GM = {...noGam(), uid: sess.uid};
+    if (purgedGames !== sess.uid) { await rest('rpc/shiftdesk_purge_games', {method: 'POST', body: {}}); purgedGames = sess.uid; }
+    const r = (await rest(`shiftdesk_games?select=${GSEL}&order=updated_at.desc&limit=40`)).data;
+    if (!Array.isArray(r)) throw new Error('The games answered in an unexpected way');
+    const rows = r.map(gameRow).filter(Boolean), wasOk = GM.ok, prev = GM.rows;
+    GM.rows = rows; GM.ok = true; GM.missing = false;
+    if (!moving) for (const g of rows) settleGame(g);
+    if (rows.some(g => [g.p1, g.p2].some(id => !INB.names[id])) || Date.now() - peopleAt > 15000) await loadPeople();
+    if (wasOk) announceGames(prev, rows);
+    else for (const g of rows) gAlerted.add(g.id + gameChanged(undefined, g));
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) { GM = {...noGam(), uid: sess.uid, missing: true}; } // games.sql has not been run: the card stays away
+    // offline or a hiccup: what this PC last saw stays
+  }
+  gamSave(); if (before !== look()) { renderGames(); if (OPEN) drawGame(); }
+}
+async function loadOpenGame() { // the one game in the window: a small question, asked every 2 seconds
+  const id = OPEN; if (!id || moving) return;
+  const r = (await rest(`shiftdesk_games?id=eq.${id}&select=${GSEL}`)).data;
+  if (!Array.isArray(r) || id !== OPEN || moving) return;
+  const row = gameRow(r[0]), i = GM.rows.findIndex(x => x.id === id), prev = GM.rows[i];
+  if (!row) { if (i >= 0) GM.rows.splice(i, 1); }
+  else { if (i >= 0) GM.rows[i] = row; else GM.rows.unshift(row); settleGame(row); announceGames(prev ? [prev] : [], [row]); }
+  if (Date.now() - peopleAt > 10000) await loadPeople().catch(() => {});
+  gamSave(); drawGame();
+}
+async function settleGame(g) { // rock paper scissors has no last mover, so whoever sees the last pick first marks it finished
+  if (g.status !== 'playing' || g.kind !== 'rps') return;
+  const e = gameEnd(g); if (!e) return;
+  try {
+    const res = await rest(`shiftdesk_games?id=eq.${g.id}&status=eq.playing&select=${GSEL}`, {method: 'PATCH', body: {status: 'done', winner: e.winner === 1 ? g.p1 : e.winner === 2 ? g.p2 : null}, prefer: 'return=representation'});
+    const row = gameRow(res.data?.[0]); if (row) { const i = GM.rows.findIndex(x => x.id === g.id); if (i >= 0) GM.rows[i] = row; gamSave(); }
+  } catch {} // the other player did it first, which is the same
+}
+let beatAt = 0;
+async function beat() { // "here now" for your colleagues: the time goes into your own row about once a minute while Shift Desk is open
+  if (locked || Date.now() - beatAt < 55000 || !PSEL.includes('seen_at')) return; beatAt = Date.now();
+  try { await rest(`shiftdesk_people?user_id=eq.${sess.uid}&select=user_id`, {method: 'PATCH', body: {seen_at: new Date().toISOString()}}); } catch (e) { if (/seen_at/.test(e.message)) PSEL = 'user_id,name'; }
+}
+let gLast = 0, gBusy = false;
+async function gamesTick() {
+  if (!cloudOn || !sess || PHONE || !GM.ok || gBusy) return;
+  const open = !!OPEN && $('#dlg-game').open, hot = GM.rows.some(g => g.status === 'invited' || (g.status === 'playing' && !gameEnd(g)));
+  const gap = open ? 1900 : hot && !document.hidden ? 5900 : 19900;
+  if (Date.now() - gLast < gap) return;
+  gLast = Date.now(); gBusy = true;
+  try { await (open ? loadOpenGame() : loadGames()); await beat(); } catch {} finally { gBusy = false; }
+}
+setInterval(gamesTick, 1000);
+
+/* the card */
+const gamesBusy = () => !!$('#dlg-game').open;
+function renderGames() {
+  const box = $('#games'), on = cloudOn && !PHONE && !locked && !!sess;
+  box.hidden = !(on && (GM.ok || (GM.missing && CAT.admin)));
+  if (box.hidden) return;
+  if (!GM.ok) return box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games')), h('p', {class: 'muted'}, 'Games need one more step. Run supabase/games.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
+  const rows = gamesSorted(), need = rows.filter(myTurn).length;
+  box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games', need ? h('span', {class: 'tbadge', 'data-n': String(need), 'aria-hidden': 'true'}) : null, need ? h('span', {class: 'sr-only'}, ` ${need} waiting for you`) : null),
+    h('button', {class: 'btn sm', type: 'button', onclick: openChallenge}, ico('gamepad-2'), 'Challenge')),
+    rows.length ? h('ul', {class: 'glist'}, rows.map(gameItem)) : h('p', {class: 'muted'}, 'No games yet. Challenge a colleague who has Shift Desk open.'));
+}
+function gameItem(g) {
+  const G = GAMES[g.kind], n = nameOf(oppId(g)), L = gameLine(g), mineInvite = g.status === 'invited' && g.p2 === sess.uid, mineSent = g.status === 'invited' && !mineInvite;
+  const btn = (label, fn, cls = 'btn sm', aria) => h('button', {class: cls, type: 'button', onclick: fn, 'aria-label': aria}, label);
+  const acts = mineInvite ? [btn('Play', () => acceptGame(g), 'btn sm primary', `Play ${G.name} with ${n}`), btn('Not now', () => declineGame(g), 'btn ghost sm', `Turn down the ${G.name} challenge from ${n}`)]
+    : mineSent ? [btn('Open', () => openGame(g.id), 'btn sm', `Open the ${G.name} challenge to ${n}`), h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Take back the ${G.name} challenge to ${n}`, title: 'Take it back', onclick: () => removeGame(g, 'Challenge taken back')}, ico('undo-2'))]
+    : g.status === 'declined' ? [btn('Remove', () => removeGame(g), 'btn ghost sm', `Remove the ${G.name} challenge to ${n}`)]
+    : L.over ? [btn('Rematch', () => rematch(g), 'btn sm', `Rematch ${G.name} with ${n}`), h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Remove the finished game with ${n}`, title: 'Remove', onclick: () => removeGame(g)}, ico('x'))]
+    : [btn(L.act ? 'Play' : 'Open', () => openGame(g.id), L.act ? 'btn sm primary' : 'btn sm', `${L.act ? 'Play' : 'Open'} ${G.name} with ${n}`)];
+  return h('li', {class: 'gm' + (L.act ? ' act' : '')}, h('span', {class: 'gm-ico'}, ico(G.icon, 20)),
+    h('div', {}, h('button', {class: 'gm-what', type: 'button', onclick: () => openGame(g.id)}, L.what), h('div', {class: 'meta'}, L.sub, hereNow(oppId(g)) && !L.over ? h('span', {class: 'here'}, 'here now') : null)),
+    h('div', {class: 'gm-btns'}, acts));
+}
+const gamesFail = x => { if (x instanceof AuthError) { $$('dialog[open]').forEach(d => d.close()); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); } else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); };
+async function gamePatch(g, patch, guard = '') { // the changed row, or null when the game is not in the state you thought (the other player got there first)
+  const res = await rest(`shiftdesk_games?id=eq.${g.id}${guard}&select=${GSEL}`, {method: 'PATCH', body: patch, prefer: 'return=representation'});
+  const row = gameRow(res.data?.[0]); if (!row) return null;
+  const i = GM.rows.findIndex(x => x.id === g.id); if (i >= 0) GM.rows[i] = row; else GM.rows.unshift(row);
+  gamSave(); return row;
+}
+async function acceptGame(g) {
+  try { const row = await gamePatch(g, {status: 'playing', turn: GAMES[g.kind].turns ? g.p1 : null}, '&status=eq.invited'); if (!row) { await loadGames(); toast('That challenge has changed. Take another look'); renderGames(); return; } renderGames(); openGame(g.id); }
+  catch (x) { gamesFail(x); }
+}
+async function declineGame(g) {
+  try { if (await gamePatch(g, {status: 'declined', turn: null}, '&status=eq.invited')) { GM.rows = GM.rows.filter(x => x.id !== g.id); gamSave(); renderGames(); toast('Challenge turned down'); } else { await loadGames(); toast('That challenge has changed. Take another look'); } } catch (x) { gamesFail(x); }
+}
+async function removeGame(g, msg = 'Game removed') {
+  try {
+    await rest(`shiftdesk_games?id=eq.${g.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); // an empty answer means it is already gone, which is the same
+    GM.rows = GM.rows.filter(x => x.id !== g.id); gamSave(); if (OPEN === g.id) $('#dlg-game').close(); renderGames(); toast(msg);
+  } catch (x) { gamesFail(x); }
+}
+async function sendChallenge(to, kind) {
+  const res = await rest(`shiftdesk_games?select=${GSEL}`, {method: 'POST', body: {kind, p2: to, board: GAMES[kind].blank}, prefer: 'return=representation'});
+  const row = gameRow(res.data?.[0]); if (!row) throw new Error('The cloud did not accept that challenge. Run supabase/games.sql first (see SYNC.md)');
+  GM.rows.unshift(row); gamSave(); return row;
+}
+async function rematch(g) {
+  try { const row = await sendChallenge(oppId(g), g.kind); GM.rows = GM.rows.filter(x => x.id !== g.id); rest(`shiftdesk_games?id=eq.${g.id}&select=id`, {method: 'DELETE'}).catch(() => {}); gamSave(); renderGames(); openGame(row.id); toast(`Rematch sent to ${nameOf(row.p2)}`); }
+  catch (x) { gamesFail(x); }
+}
+async function giveUp(g) {
+  if (!await confirmBox('Give up this game?', `${nameOf(oppId(g))} will win. You can start again with a rematch.`, 'Give up')) return;
+  try { if (!await gamePatch(g, {status: 'done', turn: null, winner: oppId(g)}, '&status=eq.playing')) await loadOpenGame(); drawGame(); renderGames(); } catch (x) { gamesFail(x); }
+}
+
+/* the challenge window */
+let chWho = '', chGame = '';
+const chPeople = () => sendOthers().sort((a, b) => hereNow(b[0]) - hereNow(a[0]) || a[1].localeCompare(b[1]));
+function fillChallenge() {
+  const others = chPeople(); if (chWho && !others.some(([id]) => id === chWho)) chWho = '';
+  $('#chNone').hidden = others.length > 0; $('#chWhoBox').hidden = $('#chGameBox').hidden = !others.length; $('#btnChGo').disabled = !others.length;
+  const here = others.filter(([id]) => hereNow(id)).length; $('#chHere').textContent = here ? `${here} here now` : '';
+  const sig = JSON.stringify([others.map(([id, n]) => [id, n, hereNow(id)]), chWho]);
+  if (sig !== fillChallenge.sig) { fillChallenge.sig = sig;
+    $('#chWho').replaceChildren(...others.map(([id, n]) => h('label', {class: 'opt pick'}, h('input', {type: 'radio', class: 'rad', name: 'chWho', value: id, checked: id === chWho, onchange: () => { chWho = id; fillChallenge.sig = ''; }}),
+      h('span', {class: 'grow'}, n), hereNow(id) ? h('span', {class: 'here'}, 'here now') : null))); }
+  if (!$('#chGames').children.length) $('#chGames').replaceChildren(...Object.entries(GAMES).map(([k, G]) => h('label', {class: 'gopt'}, h('input', {type: 'radio', name: 'chGame', value: k, checked: k === chGame, onchange: () => { chGame = k; }}),
+    h('span', {class: 'gopt-ico'}, ico(G.icon, 22)), h('span', {}, h('span', {class: 'gopt-name'}, G.name), h('span', {class: 'gopt-blurb'}, G.blurb)))));
+}
+function openChallenge() {
+  chWho = ''; chGame = ''; fillChallenge.sig = ''; $('#chGames').replaceChildren(); $('#chErr').textContent = ''; fillChallenge(); $('#dlg-challenge').showModal();
+  const first = $('#chWho input') || $('#btnChGo'); first.focus();
+  loadPeople().then(() => { if ($('#dlg-challenge').open) fillChallenge(); }).catch(() => {});
+}
+setInterval(() => { if ($('#dlg-challenge').open && Date.now() - peopleAt > 8000) loadPeople().then(() => { if ($('#dlg-challenge').open) fillChallenge(); }).catch(() => {}); }, 4000);
+$('#formChallenge').addEventListener('submit', async e => {
+  e.preventDefault(); const err = m => { $('#chErr').textContent = m; }, btn = $('#btnChGo');
+  if (!chWho || !INB.names[chWho]) return err('Choose who you want to play'); if (!chGame || !GAMES[chGame]) return err('Choose a game');
+  const same = GM.rows.find(g => g.kind === chGame && (g.status === 'invited' || (g.status === 'playing' && !gameEnd(g))) && [g.p1, g.p2].includes(chWho));
+  if (same) { $('#dlg-challenge').close(); toast(`You already have ${GAMES[chGame].name} going with ${nameOf(chWho)}`); return openGame(same.id); }
+  btn.disabled = true;
+  try { const row = await sendChallenge(chWho, chGame); $('#dlg-challenge').close(); renderGames(); openGame(row.id); toast(`Challenge sent to ${nameOf(chWho)}`); }
+  catch (x) { if (x instanceof AuthError) { $('#dlg-challenge').close(); gamesFail(x); } else err(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); }
+  finally { btn.disabled = false; }
+});
+
+/* the game window */
+function openGame(id) {
+  if (!GM.rows.some(g => g.id === id)) return;
+  OPEN = id; gSig = ''; gBoard = null; $('#gameErr').textContent = ''; drawGame(true); if (!$('#dlg-game').open) $('#dlg-game').showModal();
+  gLast = 0; gamesTick();
+}
+$('#dlg-game').addEventListener('close', () => { OPEN = ''; gBoard = null; gSig = ''; gLast = 0; renderGames(); }); // gLast = 0: the list of games is read again at the next tick
+const markSvg = m => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 56 56'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = m === 'a' ? '<path class="mk a" d="M13 13 43 43M43 13 13 43"/>' : '<circle class="mk b" cx="28" cy="28" r="16"/>'; return s; };
+const legendMark = (g, m) => g.kind === 'rps' ? null : h('span', {class: 'gp-mark'}, g.kind === 'tictactoe' ? markSvg(m) : h('span', {class: 'hole'}, h('span', {class: `disc ${m}`})));
+function boardEl(g) {
+  const live = g.status === 'playing' && !gameEnd(g), can = live && myTurn(g), e = gameEnd(g), line = new Set(e?.line || []);
+  const fresh = i => !!gBoard && gBoard.id === g.id && gBoard.b[i] === '.' && g.board[i] !== '.';
+  if (g.kind === 'tictactoe') return h('div', {class: 'ttt', role: 'group', 'aria-label': 'Tic-tac-toe board'}, [...g.board].map((m, i) => {
+    const ok = can && m === '.';
+    return h('button', {class: 'tcell' + (ok ? ' can' : '') + (line.has(i) ? ' win' : '') + (fresh(i) ? ' new' : ''), type: 'button', 'data-k': 't' + i, 'aria-disabled': ok ? null : 'true',
+      'aria-label': `Row ${Math.floor(i / 3) + 1}, column ${i % 3 + 1}: ${m === '.' ? 'empty' : m === 'a' ? 'X' : 'O'}${line.has(i) ? ', in the winning line' : ''}`, onclick: ok ? () => playMove(g.id, i) : null}, m === '.' ? null : markSvg(m));
+  }));
+  if (g.kind === 'connect4') return h('div', {class: 'c4', role: 'group', 'aria-label': 'Connect 4 board'}, Array.from({length: C4W}, (_, c) => {
+    const left = c4Row(g.board, c) + 1, ok = can && left > 0;
+    return h('button', {class: 'c4col' + (ok ? ' can' : ''), type: 'button', 'data-k': 'c' + c, 'aria-disabled': ok ? null : 'true',
+      'aria-label': `Column ${c + 1}, ${C4H - left} of ${C4H} filled${ok ? ', drop a disc here' : left ? '' : ', full'}`, onclick: ok ? () => playMove(g.id, c) : null},
+      Array.from({length: C4H}, (_, r) => { const i = r * C4W + c, m = g.board[i];
+        return h('span', {class: 'hole'}, m === '.' ? null : h('span', {class: `disc ${m}` + (line.has(i) ? ' win' : '') + (fresh(i) ? ' new' : ''), style: fresh(i) ? `--fall:${r + 1}` : null})); }));
+  }));
+  const R = rpsPlay(g.m1, g.m2), mine = myPicks(g), n = nameOf(oppId(g)), picked = live && mine.length > R.rounds.length ? mine[R.rounds.length] : '', ok = live && !picked;
+  return h('div', {class: 'rps'},
+    R.rounds.length ? h('ul', {class: 'rrounds', 'aria-label': 'Rounds so far'}, R.rounds.map((r, i) => {
+      const me = meNo(g), a = me === 1 ? r.a : r.b, b = me === 1 ? r.b : r.a, w = r.w === 0 ? 0 : r.w === me ? 1 : 2;
+      return h('li', {class: 'rr'}, h('span', {class: 'rn'}, `Round ${i + 1}`),
+        h('span', {class: 'rp' + (w === 1 ? ' w' : '')}, ico(RPS_ICON[a], 18), `You: ${RPS[a]}`), h('span', {class: 'rp' + (w === 2 ? ' w' : '')}, ico(RPS_ICON[b], 18), `${n}: ${RPS[b]}`),
+        h('span', {class: 'rv'}, w === 0 ? 'The same pick, so nobody scores' : w === 1 ? 'You win the round' : `${n} wins the round`));
+    })) : null,
+    live ? h('div', {class: 'rpick', role: 'group', 'aria-label': 'Your pick'}, Object.keys(RPS).map(k => h('button', {class: 'rbtn', type: 'button', 'data-k': 'p' + k, 'aria-pressed': String(picked === k), 'aria-disabled': ok ? null : 'true',
+      onclick: ok ? () => playMove(g.id, k) : null}, ico(RPS_ICON[k], 34), RPS[k]))) : null);
+}
+function drawGame(force) {
+  const g = GM.rows.find(x => x.id === OPEN); if (!OPEN) return;
+  const title = $('#gameTitle'), stat = $('#gameStatus'), foot = $('#gameFoot'), players = $('#gamePlayers'), stage = $('#gameBoard'), note = $('#gameNote');
+  if (!g) { title.textContent = 'Game'; stat.textContent = 'This game is no longer there'; stat.className = 'gstatus'; players.replaceChildren(); stage.replaceChildren(); note.textContent = 'The other player may have removed it, or it was finished a few days ago.';
+    foot.replaceChildren(h('button', {class: 'btn primary', type: 'button', 'data-close': ''}, 'Close')); return; }
+  const sig = JSON.stringify([g, hereNow(oppId(g)), INB.names[oppId(g)]]); if (!force && sig === gSig) return; gSig = sig;
+  const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g), live = g.status === 'playing' && !e, me = meNo(g), focus = document.activeElement?.dataset?.k;
+  title.textContent = `${G.name} with ${n}`;
+  let words, cls = 'gstatus', hint = '';
+  if (g.status === 'invited') { words = g.p2 === sess.uid ? `${n} challenged you` : `Waiting for ${n} to say yes`; hint = g.p2 === sess.uid ? `${G.blurb}.` : 'The game opens here as soon as they accept. You can close this window and carry on: you get an alert when they answer.'; }
+  else if (g.status === 'declined') words = `${n} cannot play right now`;
+  else if (e) { words = endText(g, e); if (e.winner === me) cls += ' win'; }
+  else if (myTurn(g)) { words = G.turns ? 'Your move' : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
+  else { words = G.turns ? `Waiting for ${n}'s move` : `Waiting for ${n}'s pick`; if (!G.turns) hint = `You picked ${RPS[myPicks(g)[myPicks(g).length - 1]] || 'something'}. It shows as soon as ${n} has picked too.`; }
+  stat.textContent = words; stat.className = cls; note.textContent = hint;
+  const R = g.kind === 'rps' && (g.status === 'playing' || g.status === 'done') ? rpsPlay(g.m1, g.m2) : null, mark = m => m ? legendMark(g, m) : null, sub = (txt, id) => h('span', {class: 'gp-sub'}, txt, id && hereNow(id) ? h('span', {class: 'here'}, 'here now') : null);
+  const turnOf = id => live && GAMES[g.kind].turns && g.turn === id;
+  players.replaceChildren(
+    h('div', {class: 'gp' + (turnOf(sess.uid) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, 'You'), R ? sub(`${me === 1 ? R.w1 : R.w2} won`) : null), mark(me === 1 ? 'a' : 'b')),
+    h('div', {class: 'gp' + (turnOf(oppId(g)) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, n), R ? sub(`${me === 1 ? R.w2 : R.w1} won`, oppId(g)) : sub('', oppId(g))), mark(me === 1 ? 'b' : 'a')));
+  if (g.status === 'invited' || g.status === 'declined') stage.replaceChildren(); else stage.replaceChildren(boardEl(g));
+  const close = h('button', {class: 'btn', type: 'button', 'data-close': ''}, 'Close');
+  foot.replaceChildren(...(g.status === 'invited' && g.p2 === sess.uid ? [h('button', {class: 'btn', type: 'button', onclick: async () => { await declineGame(g); $('#dlg-game').close(); }}, 'Not now'), h('button', {class: 'btn primary', type: 'button', onclick: () => acceptGame(g)}, 'Play')]
+    : g.status === 'invited' ? [h('button', {class: 'btn', type: 'button', onclick: () => removeGame(g, 'Challenge taken back')}, ico('undo-2'), 'Take it back'), close]
+    : g.status === 'declined' ? [h('button', {class: 'btn', type: 'button', onclick: () => removeGame(g)}, 'Remove'), close]
+    : live ? [h('button', {class: 'btn ghost', type: 'button', onclick: () => giveUp(g)}, ico('flag'), 'Give up'), close]
+    : [h('button', {class: 'btn primary', type: 'button', onclick: () => rematch(g)}, ico('rotate-ccw'), 'Rematch'), close]));
+  gBoard = {id: g.id, b: g.board};
+  if (focus) $(`#gameBoard [data-k="${focus}"]`)?.focus();
+}
+async function playMove(id, x) { // x: a square (tic-tac-toe), a column (Connect 4) or a pick (rock paper scissors)
+  const g = GM.rows.find(r => r.id === id); if (!g || moving || !myTurn(g) || g.status !== 'playing') return;
+  const me = meNo(g), mark = myMark(g); let patch;
+  if (g.kind === 'rps') {
+    const k = me === 1 ? 'm1' : 'm2', next = {...g, [k]: g[k] + x}, e = gameEnd(next); patch = {[k]: next[k]};
+    if (e) { patch.status = 'done'; patch.winner = e.winner === 1 ? g.p1 : e.winner === 2 ? g.p2 : null; }
+  } else {
+    let i = x; if (g.kind === 'connect4') { const r = c4Row(g.board, x); if (r < 0) return; i = r * C4W + x; } else if (g.board[i] !== '.') return;
+    const board = g.board.slice(0, i) + mark + g.board.slice(i + 1), e = gameEnd({...g, board});
+    patch = e ? {board, turn: null, status: 'done', winner: e.winner === 0 ? null : sess.uid} : {board, turn: oppId(g)};
+  }
+  const was = {...g}, at = GM.rows.indexOf(g); moving = true;
+  GM.rows[at] = {...g, ...patch, turn: patch.turn === undefined ? g.turn : patch.turn ?? '', winner: patch.winner === undefined ? g.winner : patch.winner ?? ''}; drawGame(true); // your move shows at once, before the cloud has answered
+  try {
+    const row = await gamePatch(g, patch, `&status=eq.playing${GAMES[g.kind].turns ? '&turn=eq.' + sess.uid : ''}`);
+    if (!row) { const k = GM.rows.findIndex(r => r.id === id); if (k >= 0) GM.rows[k] = was; moving = false; await loadOpenGame(); toast(`${nameOf(oppId(g))} got there first. Take another look`); }
+    $('#gameErr').textContent = '';
+  } catch (x) { const i = GM.rows.findIndex(r => r.id === id); if (i >= 0) GM.rows[i] = was; $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your move was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
+  finally { moving = false; drawGame(true); renderGames(); }
+}
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
@@ -2455,7 +2920,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY, GKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
@@ -2771,7 +3236,7 @@ function renderHead() {
   const info = me && todayInfo(me, now, offSet(S.offCodes));
   sub.hidden = !info; if (info) sub.textContent = info.state === 'off' ? 'Day off' : info.label;
 }
-function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderCalls(); renderRoster(); }
+function renderAll() { renderBar(); renderHead(); renderGroups(); renderTasks(); renderNotes(); renderToday(); renderCalls(); renderGames(); renderRoster(); }
 
 $$('[data-ico]').forEach(el => el.prepend(ico(el.dataset.ico, +el.dataset.size || 16)));
 addEventListener('hashchange', route);
