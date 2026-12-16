@@ -279,7 +279,16 @@ button.rchip:hover{background:var(--raised);color:var(--text)}
 .add{display:flex;gap:8px}
 .add .field{flex:1;min-width:0}
 .add .btn{width:36px;padding:0}
-.daily{margin:8px 0 12px 0}
+.opts{display:flex;flex-wrap:wrap;column-gap:20px;margin:8px 0 12px 0}
+.tshare{margin:0 0 12px 0}
+.tshare[hidden]{display:none}
+.tshare .sendbox{margin-bottom:8px}
+.tshare .muted{margin:0 0 8px 0}
+.tshare .tnote{margin:0;font-size:13px;line-height:18px}
+.tbody{flex:1;min-width:0}
+.tbody .ttext{display:block}
+.tmeta{display:flex;align-items:center;gap:6px;margin-top:2px}
+.tmeta svg{flex:none}
 .task{display:flex;align-items:center;gap:12px;min-height:40px;margin:0 -8px;padding:4px 4px 4px 8px;border-radius:8px}
 .task:hover{background:var(--raised)}
 .ttext{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1722,29 +1731,39 @@ function tabBadge(left) { // how many tasks are left, on the Dashboard tab (the 
 }
 function renderTasks() {
   const box = $('#tasks'); box.replaceChildren();
-  const left = S.todos.filter(t => !isDone(t)).length, anyDone = S.todos.some(t => !t.daily && t.doneOn);
+  const shared = sharedTasks(), every = [...S.todos, ...shared]; // your own tasks, then the ones shared with a colleague
+  const left = every.filter(t => !isDone(t)).length, anyDone = S.todos.some(t => !t.daily && t.doneOn);
   tabBadge(left); roomsRefresh();
   box.append(h('div', {class: 'card-head'}, h('h2', {}, 'Tasks'),
-    !S.todos.length ? null : left ? h('span', {class: 'tcount', title: `${left} ${left === 1 ? 'task' : 'tasks'} left`}, h('b', {}, String(left)), ' left') : h('span', {class: 'tcount zero'}, ico('check', 14), 'All done')));
+    !every.length ? null : left ? h('span', {class: 'tcount', title: `${left} ${left === 1 ? 'task' : 'tasks'} left`}, h('b', {}, String(left)), ' left') : h('span', {class: 'tcount zero'}, ico('check', 14), 'All done')));
   const input = h('input', {class: 'field', id: 'taskIn', placeholder: 'Add a task', 'aria-label': 'New task', autocomplete: 'off'});
   const room = h('input', {class: 'field room', id: 'taskRoom', placeholder: 'Room', 'aria-label': 'Room number, optional', inputmode: 'numeric', maxlength: 12, autocomplete: 'off', oninput: () => { err.textContent = ''; room.removeAttribute('aria-invalid'); }});
   const err = h('p', {class: 'err', role: 'alert'});
   const daily = h('input', {type: 'checkbox', class: 'chk', id: 'taskDaily'});
+  const canS = canShare(), shareWrap = h('div', {class: 'tshare', id: 'taskShareBox'});
+  const drawShare = () => { shareWrap.hidden = !tkShare.on; shareWrap.replaceChildren(...(tkShare.on ? shareBody() : [])); };
+  const add = h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'));
   box.append(h('form', {class: 'add', onsubmit: e => {
     e.preventDefault(); let v = input.value.trim(); if (!v) return;
     const bad = roomProblem(room.value); if (bad) { err.textContent = bad; room.setAttribute('aria-invalid', 'true'); return room.focus(); }
     const card = maskCards(v); if (card.hit) { v = card.text; cardToast(); }
+    if (canS && tkShare.on) return void shareTask(v, daily.checked, room.value, err, add, shareWrap);
     S.todos.push({id: uid(), text: v, daily: daily.checked, doneOn: '', ...withRoom({room: room.value})}); save(); renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily.checked;
-  }}, input, room, h('button', {class: 'btn', type: 'submit', 'aria-label': 'Add task'}, ico('plus'))), err,
-    h('label', {class: 'opt daily'}, daily, 'Repeat every day'));
-  if (!S.todos.length) box.append(h('p', {class: 'muted'}, 'No tasks yet'));
-  else box.append(h('ul', {}, [...S.todos].sort((a, b) => isDone(a) - isDone(b)).map(t => h('li', {class: 'task' + (isDone(t) ? ' done' : '')}, // what is left first, what is done last
-    h('input', {type: 'checkbox', class: 'chk', checked: isDone(t), 'aria-label': t.text, onchange: () => { t.doneOn = isDone(t) ? '' : dayKey(); save(); renderTasks(); }}),
-    h('span', {class: 'ttext'}, t.text, cleanRoom(t.room) ? roomLink(cleanRoom(t.room)) : null),
-    h('button', {class: 'icon-btn', type: 'button', 'aria-pressed': String(t.daily), 'aria-label': 'Repeat every day', title: 'Repeat every day', onclick: () => { t.daily = !t.daily; t.doneOn = ''; save(); renderTasks(); }}, ico('repeat')),
-    h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Delete ${t.text}`, onclick: () => removeAt(S.todos, S.todos.indexOf(t), 'task', renderTasks)}, ico('trash-2'))))));
+  }}, input, room, add), err,
+    h('div', {class: 'opts'}, h('label', {class: 'opt daily'}, daily, 'Repeat every day'),
+      canS && h('label', {class: 'opt share'}, h('input', {type: 'checkbox', class: 'chk', id: 'taskShare', checked: tkShare.on, onchange: e => { tkShare.on = e.target.checked; if (!tkShare.on) tkShare.sel = new Set(); err.textContent = ''; drawShare(); if (tkShare.on) freshPeople(drawShare); }}), 'Share with a colleague')),
+    shareWrap);
+  if (!PHONE && STK.missing && CAT.admin) box.append(h('p', {class: 'meta'}, 'Sharing a task needs one more step. Run supabase/tasks.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
+  drawShare();
+  if (!every.length) box.append(h('p', {class: 'muted'}, 'No tasks yet'));
+  else box.append(h('ul', {}, [...S.todos.map(t => personalItem(t)), ...shared.map(sharedItem)].sort((a, b) => a.done - b.done).map(x => x.li))); // what is left first, what is done last
   if (anyDone) box.append(h('div', {class: 'card-foot'}, h('button', {class: 'btn ghost sm', type: 'button', onclick: () => { S.todos = S.todos.filter(t => t.daily || !t.doneOn); save(); renderTasks(); }}, 'Clear done')));
 }
+const personalItem = t => ({done: isDone(t), li: h('li', {class: 'task' + (isDone(t) ? ' done' : '')},
+  h('input', {type: 'checkbox', class: 'chk', checked: isDone(t), 'aria-label': t.text, onchange: () => { t.doneOn = isDone(t) ? '' : dayKey(); save(); renderTasks(); }}),
+  h('span', {class: 'ttext'}, t.text, cleanRoom(t.room) ? roomLink(cleanRoom(t.room)) : null),
+  h('button', {class: 'icon-btn', type: 'button', 'aria-pressed': String(t.daily), 'aria-label': 'Repeat every day', title: 'Repeat every day', onclick: () => { t.daily = !t.daily; t.doneOn = ''; save(); renderTasks(); }}, ico('repeat')),
+  h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Delete ${t.text}`, onclick: () => removeAt(S.todos, S.todos.indexOf(t), 'task', renderTasks)}, ico('trash-2')))});
 
 /* ----- notes ----- */
 function renderNotes() {
@@ -1951,7 +1970,7 @@ async function rest(path, {method = 'GET', body, prefer} = {}) { // the database
     const res = {status: r.status, data: await r.json().catch(() => null)};
     if (r.ok || r.status === 409) return res;
     if (r.status === 401) throw new AuthError('refused');
-    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql, games.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
+    throw new Error(r.status === 404 ? `The cloud is missing ${path.split('?')[0]}. Run the files in the supabase folder (schema.sql, catalog.sql, messages.sql, roster.sql, calls.sql, games.sql, tasks.sql) in the Supabase SQL Editor.` : res.data?.message || `The cloud answered ${r.status}`);
   }
 }
 
@@ -2011,7 +2030,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!r.ok) return err(r.status === 400 ? 'That email or password is not right' : r.status === 429 ? 'Too many tries. Wait a few minutes and try again' : 'Could not sign in right now. Try again in a minute');
       keepSession(r.j); lsSet(EKEY, email); $('#gPass').value = '';
       if (meta.uid && meta.uid !== sess.uid) { // another person on this PC: what the last one left here must not end up in this account
-        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal(); lsSet(GKEY, null); GM = noGam();
+        meta = freshMeta(); lsSet(MKEY, meta); S = blank(); save(); lsSet(PKEY, null); lsSet(CKEY, null); CAT = noCat(); lsSet(IKEY, null); INB = noInbox(); lsSet(RKEY, null); ROS = noRos(); lsSet(QKEY, null); lsSet(SEENKEY, null); CAL = noCal(); lsSet(GKEY, null); GM = noGam(); lsSet(TKEY, null); STK = noTk(); tkShare = {on: false, sel: new Set()};
       }
       lsGet(PKEY) ? unlock() : gate('pin-set'); // the password counts as proof, so a PC that already has a PIN opens straight away
     } else if (gateMode === 'pin-set') {
@@ -2105,7 +2124,7 @@ async function run(pullFirst) {
   busy = true; clearTimeout(retryT); setSync('syncing');
   try {
     if (!meta.version) await firstSync(); else if (pullFirst) await pull();
-    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); await loadGames(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
+    if (pullFirst || !meta.version) { await loadCatalog(); await loadRoster(); await loadCalls(); await loadInbox(); await loadGames(); await loadShared(); autoMe(); dueCalls(); } // after the pull, so a change it makes is saved below
     for (let n = 0; n < 5 && meta.dirty && meta.version; n++) {
       const data = sharedOf(S), sent = hashOf(data), snap = snapshot(data);
       const res = await rest(`shiftdesk_state?version=eq.${meta.version}&select=version`, {method: 'PATCH', body: {data, version: meta.version + 1}, prefer: 'return=representation'});
@@ -2317,6 +2336,7 @@ setInterval(() => { // notes and calls, also while locked, so a colleague's note
   if (!cloudOn || !sess || busy) return;
   if (INB.ok) loadInbox(true).catch(() => {});
   if (CAL.ok) loadCalls().then(dueCalls).catch(() => {});
+  if (STK.ok) loadShared().catch(() => {});
 }, 20000);
 const sentAt = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}); return ymd(d) === ymd(new Date()) ? t : `${d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}, ${t}`; };
 // What you sent to several people at once is one note: the rows share the sender, the time, the text and the room.
@@ -2896,6 +2916,137 @@ async function playMove(id, x) { // x: a square (tic-tac-toe), a column (Connect
   finally { moving = false; drawGame(true); renderGames(); }
 }
 
+/* ----- tasks shared with a colleague ----- */
+// A shared task is one row in the cloud (supabase/tasks.sql) that everyone on it sees, next to your own tasks. One tick is for everyone, and it says who ticked it.
+// Only the person who shared it can delete it for everyone or turn "every day" on and off. The others can take it off their own list. The words cannot be edited: delete it and add it again.
+// It travels through the cloud like a handover note, so the window says to keep guest names and card numbers out. shortcut: the list is read again about every 20 seconds, so a tick or a new task can take that long to show up on the other screen.
+const TKEY = 'shiftdesk.sharedtasks', TSEL = 'id,owner,members,text,room,daily,done_on,done_by,updated_at';
+const noTk = () => ({rows: [], seen: [], ok: false, missing: false, uid: ''});
+const tkRow = r => {
+  const id = str(r?.id), owner = str(r?.owner), raw = str(r?.updated_at ?? r?.raw), text = maskCards(str(r?.text).slice(0, 200)).text.trim(), doneOn = str(r?.done_on ?? r?.doneOn), doneBy = str(r?.done_by ?? r?.doneBy);
+  const members = (Array.isArray(r?.members) ? r.members : []).map(str).filter(m => CAT_ID.test(m)).slice(0, 20);
+  if (!CAT_ID.test(id) || !CAT_ID.test(owner) || !members.includes(owner) || !text || !Number.isFinite(Date.parse(raw))) return null;
+  return {id, owner, members, text, daily: r.daily === true, doneOn: /^\d{4}-\d{2}-\d{2}$/.test(doneOn) ? doneOn : '', doneBy: CAT_ID.test(doneBy) ? doneBy : '', raw, shared: true, ...withRoom(r)};
+};
+let STK = {...noTk(), ...(cloudOn ? lsGet(TKEY) : null), missing: false}, purgedTasks = '', tkPending = 0, tkShare = {on: false, sel: new Set()};
+STK = {...noTk(), rows: (Array.isArray(STK.rows) ? STK.rows : []).map(tkRow).filter(Boolean), seen: (Array.isArray(STK.seen) ? STK.seen : []).filter(x => typeof x === 'string').slice(0, 200), ok: STK.ok === true, uid: str(STK.uid)};
+const tkSave = () => lsSet(TKEY, {rows: STK.rows, seen: STK.seen, ok: STK.ok, uid: STK.uid});
+const canShare = () => cloudOn && !!sess && !locked && STK.ok && STK.uid === sess.uid; // the "Share with a colleague" tick is there once tasks.sql has been run
+const sharedTasks = () => canShare() ? STK.rows : [];
+const nameList = names => names.length <= 3 ? names.join(', ').replace(/, ([^,]*)$/, ' and $1') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} others`;
+const byName = ids => ids.map(nameOf).sort((a, b) => a.localeCompare(b));
+const tkFail = x => { if (x instanceof AuthError) { $$('dialog[open]').forEach(d => d.close()); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); } else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); };
+
+async function loadShared() {
+  if (tkPending) return; // a tick or a delete of yours is on its way: wait, so an old copy does not undo it on screen
+  const look = () => JSON.stringify([STK.rows, STK.ok, STK.missing, INB.names]), before = look();
+  try {
+    if (STK.uid !== sess.uid) STK = {...noTk(), uid: sess.uid};
+    if (purgedTasks !== sess.uid) { await rest('rpc/shiftdesk_purge_tasks', {method: 'POST', body: {}}); purgedTasks = sess.uid; }
+    const r = (await rest(`shiftdesk_shared_tasks?select=${TSEL}&order=created_at&limit=100`)).data;
+    if (!Array.isArray(r)) throw new Error('The shared tasks answered in an unexpected way');
+    if (tkPending) return;
+    const rows = r.map(tkRow).filter(t => t && t.members.includes(sess.uid)), wasOk = STK.ok;
+    STK.rows = rows; STK.ok = true; STK.missing = false;
+    if (rows.some(t => t.members.some(id => !INB.names[id])) || (!sendOthers().length && Date.now() - peopleAt > 15000) || Date.now() - peopleAt > 3e5) await loadPeople().catch(() => {}); // the names, also on the phone, where notes are not read
+    const theirs = rows.filter(t => t.owner !== sess.uid), fresh = theirs.filter(t => !STK.seen.includes(t.id)); STK.seen = theirs.map(t => t.id);
+    if (wasOk && fresh.length) tkAlert(fresh);
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) STK = {...noTk(), uid: sess.uid, missing: true}; // tasks.sql has not been run: no share tick, and your own tasks work as before
+    // offline or a hiccup: what this PC last saw stays
+  }
+  tkSave(); if (before !== look()) tkRefresh();
+}
+function tkRefresh() { // a change from the cloud shows at once, unless a window is open or you are halfway through writing a task here. An empty Add box does not hold it back
+  if (locked) return;
+  const a = document.activeElement, inTasks = !!a && $('#tasks').contains(a);
+  if ($('dialog[open]') || (inTasks && (a.matches('input.field, textarea') && a.value || a.closest('.tshare') || a.id === 'taskShare'))) { uiStale = true; return; }
+  renderTasks(); if (inTasks && a.id === 'taskIn') $('#taskIn').focus();
+}
+function tkAlert(fresh) { // a sound and a pop-up when someone shares a task with you. The pop-up names who, never the task: anyone at the desk can see it
+  const who = [...new Set(fresh.map(t => nameOf(t.owner)))].join(', '), text = fresh.length === 1 ? `${who} shared a task with you` : `${fresh.length} tasks shared with you by ${who}`;
+  if (!locked) toast(text);
+  if (alertsOn()) { ding(); popup(text, 'shiftdesk-task', '#tasks'); }
+}
+
+// the Share with a colleague list under the "Add a task" box
+function shareBody() {
+  const others = sendOthers(), total = others.length, sel = tkShare.sel;
+  for (const id of [...sel]) if (!others.some(([o]) => o === id)) sel.delete(id);
+  if (!total) return [h('p', {class: 'muted'}, 'No colleague has signed in yet. Each colleague shows up here after they sign in once.')];
+  const all = h('input', {type: 'checkbox', class: 'chk'}), count = h('span', {class: 'meta', 'aria-live': 'polite'});
+  const boxes = others.map(([id]) => h('input', {type: 'checkbox', class: 'chk', value: id, checked: sel.has(id), onchange: e => { e.target.checked ? sel.add(id) : sel.delete(id); sync(); }}));
+  const sync = () => { all.checked = sel.size === total; all.indeterminate = sel.size > 0 && sel.size < total; count.textContent = sel.size ? (sel.size === total && total > 1 ? `Everyone (${total})` : `${sel.size} of ${total} chosen`) : ''; };
+  all.onchange = () => { sel.clear(); if (all.checked) others.forEach(([id]) => sel.add(id)); boxes.forEach(b => { b.checked = sel.has(b.value); }); sync(); };
+  sync();
+  return [h('div', {class: 'lbl-row'}, h('span', {class: 'lbl', id: 'tshareLbl'}, 'Share with'), count),
+    h('div', {class: 'sendbox', role: 'group', 'aria-labelledby': 'tshareLbl'}, h('label', {class: 'opt pick all'}, all, 'Everyone who has signed in'),
+      h('div', {class: 'sendlist'}, others.map(([, n], k) => h('label', {class: 'opt pick'}, boxes[k], n)))),
+    h('p', {class: 'muted tnote'}, 'They will see this task. It is saved in the cloud, so keep guest names and card numbers out of it.')];
+}
+function freshPeople(then) { // a colleague who signed in a minute ago is in the list when the tick goes on, without waiting
+  const sig = JSON.stringify(sendOthers());
+  if (!sendOthers().length || Date.now() - peopleAt > 4000) loadPeople().then(() => { if (tkShare.on && JSON.stringify(sendOthers()) !== sig) then(); }).catch(() => {});
+}
+async function shareTask(text, daily, roomRaw, err, btn, wrap) {
+  const to = [...tkShare.sel].filter(id => INB.names[id] && id !== sess.uid), room = cleanRoom(roomRaw);
+  if (!to.length) { err.textContent = 'Choose who to share it with'; return void wrap.querySelector('.sendlist .chk')?.focus(); }
+  err.textContent = ''; btn.disabled = true; tkPending++;
+  try {
+    const res = await rest(`shiftdesk_shared_tasks?select=${TSEL}`, {method: 'POST', body: {members: [sess.uid, ...to], text, daily, ...(room && {room})}, prefer: 'return=representation'}); // one request: it goes to everyone or to no one
+    const row = tkRow(Array.isArray(res.data) ? res.data[0] : null); if (!row) throw new Error(res.data?.message || 'The cloud did not accept that task');
+    STK.rows.push(row); tkSave(); tkShare = {on: false, sel: new Set()};
+    renderTasks(); $('#taskIn').focus(); $('#taskDaily').checked = daily; toast(`Shared with ${nameList(byName(to))}`);
+  } catch (x) {
+    if (x instanceof AuthError) tkFail(x); else err.textContent = x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message;
+  } finally { tkPending--; btn.disabled = false; }
+}
+
+// a task in the list
+const tkLine = t => {
+  const me = sess.uid, others = t.members.filter(id => id !== me && id !== t.owner);
+  const who = t.owner === me ? (others.length ? `With ${nameList(byName(others))}` : 'Nobody else is on it now') : `From ${nameOf(t.owner)}${others.length ? `, also ${nameList(byName(others))}` : ''}`;
+  return [who, t.daily && 'Every day', isDone(t) && t.doneBy && `Done by ${t.doneBy === me ? 'you' : nameOf(t.doneBy)}`].filter(Boolean).join(' · ');
+};
+const sharedItem = t => {
+  const mine = t.owner === sess.uid, no = cleanRoom(t.room);
+  return {done: isDone(t), li: h('li', {class: 'task shared' + (isDone(t) ? ' done' : ''), 'data-id': t.id},
+    h('input', {type: 'checkbox', class: 'chk', checked: isDone(t), 'aria-label': t.text, 'aria-describedby': 'tm-' + t.id, onchange: () => tickShared(t)}),
+    h('div', {class: 'tbody'}, h('span', {class: 'ttext'}, t.text, no ? roomLink(no) : null), h('span', {class: 'tmeta meta', id: 'tm-' + t.id}, ico('users', 12), tkLine(t))),
+    mine ? h('button', {class: 'icon-btn', type: 'button', 'aria-pressed': String(t.daily), 'aria-label': 'Repeat every day', title: 'Repeat every day', onclick: () => tkPatch(t, {daily: !t.daily, doneOn: '', doneBy: ''}, {daily: !t.daily, done_on: null, done_by: null})}, ico('repeat')) : null,
+    mine ? h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Delete ${t.text} for everyone`, title: 'Delete for everyone', onclick: () => dropShared(t)}, ico('trash-2'))
+      : h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Take ${t.text} off my list`, title: 'Take it off my list', onclick: () => leaveShared(t)}, ico('x')))};
+};
+async function tkPatch(t, local, body) { // change a shared task: it shows at once, and goes back if the cloud says no
+  const was = {...t}; Object.assign(t, local); tkSave(); renderTasks(); tkPending++;
+  try {
+    const res = await rest(`shiftdesk_shared_tasks?id=eq.${t.id}&select=${TSEL}`, {method: 'PATCH', body, prefer: 'return=representation'});
+    const row = tkRow(Array.isArray(res.data) ? res.data[0] : null), i = STK.rows.findIndex(x => x.id === t.id);
+    if (!row) { if (i >= 0) STK.rows.splice(i, 1); toast('That task is not shared with you any more'); } else if (i >= 0) STK.rows[i] = row;
+    tkSave(); renderTasks();
+  } catch (x) { Object.assign(t, was); tkSave(); renderTasks(); tkFail(x); } finally { tkPending--; }
+}
+function tickShared(t) { const off = isDone(t), day = dayKey(); return tkPatch(t, {doneOn: off ? '' : day, doneBy: off ? '' : sess.uid}, {done_on: off ? null : day, done_by: off ? null : sess.uid}); }
+async function dropShared(t) {
+  await loadShared().catch(() => {}); t = STK.rows.find(x => x.id === t.id); // read it again first, so the window names who is on it now
+  if (!t) return void toast('That task is already gone');
+  const others = t.members.filter(id => id !== sess.uid);
+  if (!await confirmBox('Delete this task for everyone?', others.length ? `“${t.text}” will disappear for ${nameList(byName(others))} too.` : `“${t.text}” will be deleted.`, 'Delete')) return;
+  tkPending++;
+  try { await rest(`shiftdesk_shared_tasks?id=eq.${t.id}&select=id`, {method: 'DELETE', prefer: 'return=representation'}); STK.rows = STK.rows.filter(x => x.id !== t.id); tkSave(); renderTasks(); toast('Task deleted for everyone'); } // an empty answer means it is already gone, which is the same
+  catch (x) { tkFail(x); } finally { tkPending--; }
+}
+async function leaveShared(t) {
+  await loadShared().catch(() => {}); t = STK.rows.find(x => x.id === t.id);
+  if (!t) return void toast('That task is already gone');
+  const stay = t.members.filter(id => id !== sess.uid);
+  if (!await confirmBox('Take this task off your list?', `It stays with ${nameList(byName(stay))}. You will not see it any more.`, 'Take it off')) return;
+  tkPending++;
+  try { await rest('rpc/shiftdesk_leave_task', {method: 'POST', body: {task: t.id}}); STK.rows = STK.rows.filter(x => x.id !== t.id); tkSave(); renderTasks(); toast('Task taken off your list'); }
+  catch (x) { tkFail(x); } finally { tkPending--; }
+}
+
 /* settings */
 function fillCloud() {
   const on = cloudOn; $('#secCloud').hidden = !on; if (!on) return;
@@ -2903,9 +3054,9 @@ function fillCloud() {
   $('#setLock').value = String(S.lockMin ?? 30);
   $('#setPersonBox').hidden = !INB.ok; $('#setPerson').value = INB.names[sess?.uid] || '';
   const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
-  $('#setAlertBox').hidden = !(INB.ok || CAL.ok); $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
+  $('#setAlertBox').hidden = !(INB.ok || CAL.ok || STK.ok); $('#setAlert').checked = alertsOn(); $('#btnAllowPop').hidden = perm !== 'default';
   $('#alertNote').textContent = perm === 'denied' ? (PHONE ? 'Pop-ups are turned off for Shift Desk. In the iPhone Settings app, open Notifications, then Shift Desk, and allow them.' : 'Chrome is blocking pop-ups for Shift Desk. Click the padlock next to the address and allow Notifications.') : perm === 'unsupported' ? 'This browser cannot show pop-ups. The sound and the count still work.'
-    : 'A pop-up shows when Shift Desk is in the background. A note pop-up names who sent it and never shows what it says. A call or taxi pop-up shows the room number or block code.';
+    : 'A pop-up shows when Shift Desk is in the background. A note or shared task pop-up names who sent it and never shows what it says. A call or taxi pop-up shows the room number or block code.';
   $('#backupNote').textContent = 'Your shortcuts, tasks, notes and roster are saved in your private cloud copy and shared by your PCs. Export gives you a file copy that does not depend on any service. Import replaces everything, on every PC.';
 }
 $('#setAlert').onchange = e => lsSet(ALKEY, e.target.checked ? 1 : 0);
@@ -2920,7 +3071,7 @@ async function signOut(everywhere) {
   if (!await confirmBox(everywhere ? 'Sign out everywhere?' : 'Sign out of this PC?', `${everywhere ? 'Every PC signed in to this account will ask for the password again. ' : ''}Shift Desk will remove its data from this PC. Your cloud copy stays safe.${lost}`, 'Sign out')) return;
   try { const t = await freshToken(); await gotrue('/logout?scope=' + (everywhere ? 'global' : 'local'), null, t); } catch {}
   sess = null; locked = true; // so nothing below can be sent to the cloud
-  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY, GKEY]) localStorage.removeItem(k);
+  S = blank(); save(); for (const k of [KEY, KEY + '.bad', SKEY, MKEY, PKEY, CKEY, IKEY, RKEY, QKEY, SEENKEY, GKEY, TKEY]) localStorage.removeItem(k);
   try { sessionStorage.removeItem(UNL); } catch {}
   location.reload();
 }
@@ -2954,7 +3105,7 @@ const keysRow = (list, cur, pick, max) => h('div', {class: 'keys'},
 // Everything waiting on a room: your open tasks and handover notes with that room, and every wake-up call and taxi booked for it. A block code is not a room, so a group call is left out.
 function roomItems() {
   if (locked) return [];
-  return [...S.todos.filter(t => cleanRoom(t.room) && !isDone(t)).map(t => ({kind: 'task', room: cleanRoom(t.room), text: t.text, t})),
+  return [...[...S.todos, ...sharedTasks()].filter(t => cleanRoom(t.room) && !isDone(t)).map(t => ({kind: 'task', room: cleanRoom(t.room), text: t.text, t, ...(t.shared && t.owner !== sess.uid && {from: nameOf(t.owner)})})),
     ...S.notes.filter(n => cleanRoom(n.room) && n.text.trim()).map(n => ({kind: 'note', room: cleanRoom(n.room), text: n.text.trim()})),
     ...(cloudOn && sess ? INB.rows.filter(m => m.to === sess.uid && m.room).map(m => ({kind: 'note', room: m.room, text: m.body, from: nameOf(m.from)})) : []), // a note a colleague sent you about a room
     ...CAL.rows.filter(c => !c.grp && cleanRoom(c.code) && liveCall(c)).map(c => ({kind: c.kind, room: cleanRoom(c.code), text: '', c}))];
@@ -2964,7 +3115,7 @@ const kico = (k, size) => { const i = ico(FLAG_ICON[k], size); i.classList.add('
 function flagRow(i) {
   const c = i.c, due = c && Date.parse(c.due), by = c && INB.names[c.by];
   const act = c ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark ${CALL[c.kind].toLowerCase()} for room ${i.room} done`, onclick: () => finishCall(c)}, ico('check'), 'Done')
-    : i.kind === 'task' ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark task ${i.text} done`, onclick: () => { i.t.doneOn = dayKey(); save(); renderTasks(); }}, ico('check'), 'Done') : null;
+    : i.kind === 'task' ? h('button', {class: 'btn ghost sm', type: 'button', 'aria-label': `Mark task ${i.text} done`, onclick: () => { if (i.t.shared) return void tickShared(i.t); i.t.doneOn = dayKey(); save(); renderTasks(); }}, ico('check'), 'Done') : null;
   return h('li', {class: 'rflag'}, h('span', {class: 'call-ico k-' + i.kind}, ico(FLAG_ICON[i.kind], 18)),
     h('div', {}, h('div', {class: 'rflag-main'}, c ? `${CALL[c.kind]}, ${whenText(due)}` : i.text), h('div', {class: 'meta'}, [c ? null : FLAG[i.kind], i.from && `from ${i.from}`, c && c.note, by && `added by ${by}`].filter(Boolean).join(' · '))), act);
 }
