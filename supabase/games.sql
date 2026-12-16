@@ -1,13 +1,15 @@
--- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, rock paper scissors).
+-- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, rock paper scissors, five in a row, dots and boxes).
 -- Run schema.sql and messages.sql first (the colleague names come from messages.sql). Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 -- Until you run it, the Games card does not appear and nothing else changes.
+-- If you ran an older copy before, run this one again: five in a row and dots and boxes only work after that.
 
 -- The green "here now" dot: each PC writes the time into the colleague's own row about once a minute while Shift Desk is open.
 alter table public.shiftdesk_people add column if not exists seen_at timestamptz;
 
 -- One row per game. It holds only the two players and the moves, never a guest name.
 --   p1 sent the challenge and plays first, p2 was challenged.
---   board is shared by games where you take turns: 'a' is a piece of p1, 'b' a piece of p2, '.' is empty (tic-tac-toe 9 squares, Connect 4 42 squares).
+--   board is shared by games where you take turns: 'a' is a piece of p1, 'b' a piece of p2, '.' is empty (tic-tac-toe 9 squares, Connect 4 42 squares, five in a row 81 squares).
+--   Dots and boxes has 56: the first 40 are the lines (20 across, then 20 down) and the last 16 are the boxes. A box takes the mark of the person who drew its last line.
 --   turn says whose move it is. It is empty when both play at once (rock paper scissors) and when the game is over.
 --   m1 and m2 are the picks each player made themselves in a game where both play at once. Each player can only add to their own.
 create table if not exists public.shiftdesk_games (
@@ -25,12 +27,12 @@ create table if not exists public.shiftdesk_games (
   updated_at timestamptz not null default now()
 );
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_kind_check;
-alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps'));
+alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps', 'five', 'dots'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_status_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_status_check check (status in ('invited', 'playing', 'done', 'declined'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_board_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_board_check check (
-  board ~ '^[.ab]*$' and ((kind = 'tictactoe' and char_length(board) = 9) or (kind = 'connect4' and char_length(board) = 42) or (kind = 'rps' and board = '')));
+  board ~ '^[.ab]*$' and ((kind = 'tictactoe' and char_length(board) = 9) or (kind = 'connect4' and char_length(board) = 42) or (kind = 'five' and char_length(board) = 81) or (kind = 'dots' and char_length(board) = 56) or (kind = 'rps' and board = '')));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_moves_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_moves_check check (m1 ~ '^[a-z0-9]{0,20}$' and m2 ~ '^[a-z0-9]{0,20}$');
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_players_check;
@@ -39,15 +41,27 @@ create index if not exists shiftdesk_games_p1 on public.shiftdesk_games (p1, upd
 create index if not exists shiftdesk_games_p2 on public.shiftdesk_games (p2, updated_at);
 alter table public.shiftdesk_games enable row level security;
 
+-- Dots and boxes: is box number k (0 to 15, row by row) closed, meaning all four of its lines are drawn? Lines 0-19 go across (row r of dots, column c is r*4+c), lines 20-39 go down (row r of boxes, dot column c is 20+r*5+c).
+create or replace function public.shiftdesk_dots_closed(b text, k int) returns boolean
+language sql immutable set search_path = '' as $$
+  select substr(b, k + 1, 1) <> '.'                                  -- top
+     and substr(b, k + 5, 1) <> '.'                                  -- bottom (the line one row of dots further down)
+     and substr(b, 21 + (k / 4) * 5 + k % 4, 1) <> '.'               -- left
+     and substr(b, 22 + (k / 4) * 5 + k % 4, 1) <> '.'               -- right
+$$;
+revoke all on function public.shiftdesk_dots_closed(text, int) from public, anon;
+grant execute on function public.shiftdesk_dots_closed(text, int) to authenticated;
+
 -- The rules the database keeps, so a game cannot be bent from the browser by accident or on purpose:
 -- only the two players can see or change a game, the players and the kind of game never change, and a challenge starts on an empty board.
 -- Only the challenged person can accept or turn it down. In a game where you take turns, only the person whose turn it is can move,
--- a move puts one piece of their own on one empty square and passes the turn. Nobody can touch a game that is over (except to remove it).
+-- a move puts one piece of their own on one empty square and passes the turn. In dots and boxes a line that closes a box also claims it, and then you go again.
+-- Nobody can touch a game that is over (except to remove it).
 create or replace function public.shiftdesk_games_guard() returns trigger
 language plpgsql set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
-  other uuid; mark text; changed int := 0; i int;
+  other uuid; mark text; changed int := 0; i int; edges int; closed int := 0; wasclosed boolean; isclosed boolean; wantbox text; boxes text; wa int; wb int; fullboard boolean;
 begin
   if tg_op = 'INSERT' then
     if new.board !~ '^[.]*$' then raise exception 'A new game starts with an empty board'; end if;
@@ -74,14 +88,32 @@ begin
     if new.board <> old.board then
       if old.turn is distinct from me then raise exception 'It is not your turn'; end if;
       if char_length(new.board) <> char_length(old.board) then raise exception 'That move is not allowed'; end if;
+      edges := case when old.kind = 'dots' then 40 else char_length(old.board) end; -- the squares a move is made on (in dots and boxes the boxes after them follow from the lines)
       for i in 1 .. char_length(old.board) loop
         if substr(old.board, i, 1) <> substr(new.board, i, 1) then
-          changed := changed + 1;
           if substr(old.board, i, 1) <> '.' or substr(new.board, i, 1) <> mark then raise exception 'That move is not allowed'; end if;
+          if i <= edges then changed := changed + 1; end if;
         end if;
       end loop;
       if changed <> 1 then raise exception 'One move puts one piece on one square'; end if;
-      if new.status = 'done' then
+      if old.kind = 'dots' then
+        -- a box that this line closed is the mover's, every other box is as it was
+        for i in 0 .. 15 loop
+          wasclosed := public.shiftdesk_dots_closed(old.board, i); isclosed := public.shiftdesk_dots_closed(new.board, i);
+          wantbox := case when wasclosed then substr(old.board, 41 + i, 1) when isclosed then mark else '.' end;
+          if substr(new.board, 41 + i, 1) <> wantbox then raise exception 'That move is not allowed'; end if;
+          if isclosed and not wasclosed then closed := closed + 1; end if;
+        end loop;
+        boxes := substr(new.board, 41); fullboard := position('.' in boxes) = 0;
+        if new.status = 'done' then
+          if not fullboard or new.turn is not null then raise exception 'That move cannot end the game that way'; end if;
+          wa := char_length(boxes) - char_length(replace(boxes, 'a', '')); wb := char_length(boxes) - char_length(replace(boxes, 'b', ''));
+          if new.winner is distinct from (case when wa > wb then old.p1 when wb > wa then old.p2 else null end) then raise exception 'The winner is the player with more boxes'; end if;
+        elsif fullboard then raise exception 'The last box ends the game';
+        elsif closed > 0 and new.turn is distinct from me then raise exception 'Closing a box means you go again';
+        elsif closed = 0 and new.turn is distinct from other then raise exception 'After your move it is the other player''s turn';
+        end if;
+      elsif new.status = 'done' then
         if new.turn is not null or (new.winner is not null and new.winner <> me) then raise exception 'That move cannot end the game that way'; end if;
       elsif new.turn is distinct from other then raise exception 'After your move it is the other player''s turn';
       end if;
