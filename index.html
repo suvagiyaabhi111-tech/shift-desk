@@ -630,6 +630,47 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .dbox.b{background:var(--accent-soft)}
 .dbox .disc{position:relative;inset:auto;width:26px;height:26px}
 .dbox .disc.new{animation:pop .28s var(--ease)}
+.gm-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gm-record{display:flex;align-items:center;gap:6px;margin:-4px 0 8px;color:var(--text-2)}
+.tt-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.tt-stage{position:relative;flex:none;line-height:0;border-radius:12px}
+.tt-stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tt-stage canvas{display:block;border-radius:10px;background:#0d1424;border:1px solid var(--brass-line)}
+.tt-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:14px;overflow:auto;text-align:center;line-height:1.35;color:#f2ecdd;background:rgb(7 11 22/.9);border-radius:10px}
+.tt-over[hidden]{display:none}
+.tt-over>*{flex:none}
+.tt-over>:first-child{margin-top:auto}
+.tt-over>:last-child{margin-bottom:auto} /* centred when there is room, and it scrolls from the top when there is not */
+.tt-over h3{margin:0;font:500 24px/30px var(--serif)}
+.tt-over p{margin:0;font-size:14px;color:#d8d3c4}
+.tt-over .tt-big{font:500 22px/28px var(--serif);color:#f2ecdd;font-variant-numeric:lining-nums}
+.tt-over .tt-flag{color:#e8d6a8;font-weight:600}
+.tt-over .btn.primary{background:#e8d6a8;color:#14110a;border-color:transparent}
+.tt-high{width:100%;max-width:230px;text-align:left}
+.tt-high h4{display:flex;align-items:center;gap:6px;margin:4px 0 6px;font:500 12px/18px var(--mono);color:#b3b7c4;text-transform:uppercase;letter-spacing:.04em}
+.tt-high ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.tt-high li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 8px;border-radius:6px;font-size:14px;line-height:20px;color:#f2ecdd}
+.tt-high li.me{background:rgb(232 214 168/.18);font-weight:600}
+.tt-high li.gap{display:block;padding:0;text-align:center;color:#b3b7c4}
+.tt-high .tr{font-family:var(--mono);font-size:12px;color:#b3b7c4}
+.tt-high .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-high .tp{font-variant-numeric:tabular-nums}
+.tt-side{display:flex;flex-direction:column;gap:8px;width:148px;flex:none}
+.tt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tt-stat{display:flex;flex-direction:column;min-width:0;padding:6px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface)}
+.tt-lbl{font:500 11px/16px var(--mono);color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+.tt-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 20px/26px var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.tt-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/16px var(--mono);color:var(--text-3)}
+.tt-sub:empty{display:none}
+.tt-box{display:flex;flex-direction:column;gap:8px}
+#dlg-tetris.tt-compact{width:min(600px,calc(100vw - 32px))}
+.tt-compact .tt-wrap{gap:12px}
+.tt-compact .tt-side{display:grid;grid-template-columns:136px 136px;width:auto;align-content:start} /* a short window: the boxes sit two by two, so the buttons stay in view */
+.tt-compact .tt-side>.tt-stat:first-child,.tt-compact .tt-row{grid-column:1/-1}
+.tt-prev{display:block;width:148px;border:1px solid var(--line-2);border-radius:10px;background:#0d1424}
+.tt-keys{margin:0;text-align:center;font-size:13px}
+.tt-keys b{font:500 12px/16px var(--mono);color:var(--text)}
+@media (max-width:480px){.tt-wrap{flex-direction:column;align-items:center}}
 .rps{display:flex;flex-direction:column;gap:16px;width:100%}
 .rpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px;border:1px solid var(--line-2);border-radius:14px;background:var(--raised);font-weight:500}
@@ -839,6 +880,7 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 <symbol id="i-connect4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /> <circle cx="7.2" cy="16.8" r="1.5" /> <circle cx="10.4" cy="13.6" r="1.5" /> <circle cx="13.6" cy="10.4" r="1.5" /> <circle cx="16.8" cy="7.2" r="1.5" /></symbol>
 <symbol id="i-five" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /> <path d="M14.8 8.2h-4.6l-.7 3.6a3 3 0 0 1 1.9-.6 2.7 2.7 0 0 1 2.8 2.8 2.8 2.8 0 0 1-2.8 2.8c-1.1 0-2-.5-2.5-1.3" /></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /> <circle cx="19" cy="5" r="1.5" /> <circle cx="5" cy="19" r="1.5" /> <circle cx="19" cy="19" r="1.5" /> <path d="M7.5 5h9" /> <path d="M19 7.5v9" /> <path d="M5 7.5v9" /></symbol>
+<symbol id="i-tetris" viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1" /> <rect x="9" y="5" width="6" height="6" rx="1" /> <rect x="15" y="5" width="6" height="6" rx="1" /> <rect x="9" y="11" width="6" height="6" rx="1" /></symbol>
 <symbol id="i-rock" viewBox="0 0 24 24"><path d="m3.5 15 2.5-7 5-4 6 2 3.5 5-2 6.5H7z" /> <path d="m6 8 4 3 7-1" /></symbol>
 <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /> <path d="M15 3v4h4" /> <path d="M9.5 12h6" /> <path d="M9.5 16h6" /></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
@@ -1037,6 +1079,27 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
   <p class="muted gnote" id="gameNote"></p>
   <p id="gameErr" class="err" role="alert"></p>
   <div class="dlg-foot" id="gameFoot"></div>
+</div></dialog>
+
+<dialog id="dlg-tetris" aria-labelledby="tetTitle"><div class="dlg gdlg">
+  <div class="gtop"><h2 id="tetTitle">Tetris</h2><button class="icon-btn" type="button" data-close aria-label="Close Tetris" data-ico="x"></button></div>
+  <div class="tt-wrap">
+    <div class="tt-stage" id="tetStage" tabindex="0" role="group" aria-label="Tetris board">
+      <canvas id="tetBoard" width="280" height="560" aria-hidden="true"></canvas>
+      <div class="tt-over" id="tetOver"></div>
+    </div>
+    <div class="tt-side">
+      <div class="tt-stat"><span class="tt-lbl">Score</span><span class="tt-val" id="tetScore">0</span></div>
+      <div class="tt-row"><div class="tt-stat"><span class="tt-lbl">Level</span><span class="tt-val" id="tetLevel">1</span></div><div class="tt-stat"><span class="tt-lbl">Lines</span><span class="tt-val" id="tetLines">0</span></div></div>
+      <div class="tt-stat"><span class="tt-lbl">Your best</span><span class="tt-val" id="tetBest">0</span></div>
+      <div class="tt-stat"><span class="tt-lbl">Team record</span><span class="tt-val" id="tetRecord">None yet</span><span class="tt-sub" id="tetRecordBy"></span></div>
+      <div class="tt-box"><span class="tt-lbl">Next</span><canvas class="tt-prev" id="tetNext" aria-hidden="true"></canvas></div>
+      <div class="tt-box"><span class="tt-lbl">Hold</span><canvas class="tt-prev" id="tetHold" aria-hidden="true"></canvas></div>
+    </div>
+  </div>
+  <p class="muted tt-keys" id="tetKeys"><b>&larr; &rarr;</b> move &middot; <b>&uarr;</b> or <b>X</b> turn &middot; <b>Z</b> turn back &middot; <b>&darr;</b> soft drop &middot; <b>Space</b> drop &middot; <b>C</b> hold &middot; <b>P</b> pause</p>
+  <p class="sr-only" id="tetLive" role="status" aria-live="polite"></p>
+  <div class="dlg-foot"><button class="btn" type="button" id="btnTetPause">Pause</button><button class="btn" type="button" id="btnTetNew">New game</button><button class="btn" type="button" data-close>Close</button></div>
 </div></dialog>
 
 <dialog id="dlg-paste" aria-labelledby="pasteTitle"><form id="formPaste" class="dlg" novalidate>
@@ -2778,6 +2841,8 @@ function trackLast(prev, row) {
 const noGam = () => ({rows: [], here: {}, ok: false, missing: false, uid: ''});
 let GM = {...noGam(), ...(cloudOn ? lsGet(GKEY) : null), here: {}, missing: false}, purgedGames = '', OPEN = '', moving = false, gSig = '', gBoard = null;
 GM = {...noGam(), rows: (Array.isArray(GM.rows) ? GM.rows : []).map(gameRow).filter(Boolean), ok: GM.ok === true, uid: str(GM.uid)};
+// the Tetris score list: one row per colleague who has a best score (supabase/games.sql), loaded about once a minute and when the Tetris window opens
+let SC = {rows: [], ok: false, missing: false, uid: ''}, scoresAt = 0, scoreBusy = false;
 const gamSave = () => lsSet(GKEY, {rows: GM.rows, ok: GM.ok, uid: GM.uid});
 const meNo = g => g.p1 === sess.uid ? 1 : 2, oppId = g => g.p1 === sess.uid ? g.p2 : g.p1, myMark = g => meNo(g) === 1 ? 'a' : 'b';
 const myPicks = g => meNo(g) === 1 ? g.m1 : g.m2, theirPicks = g => meNo(g) === 1 ? g.m2 : g.m1;
@@ -2891,7 +2956,7 @@ async function gamesTick() {
   const gap = open ? 1900 : hot && !document.hidden ? 5900 : 19900;
   if (Date.now() - gLast < gap) return;
   gLast = Date.now(); gBusy = true;
-  try { await (open ? loadOpenGame() : loadGames()); await beat(); } catch {} finally { gBusy = false; }
+  try { await (open ? loadOpenGame() : loadGames()); await beat(); if (Date.now() - scoresAt > 60000) await loadScores(); } catch {} finally { gBusy = false; }
 }
 setInterval(gamesTick, 1000);
 
@@ -2904,7 +2969,8 @@ function renderGames() {
   if (!GM.ok) return box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games')), h('p', {class: 'muted'}, 'Games need one more step. Run supabase/games.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
   const rows = gamesSorted(), need = rows.filter(myTurn).length;
   box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games', need ? h('span', {class: 'tbadge', 'data-n': String(need), 'aria-hidden': 'true'}) : null, need ? h('span', {class: 'sr-only'}, ` ${need} waiting for you`) : null),
-    h('button', {class: 'btn sm', type: 'button', onclick: openChallenge}, ico('gamepad-2'), 'Challenge')),
+    h('div', {class: 'gm-top'}, h('button', {class: 'btn sm', type: 'button', onclick: openChallenge}, ico('gamepad-2'), 'Challenge'), h('button', {class: 'btn sm', type: 'button', onclick: openTetris}, ico('tetris'), 'Tetris'))),
+    ...(SC.ok && SC.rows.length ? [h('p', {class: 'meta gm-record'}, ico('trophy', 14), `Tetris record: ${nameOf(SC.rows[0].user)}, ${SC.rows[0].score.toLocaleString()}`)] : []),
     rows.length ? h('ul', {class: 'glist'}, rows.map(gameItem)) : h('p', {class: 'muted'}, 'No games yet. Challenge a colleague who has Shift Desk open.'));
 }
 function gameItem(g) {
@@ -3104,6 +3170,241 @@ async function playMove(id, x) { // x: a square (tic-tac-toe), a column (Connect
   } catch (x) { const i = GM.rows.findIndex(r => r.id === id); if (i >= 0) GM.rows[i] = was; LAST[id] = lastWas; $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your move was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
   finally { moving = false; drawGame(true); renderGames(); }
 }
+
+/* ----- Tetris ----- */
+// One player, in a window on this PC. The game itself never touches the cloud. Your best score is kept on this PC for your login, and also saved as one small row per person
+// (supabase/games.sql: a name, a score, the lines and the level) so everyone can see who holds the record. Nothing else is shared, and guest names never come near it.
+// shortcut: wall kicks are a simple shuffle (one or two squares sideways, or one up), not the full official table, and there are no T-spins or back-to-back bonuses.
+// The list is friendly, not tamper-proof: each PC reports its own best.
+const TET_W = 10, TET_H = 20, TET_ROWS = TET_H + 2; // two hidden rows above the 20 you see: a new piece appears there
+const TET_SHAPES = {I: ['....', 'XXXX', '....', '....'], J: ['X..', 'XXX', '...'], L: ['..X', 'XXX', '...'], O: ['XX', 'XX'], S: ['.XX', 'XX.', '...'], T: ['.X.', 'XXX', '...'], Z: ['XX.', '.XX', '...']};
+const TET_COLORS = {I: '#5ec8d8', J: '#6d9cf0', L: '#f0a35c', O: '#d4b06a', S: '#6fcf97', T: '#b69cf0', Z: '#e5786d'};
+const tetTurnCw = m => m[0].map((_, c) => m.map(row => row[c]).reverse());
+const TET_ROT = Object.fromEntries(Object.entries(TET_SHAPES).map(([k, rows]) => { let m = rows.map(r => [...r].map(ch => ch === 'X' ? 1 : 0)); const all = [m]; for (let i = 0; i < 3; i++) all.push(m = tetTurnCw(m)); return [k, all]; })); // the four ways each piece can face
+const TET_POINTS = [0, 100, 300, 500, 800], TET_SPEED = [800, 720, 630, 550, 470, 380, 300, 220, 140, 100, 80, 70, 60, 50, 40, 30], TET_LOCK_MS = 500, TET_RESETS = 15; // points per 1 to 4 lines (times the level), ms per row by level, time on the ground before a piece locks, how often a move on the ground gives more time
+const tetSpeed = level => TET_SPEED[Math.min(level, TET_SPEED.length) - 1];
+const tetBag = () => { const b = Object.keys(TET_SHAPES); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }; // all seven pieces in a random order, so you never wait long for the long one
+const tetFresh = () => ({board: Array.from({length: TET_ROWS}, () => Array(TET_W).fill('')), queue: [...tetBag(), ...tetBag()], piece: null, hold: '', canHold: true, score: 0, lines: 0, level: 1, state: 'ready', acc: 0, lock: 0, resets: 0, note: '', result: null, uid: ''});
+const tetCells = p => { const out = []; TET_ROT[p.k][p.r].forEach((row, i) => row.forEach((v, j) => { if (v) out.push([p.y + i, p.x + j]); })); return out; }; // [row, column] of the four squares of a piece
+const tetFits = (t, p) => tetCells(p).every(([row, col]) => col >= 0 && col < TET_W && row < TET_ROWS && (row < 0 || !t.board[row][col]));
+const tetGrounded = t => !tetFits(t, {...t.piece, y: t.piece.y + 1});
+function tetSpawn(t, k) { t.piece = {k, r: 0, x: k === 'O' ? 4 : 3, y: 1}; t.acc = 0; t.lock = 0; t.resets = 0; return tetFits(t, t.piece); } // false when there is no room for it
+const tetOver = t => { t.state = 'over'; t.overAt = Date.now(); };
+function tetNextPiece(t) { const k = t.queue.shift(); if (t.queue.length < 7) t.queue.push(...tetBag()); t.canHold = true; if (!tetSpawn(t, k)) tetOver(t); }
+function tetTouched(t, wasGrounded) { // a move or a turn on the ground gives a little more time, up to 15 times, so a piece can be slid into place
+  if (wasGrounded && tetGrounded(t)) { if (t.resets < TET_RESETS) { t.lock = 0; t.resets++; } } else t.lock = 0;
+}
+function tetMove(t, dx, dy) {
+  if (t.state !== 'playing' || !t.piece) return false;
+  const q = {...t.piece, x: t.piece.x + dx, y: t.piece.y + dy}; if (!tetFits(t, q)) return false;
+  const was = tetGrounded(t); t.piece = q; tetTouched(t, was); return true;
+}
+const TET_KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1]], TET_KICKS_I = [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1], [0, -2], [-1, -2], [1, -2]]; // the long piece may need up to two squares up, to stand up from the floor
+function tetRotate(t, dir) { // dir 1 turns clockwise, -1 the other way
+  if (t.state !== 'playing' || !t.piece) return false;
+  const p = t.piece, was = tetGrounded(t);
+  for (const [dx, dy] of p.k === 'I' ? TET_KICKS_I : TET_KICKS) { const q = {...p, r: (p.r + dir + 4) % 4, x: p.x + dx, y: p.y + dy}; if (tetFits(t, q)) { t.piece = q; tetTouched(t, was); return true; } }
+  return false;
+}
+function tetSoft(t) { if (!tetMove(t, 0, 1)) return false; t.score += 1; return true; } // one square down by hand: a point
+function tetLockPiece(t) { // the piece stays where it is, full rows go, and the next piece comes
+  const cells = tetCells(t.piece); for (const [row, col] of cells) if (row >= 0) t.board[row][col] = t.piece.k;
+  const outOfSight = cells.every(([row]) => row < TET_ROWS - TET_H);
+  const keep = t.board.filter(row => row.some(v => !v)), n = TET_ROWS - keep.length;
+  if (n) {
+    t.board = [...Array.from({length: n}, () => Array(TET_W).fill('')), ...keep];
+    t.score += TET_POINTS[n] * t.level; t.lines += n; const was = t.level; t.level = 1 + Math.floor(t.lines / 10);
+    t.note = `${n === 4 ? 'Four lines. ' : n === 1 ? '1 line. ' : `${n} lines. `}${t.level > was ? `Level ${t.level}. ` : ''}Score ${t.score}`;
+  }
+  t.piece = null;
+  if (outOfSight && !n) return tetOver(t); // locked completely above the top: the stack has reached the ceiling
+  tetNextPiece(t);
+}
+function tetDrop(t) { // straight down and locked, two points a square
+  if (t.state !== 'playing' || !t.piece) return false;
+  let d = 0; while (tetFits(t, {...t.piece, y: t.piece.y + 1})) { t.piece = {...t.piece, y: t.piece.y + 1}; d++; }
+  t.score += 2 * d; tetLockPiece(t); return true;
+}
+function tetHold(t) { // put the piece aside and take the one that was waiting (or the next one), once per piece
+  if (t.state !== 'playing' || !t.piece || !t.canHold) return false;
+  const cur = t.piece.k, next = t.hold || t.queue.shift(); if (!t.hold && t.queue.length < 7) t.queue.push(...tetBag());
+  t.hold = cur; if (!tetSpawn(t, next)) tetOver(t); t.canHold = false; return true;
+}
+function tetAdvance(t, ms) { // time passes: the piece falls a square every so often and locks after half a second on the ground
+  if (t.state !== 'playing' || !t.piece) return;
+  t.acc += ms; const gap = tetSpeed(t.level);
+  while (t.acc >= gap) { t.acc -= gap; const q = {...t.piece, y: t.piece.y + 1}; if (!tetFits(t, q)) { t.acc = 0; break; } t.piece = q; t.lock = 0; }
+  if (tetGrounded(t)) { t.lock += ms; if (t.lock >= TET_LOCK_MS) tetLockPiece(t); }
+}
+const tetGhostY = t => { let y = t.piece.y; while (tetFits(t, {...t.piece, y: y + 1})) y++; return y; }; // where the piece would land
+
+// the team score list, and your best
+const SCSEL = 'user_id,game,score,lines,level,updated_at';
+const scRow = r => {
+  const user = str(r?.user_id), score = Number(r?.score), lines = Number(r?.lines), level = Number(r?.level), raw = str(r?.updated_at);
+  return CAT_ID.test(user) && r?.game === 'tetris' && Number.isInteger(score) && score >= 0 && score <= 9999999 && Number.isFinite(Date.parse(raw)) ? {user, score, lines: Number.isInteger(lines) ? lines : 0, level: Number.isInteger(level) ? level : 1, raw} : null;
+};
+const scSort = rows => rows.sort((a, b) => b.score - a.score || a.raw.localeCompare(b.raw)); // the highest first, and when two are level the one who got there first
+async function scFetch() {
+  const r = (await rest(`shiftdesk_scores?select=${SCSEL}&game=eq.tetris&order=score.desc&limit=100`)).data;
+  if (!Array.isArray(r)) throw new Error('The scores answered in an unexpected way');
+  SC.rows = scSort(r.map(scRow).filter(Boolean)); SC.ok = true; SC.missing = false; scoresAt = Date.now();
+}
+async function tetSubmit(b) { // your best goes up to the list when it beats what is there (one row per person)
+  if (!SC.ok || !cloudOn || !sess) return;
+  for (let tries = 0; tries < 2; tries++) {
+    const mine = SC.rows.find(x => x.user === sess.uid); if (mine && b.score <= mine.score) return;
+    await ensureMyName().catch(() => {}); // the list shows names, so a person who has only used the phone gets one first
+    const body = {score: b.score, lines: b.lines, level: b.level}, tail = `select=${SCSEL}`;
+    const res = mine ? await rest(`shiftdesk_scores?user_id=eq.${sess.uid}&game=eq.tetris&${tail}`, {method: 'PATCH', body, prefer: 'return=representation'})
+      : await rest(`shiftdesk_scores?${tail}`, {method: 'POST', body: {game: 'tetris', ...body}, prefer: 'return=representation'});
+    const row = scRow(Array.isArray(res.data) ? res.data[0] : null);
+    if (row) { SC.rows = scSort([...SC.rows.filter(x => x.user !== sess.uid), row]); return; }
+    await scFetch(); // the row was there already, or the answer was empty: read the list again and try once more
+  }
+}
+async function loadScores() {
+  if (PHONE || !cloudOn || !sess || scoreBusy) return; scoreBusy = true;
+  const look = () => JSON.stringify([SC.rows, SC.ok, INB.names]), before = look();
+  try {
+    if (SC.uid !== sess.uid) SC = {rows: [], ok: false, missing: false, uid: sess.uid};
+    await scFetch();
+    if (SC.rows.some(x => !INB.names[x.user])) await loadPeople().catch(() => {});
+    const mine = SC.rows.find(x => x.user === sess.uid), b = tetBest(); if (b && b.score > (mine?.score || 0)) await tetSubmit(b); // a best from before the list existed, or one that could not be sent
+  } catch (e) {
+    if (e instanceof AuthError) throw e;
+    if (/^The cloud is missing/.test(e.message)) SC = {rows: [], ok: false, missing: true, uid: sess.uid}; // games.sql has not been run again: Tetris works, without the team list
+  } finally { scoreBusy = false; }
+  if (before !== look()) { renderGames(); if ($('#dlg-tetris').open) tetAfter(); }
+}
+const tetBestKey = () => `shiftdesk.tetris.${sess?.uid || ''}`;
+function tetBest() { const b = sess ? lsGet(tetBestKey()) : null; return b && Number.isInteger(b.score) && b.score > 0 ? {score: b.score, lines: Number.isInteger(b.lines) ? b.lines : 0, level: Number.isInteger(b.level) ? b.level : 1} : null; }
+function tetSyncBest() {
+  const b = tetBest(); if (!b || !SC.ok) return Promise.resolve();
+  return tetSubmit(b).then(() => { renderGames(); if ($('#dlg-tetris').open) tetAfter(); }).catch(x => { if (x instanceof AuthError) gamesFail(x); }); // a hiccup leaves it on this PC, and it goes up the next time the list is read
+}
+function tetKeepBest() { // your best so far stays on this PC and goes to the team list
+  if (!sess || tet.score <= 0) return; const b = tetBest();
+  if (!b || tet.score > b.score) lsSet(tetBestKey(), {score: tet.score, lines: tet.lines, level: tet.level});
+  tetSyncBest();
+}
+function tetFinish() {
+  const prev = tetBest(), top = Math.max(0, ...SC.rows.map(r => r.score));
+  tet.result = {pb: tet.score > (prev?.score || 0), record: SC.ok && tet.score > 0 && tet.score > top};
+  tetKeepBest();
+}
+
+// the window
+let tet = tetFresh(), tetRaf = 0, tetStamp = 0, tetCell = 28, tetSigS = '', tetSigO = '';
+function tetBlock(g, x, y, s, color) {
+  const e = Math.max(2, Math.round(s * .14));
+  g.fillStyle = color; g.fillRect(x + 1, y + 1, s - 2, s - 2);
+  g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 1, y + 1, s - 2, e); g.fillRect(x + 1, y + 1, e, s - 2);
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 1, y + s - 1 - e, s - 2, e); g.fillRect(x + s - 1 - e, y + 1, e, s - 2);
+}
+function tetCanvas(cv, w, hgt) { // sharp on screens with a pixel ratio above 1
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hgt * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr); cv.style.width = w + 'px'; cv.style.height = hgt + 'px'; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g;
+}
+function tetShape(g, k, x, y, s, w, hgt) { // a piece drawn in the middle of a box
+  const cells = []; TET_ROT[k][0].forEach((row, i) => row.forEach((v, j) => { if (v) cells.push([i, j]); }));
+  const r0 = Math.min(...cells.map(c => c[0])), r1 = Math.max(...cells.map(c => c[0])), c0 = Math.min(...cells.map(c => c[1])), c1 = Math.max(...cells.map(c => c[1]));
+  const ox = x + (w - (c1 - c0 + 1) * s) / 2, oy = y + (hgt - (r1 - r0 + 1) * s) / 2;
+  for (const [i, j] of cells) tetBlock(g, ox + (j - c0) * s, oy + (i - r0) * s, s, TET_COLORS[k]);
+}
+function tetRender() {
+  const s = tetCell, W = TET_W * s, H = TET_H * s, g = tetCanvas($('#tetBoard'), W, H);
+  g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(242,236,221,.07)'; g.lineWidth = 1; g.beginPath();
+  for (let i = 1; i < TET_W; i++) { g.moveTo(i * s + .5, 0); g.lineTo(i * s + .5, H); }
+  for (let j = 1; j < TET_H; j++) { g.moveTo(0, j * s + .5); g.lineTo(W, j * s + .5); }
+  g.stroke();
+  for (let r = TET_ROWS - TET_H; r < TET_ROWS; r++) for (let c = 0; c < TET_W; c++) { const k = tet.board[r][c]; if (k) tetBlock(g, c * s, (r - 2) * s, s, TET_COLORS[k]); }
+  const p = tet.piece;
+  if (p && (tet.state === 'playing' || tet.state === 'paused')) {
+    const gy = tetGhostY(tet); g.strokeStyle = TET_COLORS[p.k]; g.globalAlpha = .6; g.lineWidth = 2;
+    if (gy > p.y) for (const [row, col] of tetCells({...p, y: gy})) if (row >= 2) g.strokeRect(col * s + 2, (row - 2) * s + 2, s - 4, s - 4);
+    g.globalAlpha = 1;
+    for (const [row, col] of tetCells(p)) if (row >= 2) tetBlock(g, col * s, (row - 2) * s, s, TET_COLORS[p.k]);
+  }
+  const key = JSON.stringify([tet.hold, tet.queue.slice(0, 3), tet.canHold]);
+  if (key !== tetRender.key) { // the little boxes only change when a piece is placed or held
+    tetRender.key = key; const w = tetCell < 25 ? 136 : 148, ps = 14, slot = 2 * ps + 12;
+    let n = tetCanvas($('#tetNext'), w, 3 * slot + 4); n.clearRect(0, 0, w, 3 * slot + 4); tet.queue.slice(0, 3).forEach((k, i) => tetShape(n, k, 0, 2 + i * slot, ps, w, slot));
+    let o = tetCanvas($('#tetHold'), w, slot + 4); o.clearRect(0, 0, w, slot + 4); if (tet.hold) { o.globalAlpha = tet.canHold ? 1 : .4; tetShape(o, tet.hold, 0, 2, ps, w, slot); o.globalAlpha = 1; }
+  }
+}
+function tetList() { // the top five, and you if you are further down
+  const rows = SC.rows, me = sess.uid, ix = rows.findIndex(r => r.user === me); if (!rows.length) return null;
+  const li = (r, i) => h('li', {class: r.user === me ? 'me' : ''}, h('span', {class: 'tr'}, String(i + 1)), h('span', {class: 'tn'}, r.user === me ? `${nameOf(r.user)} (you)` : nameOf(r.user)), h('span', {class: 'tp'}, r.score.toLocaleString()));
+  return h('div', {class: 'tt-high'}, h('h4', {}, ico('trophy', 14), 'High scores'), h('ol', {}, rows.slice(0, 5).map(li), ix >= 5 ? [h('li', {class: 'gap', 'aria-hidden': 'true'}, '...'), li(rows[ix], ix)] : []));
+}
+function tetOverlay() {
+  const o = $('#tetOver'), st = tet.state, res = tet.result, best = tetBest();
+  const sig = JSON.stringify([st, st === 'over' ? [tet.score, res] : 0, SC.rows.map(r => [r.user, r.score]), INB.names, best]);
+  o.hidden = st === 'playing'; if (sig === tetSigO) return; tetSigO = sig; if (o.hidden) return;
+  const go = (label, fn) => h('button', {class: 'btn primary', type: 'button', id: 'btnTetGo', onclick: fn}, label);
+  const kids = st === 'ready' ? [h('h3', {}, 'Tetris'), h('p', {}, 'Clear lines to score. The longer you last, the faster it falls.'), go('Start', tetStart)]
+    : st === 'paused' ? [h('h3', {}, 'Paused'), go('Resume', tetResume)]
+    : [h('h3', {}, 'Game over'), h('p', {class: 'tt-big'}, `${tet.score.toLocaleString()} points`), res?.record ? h('p', {class: 'tt-flag'}, 'New team record!') : res?.pb ? h('p', {class: 'tt-flag'}, 'New personal best!') : null, go('Play again', tetStart)];
+  if (st !== 'paused') kids.push(tetList() || (best ? h('p', {}, `Your best: ${best.score.toLocaleString()}`) : null));
+  const had = !!document.activeElement?.closest?.('#tetOver'); o.replaceChildren(...kids.filter(Boolean)); if (had) $('#btnTetGo')?.focus(); // a button you were on stays focused when the words change. Nothing grabs focus when a game ends, so a key you are still pressing cannot start the next one
+}
+function tetPanel() {
+  const best = tetBest(), top = SC.ok ? SC.rows[0] : null, sig = JSON.stringify([tet.score, tet.level, tet.lines, tet.state, best, top && [top.user, top.score], INB.names]);
+  const pause = $('#btnTetPause'); pause.textContent = tet.state === 'paused' ? 'Resume' : 'Pause'; pause.disabled = tet.state === 'ready' || tet.state === 'over';
+  if (sig === tetSigS) return; tetSigS = sig;
+  $('#tetScore').textContent = tet.score.toLocaleString(); $('#tetLevel').textContent = String(tet.level); $('#tetLines').textContent = String(tet.lines);
+  $('#tetBest').textContent = Math.max(best?.score || 0, tet.score).toLocaleString();
+  $('#tetRecord').closest('.tt-stat').hidden = !SC.ok; // no list yet (games.sql not run again, or no connection): no team box rather than a wrong "None yet"
+  $('#tetRecord').textContent = top ? top.score.toLocaleString() : 'None yet'; $('#tetRecordBy').textContent = top ? (top.user === sess.uid ? `${nameOf(top.user)} (you)` : nameOf(top.user)) : '';
+}
+function tetAfter() { // after anything happened: keep the best, say what changed, and redraw
+  if (tet.state === 'over' && !tet.result) tetFinish();
+  if (tet.note) { $('#tetLive').textContent = tet.note; tet.note = ''; }
+  tetRender(); tetPanel(); tetOverlay();
+}
+function tetLoop(now) {
+  tetRaf = 0; if (tet.state !== 'playing' || !$('#dlg-tetris').open) return;
+  tetAdvance(tet, Math.min(100, now - tetStamp)); tetStamp = now; tetAfter();
+  if (tet.state === 'playing') tetRaf = requestAnimationFrame(tetLoop);
+}
+function tetRun() { if (tetRaf) return; tetStamp = performance.now(); tetRaf = requestAnimationFrame(tetLoop); }
+function tetStart() { const uid = tet.uid; tet = tetFresh(); tet.uid = uid; tet.state = 'playing'; tetNextPiece(tet); tetAfter(); $('#tetStage').focus(); tetRun(); if (Date.now() - scoresAt > 20000) loadScores().catch(() => {}); } // the list is read again as a game starts, so "new team record" at the end is judged against a fresh list
+function tetPause() { if (tet.state === 'playing') { tet.state = 'paused'; tetAfter(); } }
+function tetResume() { if (tet.state !== 'paused') return; tet.state = 'playing'; tetAfter(); $('#tetStage').focus(); tetRun(); }
+function tetFit() { tetCell = Math.max(16, Math.min(28, Math.floor((innerHeight - 330) / TET_H))); $('#dlg-tetris').classList.toggle('tt-compact', tetCell < 25); } // smaller squares on a short window, so the whole board and the buttons stay in view
+function openTetris() {
+  if (!sess) return;
+  if (tet.uid !== sess.uid) { tet = tetFresh(); tet.uid = sess.uid; }
+  tetFit(); tetSigS = tetSigO = ''; tetRender.key = ''; tetAfter(); $('#dlg-tetris').showModal();
+  $('#tetOver').hidden ? $('#tetStage').focus() : $('#btnTetGo')?.focus();
+  if (Date.now() - scoresAt > 5000) loadScores().catch(() => {});
+  if (tet.state === 'playing') tetRun();
+}
+$('#dlg-tetris').addEventListener('close', () => { tetPause(); tetKeepBest(); });
+addEventListener('blur', () => { if ($('#dlg-tetris').open) tetPause(); }); // you look away, it waits
+document.addEventListener('visibilitychange', () => { if (document.hidden && $('#dlg-tetris').open) tetPause(); });
+addEventListener('resize', () => { if ($('#dlg-tetris').open) { tetFit(); tetRender.key = ''; tetAfter(); } });
+$('#btnTetPause').addEventListener('click', () => { tet.state === 'paused' ? tetResume() : tetPause(); $('#tetStage').focus(); });
+$('#btnTetNew').addEventListener('click', async () => {
+  if ((tet.state === 'playing' || tet.state === 'paused') && tet.score > 0) { tetPause(); if (!await confirmBox('Start a new game?', 'The game you are playing now will end.', 'New game')) return; }
+  tetStart();
+});
+$('#dlg-tetris').addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  const k = e.key, onButton = !!e.target.closest?.('button');
+  if (tet.state !== 'playing') { // waiting: Space or Enter starts (a focused button does its own thing)
+    if (!onButton && (k === ' ' || k === 'Enter')) { e.preventDefault(); if (tet.state === 'over' && Date.now() - tet.overAt < 900) return; tet.state === 'paused' ? tetResume() : tetStart(); } // not right after a game ends, when a key may still be coming down
+    else if (tet.state === 'paused' && (k === 'p' || k === 'P')) { e.preventDefault(); tetResume(); }
+    return;
+  }
+  const keys = {ArrowLeft: () => tetMove(tet, -1, 0), ArrowRight: () => tetMove(tet, 1, 0), ArrowDown: () => tetSoft(tet), ArrowUp: () => tetRotate(tet, 1), x: () => tetRotate(tet, 1), X: () => tetRotate(tet, 1), z: () => tetRotate(tet, -1), Z: () => tetRotate(tet, -1), ' ': () => tetDrop(tet), c: () => tetHold(tet), C: () => tetHold(tet), p: tetPause, P: tetPause};
+  if (!keys[k]) return; e.preventDefault();
+  if (e.repeat && !['ArrowLeft', 'ArrowRight', 'ArrowDown'].includes(k)) return; // holding a key slides or drops, but does not spin or drop again and again
+  keys[k](); tetAfter();
+});
 
 /* ----- tasks shared with a colleague ----- */
 // A shared task is one row in the cloud (supabase/tasks.sql) that everyone on it sees, next to your own tasks. One tick is for everyone, and it says who ticked it.
