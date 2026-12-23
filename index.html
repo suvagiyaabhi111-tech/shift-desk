@@ -154,8 +154,8 @@ select.field{padding-right:8px}
 .chk:indeterminate::after{content:"";width:8px;height:2px;border-radius:1px;background:var(--on-accent)}
 .opt{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--text-2);cursor:pointer}
 .err{min-height:0;color:#dc2626}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#e5484d}}
-:root[data-theme="dark"] .err{color:#e5484d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ea5b60}}
+:root[data-theme="dark"] .err{color:#ea5b60}
 .err:empty{display:none}
 
 /* cards */
@@ -559,7 +559,8 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .rad:checked{border-color:var(--accent);background:var(--accent)}
 .rad:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--on-accent)}
 .pick .grow{min-width:0;overflow-wrap:anywhere}
-.gpick{display:grid;gap:8px}
+#dlg-challenge{width:min(660px,calc(100vw - 32px))}
+.gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
 .gopt{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;min-height:60px;padding:8px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);cursor:pointer}
 .gopt:hover{background:var(--raised)}
 .gopt:has(input:checked){border-color:var(--brass);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--brass)}
@@ -692,6 +693,56 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .lib-row.top{margin-top:8px;color:var(--text)}
 .lib-who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-tile>.lib-flag{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:10px;background:#e8d6a8;color:#14110a;font:500 12px/16px var(--mono)}
+.ck,.revi{--cs:44px;display:grid;grid-template-columns:repeat(8,var(--cs));grid-auto-rows:var(--cs);padding:8px;border-radius:16px;background:#13203f;border:1px solid var(--brass-line)}
+.csq,.rsq,.sq{position:relative;margin:0;padding:0;border:0;background:#c9b88d;cursor:default}
+.csq.dk{background:#0d1424}
+.csq.trail{background:#2d3d69}
+.csq .disc{inset:5px}
+.csq.from,.csq.to,.csq.at,.rsq.can{cursor:pointer}
+.csq.from .disc{box-shadow:0 0 0 2px #0d1424,0 0 0 3.5px rgb(255 255 255/.6)}
+.csq.from:hover .disc,.csq.at .disc{box-shadow:0 0 0 2px #0d1424,0 0 0 4.5px #fff}
+.csq.to::after,.rsq.can::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#e8d6a8}
+.csq.to:hover::after{inset:26%}
+.csq:focus-visible,.rsq:focus-visible,.sq:focus-visible{outline:2px solid #e8d6a8;outline-offset:-2px;z-index:2}
+.disc.king{display:grid;place-items:center;color:#13203f}
+.disc.king svg{width:60%;height:60%;stroke-width:2.4}
+.disc.b.king{background:radial-gradient(circle,#f2ecdd 0 56%,#13203f 59% 64%,#f2ecdd 67%)}
+.revi{gap:2px}
+.rsq{border-radius:4px;background:#22335f}
+.rsq .disc{inset:4px}
+.rsq.can::after{inset:40%}
+.revi[data-me="b"] .rsq.can::after{background:#f2ecdd}
+.rsq.can:hover{background:#34487f}
+.rsq.can:hover::after{inset:30%}
+.rsq.last::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#13203f;box-shadow:0 0 0 1px rgb(255 255 255/.7)}
+.rsq .disc.new{animation:pop .28s var(--ease)}
+.rsq .disc.flip{animation:flip .32s var(--ease)}
+#dlg-game:has(.sea){width:min(620px,calc(100vw - 32px))}
+.seas{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 24px}
+.seabox{display:flex;flex-direction:column;align-items:center;gap:8px}
+.sea{--cs:32px;position:relative;display:grid;grid-template-columns:repeat(8,var(--cs));grid-auto-rows:var(--cs);width:calc(8 * var(--cs));height:calc(8 * var(--cs));border-radius:8px;box-shadow:0 0 0 1px var(--brass-line);background:linear-gradient(#0d1424 0 0) 100% 0/1px 100% no-repeat,linear-gradient(#0d1424 0 0) 0 100%/100% 1px no-repeat,linear-gradient(rgb(94 200 216/.24) 1px,transparent 1px) 0 -1px/var(--cs) var(--cs),linear-gradient(90deg,rgb(94 200 216/.24) 1px,transparent 1px) -1px 0/var(--cs) var(--cs),#0d1424}
+.sea.laying{--cs:40px}
+.sea.aim{box-shadow:0 0 0 2px var(--brass)}
+.sea-acts{display:flex;gap:8px;margin-top:4px}
+.sq{display:grid;place-items:center;border-radius:6px;background:transparent;color:#fff}
+.aim .sq:not(.x,.o){cursor:crosshair}
+.aim .sq:not(.x,.o):hover{background:rgb(232 214 168/.3)}
+.sq.o::after{content:"";width:8px;height:8px;border-radius:50%;background:#f2ecdd;opacity:.65}
+.sq.x::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#c2453a}
+.sq.x svg{position:relative;width:18px;height:18px;stroke-width:2.6}
+.sq.last{box-shadow:inset 0 0 0 2px #e8d6a8}
+.sq.new::before,.sq.new::after,.sq.new svg{animation:pop .28s var(--ease)}
+.ship{position:absolute;left:calc(var(--c) * var(--cs) + 2px);top:calc(var(--r) * var(--cs) + 2px);width:calc(var(--n) * var(--cs) - 4px);height:calc(var(--cs) - 4px);margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(#a9b8d6,#7f92ba)}
+.ship.v{width:calc(var(--cs) - 4px);height:calc(var(--n) * var(--cs) - 4px)}
+.ship.sunk{background:#6b2f30}
+button.ship{cursor:grab;touch-action:none}
+button.ship:active{cursor:grabbing}
+button.ship.bad{background:#c2453a}
+button.ship:focus-visible{outline:2px solid #e8d6a8;outline-offset:1px}
+.sfleet{display:flex;gap:10px}
+.sfleet span{display:flex;gap:2px}
+.sfleet i{width:8px;height:8px;border-radius:2px;background:var(--text-2)}
+.sfleet .gone i{background:none;box-shadow:inset 0 0 0 1px var(--ctl)}
 .rps{display:flex;flex-direction:column;gap:16px;width:100%}
 .rpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px;border:1px solid var(--line-2);border-radius:14px;background:var(--raised);font-weight:500}
@@ -708,9 +759,12 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .rr.live .rv{color:var(--text-2)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(calc(var(--fall,3) * -54px));opacity:.3}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new,.fcell .disc.new,.dbox .disc.new{animation:none}}
-@media (max-height:780px){.five{--cs:34px}.dots{grid-template-columns:repeat(4,22px 44px) 22px;grid-template-rows:repeat(4,22px 44px) 22px}}
-@media (max-width:420px){.five{--cs:34px}.dots{grid-template-columns:repeat(4,22px 44px) 22px;grid-template-rows:repeat(4,22px 44px) 22px}.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
+@keyframes flip{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new,.fcell .disc.new,.dbox .disc.new,.rsq .disc.new,.rsq .disc.flip,.sq.new::before,.sq.new::after,.sq.new svg{animation:none}}
+@media (max-height:780px){.five{--cs:34px}.ck,.revi{--cs:38px}.sea{--cs:30px}.sea.laying{--cs:36px}.dots{grid-template-columns:repeat(4,24px 42px) 24px;grid-template-rows:repeat(4,24px 42px) 24px}}
+@media (max-height:700px){#dlg-game .dlg{--pad:16px;gap:10px}.five{--cs:32px}.ck,.revi{--cs:35px}.sea.laying{--cs:33px}} /* a low window: everything in view without scrolling */
+@media (max-height:620px){.five{--cs:29px}.ck{--cs:33px}.revi{--cs:31px}.sea,.sea.laying{--cs:28px}.c4{padding:6px}.dots{padding:8px;grid-template-columns:repeat(4,24px 35px) 24px;grid-template-rows:repeat(4,24px 35px) 24px}}
+@media (max-width:420px){.five,.ck,.revi{--cs:34px}.dots{grid-template-columns:repeat(4,22px 44px) 22px;grid-template-rows:repeat(4,22px 44px) 22px}.ttt{grid-template-columns:repeat(3,80px);grid-auto-rows:80px}.c4{grid-template-columns:repeat(7,40px);gap:4px;padding:8px}.c4col{grid-template-rows:repeat(6,40px);gap:4px}.hole{width:40px;height:40px}.gplayers{flex-direction:column}}
 /* ----- team chat: a window docked in the corner on the PC, a tab on the phone ----- */
 .chatwin{position:fixed;z-index:40;right:24px;bottom:24px;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 96px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--sh-2)}
 body.locked .chatwin{display:none}
@@ -901,6 +955,10 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 <symbol id="i-connect4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /> <circle cx="7.2" cy="16.8" r="1.5" /> <circle cx="10.4" cy="13.6" r="1.5" /> <circle cx="13.6" cy="10.4" r="1.5" /> <circle cx="16.8" cy="7.2" r="1.5" /></symbol>
 <symbol id="i-five" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /> <path d="M14.8 8.2h-4.6l-.7 3.6a3 3 0 0 1 1.9-.6 2.7 2.7 0 0 1 2.8 2.8 2.8 2.8 0 0 1-2.8 2.8c-1.1 0-2-.5-2.5-1.3" /></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /> <circle cx="19" cy="5" r="1.5" /> <circle cx="5" cy="19" r="1.5" /> <circle cx="19" cy="19" r="1.5" /> <path d="M7.5 5h9" /> <path d="M19 7.5v9" /> <path d="M5 7.5v9" /></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /></symbol>
+<symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 18a6 6 0 0 0 0-12v12z" /></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 10.189V14" /> <path d="M12 2v3" /> <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
 <symbol id="i-rock" viewBox="0 0 24 24"><path d="m3.5 15 2.5-7 5-4 6 2 3.5 5-2 6.5H7z" /> <path d="m6 8 4 3 7-1" /></symbol>
 <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /> <path d="M15 3v4h4" /> <path d="M9.5 12h6" /> <path d="M9.5 16h6" /></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
@@ -2782,7 +2840,7 @@ function dueCalls() {
 setInterval(dueCalls, 20000);
 
 /* ----- games with a colleague ----- */
-// Tic-tac-toe, Connect 4, five in a row, dots and boxes and rock paper scissors against a colleague who has Shift Desk open. A game is one row in the cloud (supabase/games.sql) that holds only the two players and the moves,
+// Tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship and rock paper scissors against a colleague who has Shift Desk open. A game is one row in the cloud (supabase/games.sql) that holds only the two players and the moves,
 // never a guest name, and it is deleted after 3 days. The database keeps the rules (whose turn it is, one piece on one empty square, each player only adds their own pick).
 // shortcut: nothing is pushed to the other PC. A window that is open asks for its one game every 2 seconds, a PC with a game in progress asks for its games every 6 seconds and every other PC every 20 seconds.
 const GKEY = 'shiftdesk.games', GSEL = 'id,kind,p1,p2,status,turn,board,m1,m2,winner,updated_at';
@@ -2795,6 +2853,12 @@ const GAMES = { // cover: its picture in the library, what goes inside an <svg v
     cover: '<path d="M16 9v72M32 9v72M48 9v72M64 9v72M80 9v72M96 9v72M112 9v72M128 9v72M144 9v72M12 13h136M12 29h136M12 45h136M12 61h136M12 77h136" stroke="#f2ecdd" stroke-opacity=".22"/><g fill="none" stroke-linecap="round" stroke-width="13"><path d="M48 13h0M64 29h0M80 45h0M96 61h0M112 77h0" stroke="#d4b06a"/><path d="M32 29h0M112 29h0M64 45h0M96 45h0M128 61h0" stroke="#f2ecdd"/></g>'},
   dots: {name: 'Dots and boxes', blurb: 'Draw lines between dots. Close a box to claim it and go again', icon: 'dots', turns: true, blank: '.'.repeat(56), rule: 'Draw one line between two dots. Close a box to claim it and play again. Most boxes wins.',
     cover: '<path d="M56 21h24v24H56z" fill="#d4b06a" fill-opacity=".35"/><path d="M80 45h24v24H80z" fill="#f2ecdd" fill-opacity=".3"/><g fill="none" stroke-linecap="round" stroke-width="4"><path d="M56 21h24M56 45h24M56 21v24M104 21v24M32 69h24" stroke="#d4b06a"/><path d="M80 21v24M80 45h24M80 45v24M104 45v24M80 69h24M32 21v24" stroke="#f2ecdd"/><path d="M32 21h97M32 45h97M32 69h97" stroke="#f2ecdd" stroke-width="7.5" stroke-dasharray="0 24"/></g>'},
+  checkers: {name: 'Checkers', blurb: 'Jump over their pieces to take them', icon: 'crown', turns: true, blank: '', fits: /^[.abAB]{64}[ab]\d\d$/, rule: 'Move one step forward, corner to corner. Jump over a piece to take it. Reach the far side for a king, which goes both ways.', // blank: '' because the database lays out the start of these three
+    cover: '<path d="M20 10h140M0 30h160M20 50h140M0 70h160M20 90h140" stroke="#f2ecdd" stroke-opacity=".17" stroke-width="20" stroke-dasharray="20 20"/><g fill="none" stroke-linecap="round"><path d="M70 70h0M30 70h0M150 70h0M10 50h0" stroke="#d4b06a" stroke-width="14"/><path d="M50 10h0M130 10h0M30 30h0M90 50h0M150 30h0" stroke="#f2ecdd" stroke-width="14"/><circle cx="110" cy="30" r="6.5" stroke="#d4b06a" stroke-width="1.5" stroke-dasharray="2.6 2.5"/><path d="M71 57Q74 25 99 25" stroke="#efd7a1" stroke-width="2"/><path d="M95 21l5 4-5 4" stroke="#efd7a1" stroke-width="2" stroke-linejoin="round"/></g>'},
+  reversi: {name: 'Reversi', blurb: 'Catch their discs between yours to turn them over', icon: 'contrast', turns: true, blank: '', fits: /^[.ab]{64}$/, rule: 'Catch a row of their discs between two of yours, and they become yours. Most discs at the end wins.',
+    cover: '<path d="M26 0v90M44 0v90M62 0v90M80 0v90M98 0v90M116 0v90M134 0v90M26 18h108M26 36h108M26 54h108M26 72h108" stroke="#f2ecdd" stroke-opacity=".2"/><g fill="none" stroke-linecap="round"><path d="M53 27h0M71 45h0M89 63h0M89 27h0M107 45h0" stroke="#d4b06a" stroke-width="13"/><path d="M71 27h0M89 45h0M71 63h0M53 45h0M107 63h0" stroke="#f2ecdd" stroke-width="13"/><path d="M35 45h0M71 9h0M71 81h0M125 81h0" stroke="#d4b06a" stroke-width="4"/></g>'},
+  battleship: {name: 'Battleship', blurb: 'Hide four ships and find theirs first', icon: 'ship', turns: true, blank: '', fits: /^[.ox]{128}$/, rule: 'A hit means you shoot again. Sink all four ships to win.',
+    cover: '<path d="M8 0v90M24 0v90M40 0v90M56 0v90M72 0v90M88 0v90M104 0v90M120 0v90M136 0v90M152 0v90M0 5h160M0 21h160M0 37h160M0 53h160M0 69h160M0 85h160" stroke="#5ec8d8" stroke-opacity=".22"/><g fill="#93a5cb"><rect x="26" y="23" width="60" height="12" rx="6"/><rect x="122" y="23" width="12" height="44" rx="6"/><rect x="58" y="55" width="28" height="12" rx="6"/></g><g fill="none" stroke-linecap="round"><path d="M16 45h0M48 45h0M96 13h0M112 61h0M144 77h0M32 77h0M80 77h0M144 29h0" stroke="#f2ecdd" stroke-opacity=".7" stroke-width="4.5"/><path d="M128 29h0M128 45h0M64 61h0" stroke="#d9574a" stroke-width="11"/><path d="M125.5 26.5l5 5m0-5l-5 5M125.5 42.5l5 5m0-5l-5 5M61.5 58.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="1.8"/></g>'},
   rps: {name: 'Rock paper scissors', blurb: 'First to win two rounds, with hidden picks', icon: 'scissors', turns: false, blank: '',
     cover: '<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2ecdd"><use href="#i-rock" x="14" y="27" width="36" height="36"/><use href="#i-scissors" x="110" y="27" width="36" height="36"/></g><use href="#i-paper" x="62" y="27" width="36" height="36" stroke="#d4b06a"/></g>'},
 };
@@ -2834,6 +2898,62 @@ function dotsEnd(b) { // over when every box is claimed: the most boxes wins
   if (b.slice(D_EDGES).includes('.')) return null;
   const a = dotsCount(b, 'a'), c = dotsCount(b, 'b'); return a === c ? {draw: true} : {mark: a > c ? 'a' : 'b'};
 }
+// Checkers, Reversi and Battleship are played on squares numbered row by row, row * 8 + column. The same rules are in supabase/games.sql, which works out for itself what a move does and accepts nothing else.
+const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8, tally = (b, m) => [...b].filter(x => x === m).length, foeOf = m => m === 'a' ? 'b' : 'a';
+// Checkers: 64 squares ('a' and 'b' are men, 'A' and 'B' kings), then the letter of the player whose turn it is, then two digits: the moves in a row without a jump or a man moving. 'a' plays up the board. Who can jump has to jump.
+const CK_QUIET = 50; // that many quiet moves in a row is a draw
+function ckTo(b, i, jump) { // the squares the piece on square i can go to: one step away, or over a piece of the other side
+  const p = b[i], r = i >> 3, c = i & 7, n = jump ? 2 : 1, out = [];
+  for (const dr of p === 'a' ? [-1] : p === 'b' ? [1] : [-1, 1]) for (const dc of [-1, 1]) {
+    const to = (r + dr * n) * 8 + c + dc * n;
+    if (inside(r + dr * n, c + dc * n) && b[to] === '.' && (!jump || b[(r + dr) * 8 + c + dc].toLowerCase() === foeOf(p.toLowerCase()))) out.push(to);
+  }
+  return out;
+}
+function ckCan(b) { // {jump, from}: the pieces that the player whose turn it is can move, and whether that is a jump
+  const mine = [...b.slice(0, 64)].flatMap((p, i) => p.toLowerCase() === b[64] ? [i] : []), jumps = mine.filter(i => ckTo(b, i, true).length);
+  return {jump: jumps.length > 0, from: jumps.length ? jumps : mine.filter(i => ckTo(b, i, false).length)};
+}
+function ckStep(b, from, to) { // the board after one step or one jump, and more: the same piece has to jump again before the turn passes
+  const s = [...b], p = b[from], jump = Math.abs(from - to) > 9, crown = (p === 'a' && to < 8) || (p === 'b' && to > 55); // a man that reaches the far side becomes a king, and that ends the move
+  s[from] = '.'; if (jump) s[(from + to) / 2] = '.'; s[to] = crown ? p.toUpperCase() : p;
+  const more = jump && !crown && ckTo(s, to, true).length > 0;
+  if (!more) { s[64] = foeOf(b[64]); s.splice(65, 2, ...String(jump || p === 'a' || p === 'b' ? 0 : +b.slice(65) + 1).padStart(2, '0')); }
+  return {board: s.join(''), more};
+}
+const ckEnd = b => !ckCan(b).from.length ? {mark: foeOf(b[64])} : +b.slice(65) >= CK_QUIET ? {draw: true} : null; // who cannot move has lost
+const ckPath = m => (m.match(/../g) || []).map(x => +x[0] * 8 + +x[1]), ckWrite = path => path.map(i => `${i >> 3}${i & 7}`).join(''); // a move is kept as the squares it goes through, two digits each
+// Reversi: a disc has to catch a straight row of theirs between itself and another one of yours, and that row turns over. Who cannot play misses the turn.
+function rvPlay(b, i, mark) { // the board once mark is put on square i, or null when that turns nothing over
+  const s = [...b];
+  if (b[i] === '.') for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) {
+    const row = []; let r = (i >> 3) + dr, c = (i & 7) + dc;
+    while (inside(r, c) && b[r * 8 + c] === foeOf(mark)) { row.push(r * 8 + c); r += dr; c += dc; }
+    if (row.length && inside(r, c) && b[r * 8 + c] === mark) for (const k of [...row, i]) s[k] = mark;
+  }
+  const next = s.join(''); return next === b ? null : next;
+}
+const rvMoves = (b, mark) => [...b].flatMap((_, i) => rvPlay(b, i, mark) ? [i] : []);
+function rvEnd(b) { // over when nobody can play any more: the most discs wins
+  if (rvMoves(b, 'a').length || rvMoves(b, 'b').length) return null;
+  const a = tally(b, 'a'), c = tally(b, 'b'); return a === c ? {draw: true} : {mark: a > c ? 'a' : 'b'};
+}
+// Battleship: 128 squares, first the sea of the player who sent the challenge (the other one shoots there), then the sea of the player who was challenged. 'o' is a miss and 'x' a hit, and a hit means you shoot again.
+// A fleet is four ships, three characters each: the row and column of the first square, then h (it lies across) or v (it points down). Each player's fleet is in m1 or m2.
+// shortcut: it travels with the game, so someone who calls the database by hand could read it. The screen shows it when the game is over, not before.
+const SHIPS = [4, 3, 3, 2], SHIP_HITS = 12;
+const shipCells = (s, k) => Array.from({length: SHIPS[k]}, (_, j) => s.v ? (s.r + j) * 8 + s.c : s.r * 8 + s.c + j);
+const fleetOf = m => SHIPS.map((_, k) => ({r: +m[3 * k], c: +m[3 * k + 1], v: m[3 * k + 2] === 'v'})), fleetText = ships => ships.map(s => `${s.r}${s.c}${s.v ? 'v' : 'h'}`).join('');
+const seaOf = (b, no) => b.slice((no - 1) * 64, no * 64); // the sea of player 1 or 2
+const sunkIn = (sea, m) => fleetOf(m).map((s, k) => shipCells(s, k).every(i => sea[i] === 'x')); // which of the four ships are gone
+const shEnd = b => tally(seaOf(b, 1), 'x') === SHIP_HITS ? {mark: 'b'} : tally(seaOf(b, 2), 'x') === SHIP_HITS ? {mark: 'a'} : null;
+function fleetClash(ships) { // the ships that lie over another one
+  const cells = ships.map(shipCells); return cells.map((c, k) => cells.some((d, j) => j !== k && c.some(i => d.includes(i))));
+}
+function fleetRandom() { // four ships anywhere in the sea, not over each other
+  const any = n => Math.floor(Math.random() * n);
+  for (;;) { const ships = SHIPS.map(n => { const v = any(2) === 1, along = any(9 - n), across = any(8); return v ? {r: along, c: across, v} : {r: across, c: along, v}; }); if (!fleetClash(ships).includes(true)) return ships; }
+}
 const RPS = {r: 'Rock', p: 'Paper', s: 'Scissors'}, RPS_BEATS = {r: 's', s: 'p', p: 'r'}, RPS_ICON = {r: 'rock', p: 'paper', s: 'scissors'}, RPS_WINS = 2, RPS_MAX = 5;
 function rpsPlay(m1, m2) { // the rounds both players have picked for, and who has won how many. Over at two round wins, or after five rounds
   const rounds = [], n = Math.min(m1.length, m2.length); let w1 = 0, w2 = 0;
@@ -2848,7 +2968,8 @@ function rpsPlay(m1, m2) { // the rounds both players have picked for, and who h
 function gameEnd(g) {
   let e = null;
   if (g.status === 'invited' || g.status === 'declined') return null;
-  if (g.kind === 'tictactoe') e = tttEnd(g.board); else if (g.kind === 'connect4') e = c4End(g.board); else if (g.kind === 'five') e = fiveEnd(g.board); else if (g.kind === 'dots') e = dotsEnd(g.board);
+  const over = {tictactoe: tttEnd, connect4: c4End, five: fiveEnd, dots: dotsEnd, checkers: ckEnd, reversi: rvEnd, battleship: shEnd}[g.kind];
+  if (over) e = over(g.board);
   else if (g.kind === 'rps') { const r = rpsPlay(g.m1, g.m2); if (r.over) e = {winner: r.winner}; }
   if (e) return {winner: e.draw ? 0 : e.mark ? (e.mark === 'a' ? 1 : 2) : e.winner, line: e.line || []};
   if (g.status === 'done') return {winner: g.winner === g.p1 ? 1 : g.winner === g.p2 ? 2 : 0, line: [], quit: true};
@@ -2859,7 +2980,7 @@ const GSTATUS = ['invited', 'playing', 'done', 'declined'];
 const gameRow = g => {
   const kind = str(g?.kind), G = GAMES[kind], p1 = str(g?.p1), p2 = str(g?.p2), status = str(g?.status), raw = str(g?.updated_at ?? g?.raw), board = str(g?.board);
   if (!G || !CAT_ID.test(str(g?.id)) || !CAT_ID.test(p1) || !CAT_ID.test(p2) || p1 === p2 || !GSTATUS.includes(status) || !Number.isFinite(Date.parse(raw))) return null;
-  if (board.length !== G.blank.length || !/^[.ab]*$/.test(board)) return null;
+  if (!(G.fits ? G.fits.test(board) : board.length === G.blank.length && /^[.ab]*$/.test(board))) return null;
   const moves = v => str(v).replace(/[^a-z0-9]/g, '').slice(0, 20), turn = str(g.turn), winner = str(g.winner);
   return {id: g.id, kind, p1, p2, status, turn: turn === p1 || turn === p2 ? turn : '', board, m1: moves(g.m1), m2: moves(g.m2), winner: winner === p1 || winner === p2 ? winner : '', raw};
 };
@@ -2867,7 +2988,8 @@ const LAST = {}; // game id -> the square (or line) played last, so the board ca
 function trackLast(prev, row) {
   if (!prev || !row || prev.id !== row.id || prev.board === row.board) return;
   const at = []; for (let i = 0; i < (row.kind === 'dots' ? D_EDGES : row.board.length); i++) if (prev.board[i] === '.' && row.board[i] !== '.') at.push(i);
-  if (at.length === 1) LAST[row.id] = at[0];
+  if (row.kind === 'battleship' && at.length) LAST[row.id] = at.find(i => row.board[i] === 'o') ?? at[0]; // several shots at once: hits, and the miss that ended the turn
+  else if (at.length === 1) LAST[row.id] = at[0];
 }
 const noGam = () => ({rows: [], here: {}, ok: false, missing: false, uid: ''});
 let GM = {...noGam(), ...(cloudOn ? lsGet(GKEY) : null), here: {}, missing: false}, purgedGames = '', OPEN = '', moving = false, gSig = '', gBoard = null;
@@ -2878,9 +3000,12 @@ const gamSave = () => lsSet(GKEY, {rows: GM.rows, ok: GM.ok, uid: GM.uid});
 const meNo = g => g.p1 === sess.uid ? 1 : 2, oppId = g => g.p1 === sess.uid ? g.p2 : g.p1, myMark = g => meNo(g) === 1 ? 'a' : 'b';
 const myPicks = g => meNo(g) === 1 ? g.m1 : g.m2, theirPicks = g => meNo(g) === 1 ? g.m2 : g.m1;
 const hereNow = id => Date.now() - (GM.here[id] || 0) < 3 * 6e4;
+const moveWord = g => g.kind === 'battleship' ? 'shot' : 'move';
+const placing = g => g.kind === 'battleship' && g.status === 'playing' && !g.turn && !gameEnd(g); // both hide their ships first, at the same time
 function myTurn(g) { // is this game waiting for me?
   if (g.status === 'invited') return g.p2 === sess.uid;
   if (g.status !== 'playing' || gameEnd(g)) return false;
+  if (placing(g)) return !myPicks(g);
   return GAMES[g.kind].turns ? g.turn === sess.uid : myPicks(g).length === rpsPlay(g.m1, g.m2).rounds.length;
 }
 function endText(g, e) {
@@ -2894,8 +3019,9 @@ function gameLine(g) { // the words for a row on the card: what it is, and where
   if (g.status === 'invited') return g.p2 === sess.uid ? {what: `${n} challenged you`, sub: G.name, act: true} : {what: `${G.name} with ${n}`, sub: `Waiting for ${n} to accept`};
   if (g.status === 'declined') return {what: `${G.name} with ${n}`, sub: `${n} cannot play right now`};
   if (e) return {what: `${G.name} with ${n}`, sub: endText(g, e), over: true};
-  if (myTurn(g)) return {what: `${G.name} with ${n}`, sub: G.turns ? 'Your move' : 'Make your pick', act: true};
-  return {what: `${G.name} with ${n}`, sub: G.turns ? `Waiting for ${n}'s move` : `Waiting for ${n}'s pick`};
+  if (placing(g)) return {what: `${G.name} with ${n}`, sub: myTurn(g) ? 'Place your ships' : `Waiting for ${n} to place their ships`, act: myTurn(g)};
+  if (myTurn(g)) return {what: `${G.name} with ${n}`, sub: G.turns ? `Your ${moveWord(g)}` : 'Make your pick', act: true};
+  return {what: `${G.name} with ${n}`, sub: G.turns ? `Waiting for ${n}'s ${moveWord(g)}` : `Waiting for ${n}'s pick`};
 }
 const gamesSorted = () => GM.rows.filter(g => g.status !== 'declined' || g.p1 === sess.uid)
   .map(g => ({g, k: myTurn(g) ? 0 : gameEnd(g) || g.status === 'declined' ? 2 : 1})).sort((a, b) => a.k - b.k || b.g.raw.localeCompare(a.g.raw)).map(x => x.g);
@@ -2924,7 +3050,7 @@ function gameChanged(prev, g) { // the words for what just happened to a game, o
   if (!prev) return g.status === 'invited' && g.p2 === sess.uid ? `${n} challenged you to ${G.name}` : '';
   if (prev.status === 'invited' && g.status === 'declined' && g.p1 === sess.uid) return `${n} cannot play right now`;
   if (e && !was) return `${endText(g, e)}: ${G.name} with ${n}`;
-  if (myTurn(g) && !myTurn(prev)) return prev.status === 'invited' ? `${n} accepted your ${G.name} challenge. You go first` : `${n} played ${G.name}. ${G.turns ? 'Your move' : 'Make your pick'}`;
+  if (myTurn(g) && !myTurn(prev)) return prev.status === 'invited' ? `${n} accepted your ${G.name} challenge. ${placing(g) ? 'Place your ships' : 'You go first'}` : placing(prev) ? `${n} has placed their ships. You shoot first` : `${n} played ${G.name}. ${G.turns ? `Your ${moveWord(g)}` : 'Make your pick'}`;
   return '';
 }
 function announceGames(prevRows, rows) {
@@ -3090,14 +3216,14 @@ function openGame(id) {
 $('#dlg-game').addEventListener('close', () => { OPEN = ''; gBoard = null; gSig = ''; gLast = 0; renderGames(); }); // gLast = 0: the list of games is read again at the next tick
 const markSvg = m => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 56 56'); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = m === 'a' ? '<path class="mk a" d="M13 13 43 43M43 13 13 43"/>' : '<circle class="mk b" cx="28" cy="28" r="16"/>'; return s; };
-const legendMark = (g, m) => g.kind === 'rps' ? null : h('span', {class: 'gp-mark'}, g.kind === 'tictactoe' ? markSvg(m) : h('span', {class: 'hole'}, h('span', {class: `disc ${m}`})));
-function gridKeys(e) { // arrow keys move between the squares of the five in a row board, Home and End jump to the ends of a row
-  const t = e.target.closest('[data-k]'), m = /^f(\d+)$/.exec(t?.dataset.k || ''); if (!m) return;
-  const i = +m[1], r = Math.floor(i / F_N), c = i % F_N;
-  const to = {ArrowLeft: c > 0 ? i - 1 : i, ArrowRight: c < F_N - 1 ? i + 1 : i, ArrowUp: r > 0 ? i - F_N : i, ArrowDown: r < F_N - 1 ? i + F_N : i, Home: r * F_N, End: r * F_N + F_N - 1}[e.key];
-  const next = to === undefined ? null : $(`#gameBoard [data-k="f${to}"]`); if (!next) return;
-  e.preventDefault(); t.tabIndex = -1; next.tabIndex = 0; next.focus();
+const legendMark = (g, m) => g.kind === 'rps' || g.kind === 'battleship' ? null : h('span', {class: 'gp-mark'}, g.kind === 'tictactoe' ? markSvg(m) : h('span', {class: 'hole'}, h('span', {class: `disc ${m}`})));
+function gridKeys(e) { // arrow keys move between the squares of a square board, Home and End jump to the ends of a row
+  const all = [...e.currentTarget.querySelectorAll('button[data-k]')], i = all.indexOf(e.target.closest('[data-k]')), N = Math.sqrt(all.length); if (i < 0) return;
+  const r = Math.floor(i / N), c = i % N;
+  const next = all[{ArrowLeft: c > 0 ? i - 1 : i, ArrowRight: c < N - 1 ? i + 1 : i, ArrowUp: r > 0 ? i - N : i, ArrowDown: r < N - 1 ? i + N : i, Home: r * N, End: r * N + N - 1}[e.key]]; if (!next) return;
+  e.preventDefault(); all[i].tabIndex = -1; next.tabIndex = 0; next.focus();
 }
+const roveAt = (key, first) => { const f = document.activeElement?.dataset?.k; return f && f.startsWith(key) && /^\d+$/.test(f.slice(key.length)) ? +f.slice(key.length) : first; }; // one square is the tab stop, the arrow keys move between squares
 function boardEl(g) {
   const live = g.status === 'playing' && !gameEnd(g), can = live && myTurn(g), e = gameEnd(g), line = new Set(e?.line || []);
   const fresh = i => !!gBoard && gBoard.id === g.id && gBoard.b[i] === '.' && g.board[i] !== '.';
@@ -3115,7 +3241,7 @@ function boardEl(g) {
   }));
   const who = m => m === myMark(g) ? 'your' : `${nameOf(oppId(g))}'s`;
   if (g.kind === 'five') {
-    const f = document.activeElement?.dataset?.k, rove = f && /^f\d+$/.test(f) ? +f.slice(1) : (F_N * F_N - 1) / 2; // one square is the tab stop, the arrow keys move between squares
+    const rove = roveAt('f', (F_N * F_N - 1) / 2);
     return h('div', {class: 'five', role: 'group', 'aria-label': 'Five in a row board', onkeydown: gridKeys}, [...g.board].map((m, i) => {
       const ok = can && m === '.', r = Math.floor(i / F_N), c = i % F_N;
       return h('button', {class: 'fcell' + (ok ? ' can' : '') + (line.has(i) ? ' win' : '') + (LAST[g.id] === i ? ' last' : ''), type: 'button', 'data-k': 'f' + i, tabindex: i === rove ? null : '-1', 'aria-disabled': ok ? null : 'true',
@@ -3138,6 +3264,9 @@ function boardEl(g) {
     }
     return h('div', {class: 'dots', role: 'group', 'aria-label': 'Dots and boxes board', 'data-me': myMark(g)}, cells);
   }
+  if (g.kind === 'checkers') return ckBoard(g, can);
+  if (g.kind === 'reversi') return rvBoard(g, can);
+  if (g.kind === 'battleship') return placing(g) && can ? shPlace(g) : shBoard(g, can);
   const R = rpsPlay(g.m1, g.m2), mine = myPicks(g), n = nameOf(oppId(g)), picked = live && mine.length > R.rounds.length ? mine[R.rounds.length] : '', ok = live && !picked;
   return h('div', {class: 'rps'},
     R.rounds.length ? h('ul', {class: 'rrounds', 'aria-label': 'Rounds so far'}, R.rounds.map((r, i) => {
@@ -3149,25 +3278,132 @@ function boardEl(g) {
     live ? h('div', {class: 'rpick', role: 'group', 'aria-label': 'Your pick'}, Object.keys(RPS).map(k => h('button', {class: 'rbtn', type: 'button', 'data-k': 'p' + k, 'aria-pressed': String(picked === k), 'aria-disabled': ok ? null : 'true',
       onclick: ok ? () => playMove(g.id, k) : null}, ico(RPS_ICON[k], 34), RPS[k]))) : null);
 }
+/* checkers: pick a piece, then the squares it goes to. A move with several jumps is sent as one move, when it is finished */
+let ckHand = null; // the piece you picked up: {id, was: the board before the move, board: with the jumps made so far, path}
+const ckHeld = g => ckHand && ckHand.id === g.id && ckHand.was === g.board && myTurn(g) ? ckHand : null;
+function ckBoard(g, can) {
+  const held = ckHeld(g), b = held ? held.board : g.board, at = held ? held.path.at(-1) : -1, busy = held?.path.length > 1, all = ckCan(g.board);
+  const from = can && !busy ? all.from : [], to = held ? ckTo(b, at, all.jump) : [], trail = held ? held.path.slice(0, -1) : ckPath(g.board[64] === 'a' ? g.m2 : g.m1), flip = meNo(g) === 2; // your own pieces are at the bottom
+  const kind = p => `${p.toLowerCase() === myMark(g) ? 'your' : `${nameOf(oppId(g))}'s`} ${p === p.toLowerCase() ? 'piece' : 'king'}`;
+  return h('div', {class: 'ck', role: 'group', 'aria-label': 'Checkers board'}, Array.from({length: 64}, (_, n) => {
+    const i = flip ? 63 - n : n, p = b[i], ok = from.includes(i) || to.includes(i) || i === at;
+    if (((i >> 3) + (i & 7)) % 2 === 0) return h('span', {class: 'csq'});
+    return h('button', {class: 'csq dk' + (from.includes(i) ? ' from' : '') + (to.includes(i) ? ' to' : '') + (i === at ? ' at' : '') + (trail.includes(i) ? ' trail' : ''), type: 'button', 'data-k': 'k' + i, tabindex: ok ? null : '-1', 'aria-disabled': ok ? null : 'true', 'aria-pressed': i === at ? 'true' : null,
+      'aria-label': `Row ${(n >> 3) + 1}, column ${(n & 7) + 1}: ${p === '.' ? 'empty' : kind(p)}${to.includes(i) ? ', go here' : i === at ? ', picked up' : from.includes(i) ? ', can move' : ''}${trail.includes(i) && !held ? ', part of the last move' : ''}`, onclick: ok ? () => ckClick(g.id, i) : null},
+      p === '.' ? null : h('span', {class: `disc ${p.toLowerCase()}` + (p === p.toLowerCase() ? '' : ' king')}, p === p.toLowerCase() ? null : ico('crown', 24)));
+  }));
+}
+function ckClick(id, i) {
+  const g = GM.rows.find(r => r.id === id); if (!g || moving || !myTurn(g)) return;
+  const held = ckHeld(g), at = held?.path.at(-1);
+  if (held && ckTo(held.board, at, ckCan(g.board).jump).includes(i)) {
+    const s = ckStep(held.board, at, i), path = [...held.path, i];
+    if (!s.more) { ckHand = null; return playMove(id, {board: s.board, path}); }
+    ckHand = {...held, board: s.board, path};
+  } else ckHand = i === at ? null : {id, was: g.board, board: g.board, path: [i]}; // the same piece again puts it back, also in the middle of a row of jumps
+  drawGame(true);
+}
+function ckSlide(g) { // the piece that moved last goes over the board square by square, so you can follow what the other player did (your own jumps you already saw, so there only the last one)
+  const mineNext = g.board[64] === myMark(g), path = ckPath(g.board[64] === 'a' ? g.m2 : g.m1).slice(mineNext ? 0 : -2), end = path.at(-1), disc = $(`#gameBoard [data-k="k${end}"] .disc`); if (!disc || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const size = disc.parentElement.offsetWidth, way = meNo(g) === 2 ? -1 : 1;
+  disc.parentElement.style.zIndex = 2; disc.animate(path.map(i => ({transform: `translate(${((i & 7) - (end & 7)) * size * way}px,${((i >> 3) - (end >> 3)) * size * way}px)`})), {duration: 220 * (path.length - 1), easing: 'ease-in-out'});
+}
+
+/* reversi */
+function rvBoard(g, can) {
+  const mine = myMark(g), who = m => m === mine ? 'your disc' : `${nameOf(oppId(g))}'s disc`, was = gBoard?.id === g.id ? gBoard.b : g.board, ok = can ? rvMoves(g.board, mine) : [], rove = roveAt('r', ok[0] ?? 27);
+  return h('div', {class: 'revi', role: 'group', 'aria-label': 'Reversi board', 'data-me': mine, onkeydown: gridKeys}, [...g.board].map((m, i) => {
+    const go = ok.includes(i), last = LAST[g.id] === i;
+    return h('button', {class: 'rsq' + (go ? ' can' : '') + (last ? ' last' : ''), type: 'button', 'data-k': 'r' + i, tabindex: i === rove ? null : '-1', 'aria-disabled': go ? null : 'true',
+      'aria-label': `Row ${(i >> 3) + 1}, column ${(i & 7) + 1}: ${m === '.' ? 'empty' : who(m)}${go ? ', you can play here' : ''}${last ? ', the last disc played' : ''}`, onclick: go ? () => playMove(g.id, i) : null},
+      m === '.' ? null : h('span', {class: `disc ${m}` + (was[i] === '.' ? ' new' : was[i] !== m ? ' flip' : '')}));
+  }));
+}
+
+/* battleship */
+let shPlan = null; // the fleet you are placing: {id, ships}. It leaves this PC when you press Ready
+const shipEl = (s, k, attrs = {}, tag = 'span') => h(tag, {...attrs, class: 'ship' + (s.v ? ' v' : '') + (attrs.class ? ' ' + attrs.class : ''), style: `--r:${s.r};--c:${s.c};--n:${SHIPS[k]}`});
+function shPlace(g) {
+  if (shPlan?.id !== g.id) shPlan = {id: g.id, ships: fleetRandom()};
+  const sea = h('div', {class: 'sea laying', role: 'group', 'aria-label': 'Your sea, 8 by 8 squares'}, SHIPS.map((n, k) => shipEl(shPlan.ships[k], k, {type: 'button', 'data-k': 's' + k, onpointerdown: e => shGrab(e, k), onclick: () => shTurn(k), onkeydown: e => shNudge(e, k)}, 'button')));
+  setTimeout(shPaint);
+  return h('div', {class: 'seabox'}, sea, h('div', {class: 'sea-acts'}, h('button', {class: 'btn', type: 'button', 'data-k': 'shuffle', onclick: () => { shPlan.ships = fleetRandom(); shPaint(); }}, ico('shuffle'), 'Shuffle'), h('button', {class: 'btn primary', type: 'button', id: 'btnFleet', 'data-k': 'ready', onclick: () => placeFleet(g.id)}, 'Ready')));
+}
+function shPaint() { // puts the ships where the plan has them, and marks the ones that lie over each other
+  const els = $$('#gameBoard .sea.laying .ship'); if (!shPlan || !els.length) return; const bad = fleetClash(shPlan.ships);
+  shPlan.ships.forEach((s, k) => { const el = els[k]; el.classList.toggle('v', s.v); el.classList.toggle('bad', bad[k]); el.style.setProperty('--r', s.r); el.style.setProperty('--c', s.c);
+    el.setAttribute('aria-label', `Ship of ${SHIPS[k]} squares, ${s.v ? 'pointing down' : 'lying across'} from row ${s.r + 1}, column ${s.c + 1}${bad[k] ? ', over another ship' : ''}. Arrow keys move it, Enter turns it`); });
+  const err = $('#gameErr'), words = 'Two ships lie over each other. Move one of them'; $('#btnFleet').disabled = bad.includes(true);
+  if (bad.includes(true)) err.textContent = words; else if (err.textContent === words) err.textContent = '';
+}
+function shMove(k, s) { // puts ship k there, pushed back inside the sea when it would stick out
+  const n = SHIPS[k], lim = (x, most) => Math.max(0, Math.min(most, x)); shPlan.ships[k] = {v: s.v, r: lim(s.r, s.v ? 8 - n : 7), c: lim(s.c, s.v ? 7 : 8 - n)}; shPaint();
+}
+let shDragged = false; // a drag ends in a click too, and that click must not turn the ship
+const shTurn = k => { if (shDragged) shDragged = false; else shMove(k, {...shPlan.ships[k], v: !shPlan.ships[k].v}); };
+function shGrab(e, k) {
+  if (e.button) return; const el = e.currentTarget, from = {...shPlan.ships[k]}, size = el.parentElement.clientWidth / 8, x = e.clientX, y = e.clientY; shDragged = false; el.setPointerCapture(e.pointerId);
+  el.onpointermove = m => { const dr = Math.round((m.clientY - y) / size), dc = Math.round((m.clientX - x) / size); if (dr || dc) shDragged = true; if (shDragged) shMove(k, {...from, r: from.r + dr, c: from.c + dc}); };
+  el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
+}
+function shNudge(e, k) {
+  const d = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key]; shDragged = false; if (!d) return;
+  e.preventDefault(); const s = shPlan.ships[k]; shMove(k, {...s, r: s.r + d[0], c: s.c + d[1]});
+}
+async function placeFleet(id) {
+  const g = GM.rows.find(r => r.id === id); if (!g || moving || !placing(g) || !myTurn(g) || shPlan?.id !== id || fleetClash(shPlan.ships).includes(true)) return;
+  await sendMove(g, {[meNo(g) === 1 ? 'm1' : 'm2']: fleetText(shPlan.ships)}, '');
+}
+function shBoard(g, can) {
+  const me = meNo(g), n = nameOf(oppId(g)), over = !!gameEnd(g), was = gBoard?.id === g.id ? gBoard.b : g.board;
+  const side = no => { // one sea: theirs is where you shoot, yours is where they do
+    const mine = no === me, off = (no - 1) * 64, sea = seaOf(g.board, no), fleet = no === 1 ? g.m1 : g.m2, gone = fleet ? sunkIn(sea, fleet) : [], shoot = can && !mine, rove = roveAt('q', off + 27) - off;
+    return h('div', {class: 'seabox'}, h('h3', {}, mine ? 'Your sea' : `${n}'s sea`),
+      h('div', {class: 'sea' + (shoot ? ' aim' : ''), role: 'group', 'aria-label': mine ? 'Your sea' : `${n}'s sea`, onkeydown: mine ? null : gridKeys},
+        fleet ? fleetOf(fleet).map((s, k) => mine || gone[k] || over ? shipEl(s, k, {class: gone[k] ? 'sunk' : '', 'aria-hidden': 'true'}) : null) : null,
+        [...sea].map((m, i) => {
+          const at = `${(i >> 3) + 1}, column ${(i & 7) + 1}`, last = LAST[g.id] === off + i, ok = shoot && m === '.', what = {'.': 'not shot at yet', o: 'a miss', x: fleet && gone[fleetOf(fleet).findIndex((s, k) => shipCells(s, k).includes(i))] ? 'a hit, that ship is sunk' : 'a hit'}[m];
+          const inside = [m === 'x' ? ico('x', 20) : null], cls = 'sq' + (m === '.' ? '' : ' ' + m) + (last ? ' last' : '') + (m !== '.' && was[off + i] === '.' ? ' new' : '');
+          return mine ? h('span', {class: cls, 'aria-hidden': 'true'}, inside) : h('button', {class: cls, type: 'button', 'data-k': 'q' + (off + i), tabindex: i === rove ? null : '-1', 'aria-disabled': ok ? null : 'true', 'aria-label': `Row ${at}: ${what}`, onclick: ok ? () => playMove(g.id, off + i) : null}, inside);
+        })),
+      h('div', {class: 'sfleet', role: 'img', 'aria-label': fleet ? `${gone.filter(x => !x).length} of 4 ships left` : 'No ships yet'}, SHIPS.map((size, k) => h('span', {class: gone[k] ? 'gone' : ''}, Array.from({length: size}, () => h('i'))))));
+  };
+  return h('div', {class: 'seas'}, placing(g) ? side(me) : [side(3 - me), side(me)]);
+}
+
+function againText(g) { // the words when it is your turn again after your own move, or in the middle of it
+  const mine = myMark(g), last = g.board[LAST[g.id]];
+  if (g.kind === 'dots' && last === mine) return 'You closed a box. Go again';
+  if (g.kind === 'checkers' && ckHeld(g)?.path.length > 1) return 'Jump again';
+  if (g.kind === 'reversi' && last === mine) return `${nameOf(oppId(g))} cannot play. Go again`;
+  if (g.kind !== 'battleship') return '';
+  const no = 3 - meNo(g), at = LAST[g.id] - (no - 1) * 64; if (last !== 'x' || at < 0 || at > 63) return '';
+  const fleet = no === 1 ? g.m1 : g.m2, k = fleetOf(fleet).findIndex((s, j) => shipCells(s, j).includes(at)); return sunkIn(seaOf(g.board, no), fleet)[k] ? 'You sank a ship! Shoot again' : 'A hit! Shoot again';
+}
 function drawGame(force) {
   const g = GM.rows.find(x => x.id === OPEN); if (!OPEN) return;
   const title = $('#gameTitle'), stat = $('#gameStatus'), foot = $('#gameFoot'), players = $('#gamePlayers'), stage = $('#gameBoard'), note = $('#gameNote');
   if (!g) { title.textContent = 'Game'; stat.textContent = 'This game is no longer there'; stat.className = 'gstatus'; players.replaceChildren(); stage.replaceChildren(); note.textContent = 'The other player may have removed it, or it was finished a few days ago.';
     foot.replaceChildren(h('button', {class: 'btn primary', type: 'button', 'data-close': ''}, 'Close')); return; }
-  const sig = JSON.stringify([g, hereNow(oppId(g)), INB.names[oppId(g)]]); if (!force && sig === gSig) return; gSig = sig;
+  const sig = JSON.stringify([{...g, raw: ''}, hereNow(oppId(g)), INB.names[oppId(g)]]); if (!force && (sig === gSig || $('#gameBoard button.ship:active'))) return; gSig = sig; // not while you are dragging a ship: the next look redraws
   const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g), live = g.status === 'playing' && !e, me = meNo(g), focus = document.activeElement?.dataset?.k;
   title.textContent = `${G.name} with ${n}`;
   let words, cls = 'gstatus', hint = '';
   if (g.status === 'invited') { words = g.p2 === sess.uid ? `${n} challenged you` : `Waiting for ${n} to say yes`; hint = g.p2 === sess.uid ? `${G.blurb}.` : 'The game opens here as soon as they accept. You can close this window and carry on: you get an alert when they answer.'; }
   else if (g.status === 'declined') words = `${n} cannot play right now`;
   else if (e) { words = endText(g, e); if (e.winner === me) cls += ' win'; }
-  else if (myTurn(g)) { words = G.turns ? (g.kind === 'dots' && g.board[LAST[g.id]] === myMark(g) ? 'You closed a box. Go again' : 'Your move') : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
-  else { words = G.turns ? `Waiting for ${n}'s move` : `Waiting for ${n}'s pick`; if (!G.turns) hint = `You picked ${RPS[myPicks(g)[myPicks(g).length - 1]] || 'something'}. It shows as soon as ${n} has picked too.`; }
+  else if (placing(g)) words = myTurn(g) ? 'Place your ships' : `Waiting for ${n} to place their ships`;
+  else if (myTurn(g)) { words = G.turns ? againText(g) || `Your ${moveWord(g)}` : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
+  else { words = G.turns ? `Waiting for ${n}'s ${moveWord(g)}` : `Waiting for ${n}'s pick`; if (!G.turns) hint = `You picked ${RPS[myPicks(g)[myPicks(g).length - 1]] || 'something'}. It shows as soon as ${n} has picked too.`; }
   if (G.rule && live) hint = G.rule;
+  if (live && placing(g)) hint = myTurn(g) ? `Drag a ship to move it, click it to turn it, or press Shuffle. ${n} does not see where they are.` : `You get an alert when ${n} is ready. You can close this window and carry on.`;
+  if (live && g.kind === 'checkers' && myTurn(g) && ckCan(g.board).jump) hint = ckHeld(g)?.path.length > 1 ? 'The same piece can take another one. Click it to take the move back.' : 'You can take a piece, so you have to jump.';
   stat.textContent = words; stat.className = cls; note.textContent = hint;
   const R = g.kind === 'rps' && (g.status === 'playing' || g.status === 'done') ? rpsPlay(g.m1, g.m2) : null, mark = m => m ? legendMark(g, m) : null, sub = (txt, id) => h('span', {class: 'gp-sub'}, txt, id && hereNow(id) ? [txt ? ' ' : null, h('span', {class: 'here'}, 'here now')] : null);
   const turnOf = id => live && GAMES[g.kind].turns && g.turn === id;
-  const score = (no, m) => R ? `${no === 1 ? R.w1 : R.w2} won` : g.kind === 'dots' ? `${dotsCount(g.board, m)} ${dotsCount(g.board, m) === 1 ? 'box' : 'boxes'}` : ''; // rounds won, or boxes claimed
+  const many = (x, one, more = one + 's') => `${x} ${x === 1 ? one : more}`, fleetOfNo = no => no === 1 ? g.m1 : g.m2;
+  const score = (no, m) => R ? `${no === 1 ? R.w1 : R.w2} won` : g.kind === 'dots' ? many(dotsCount(g.board, m), 'box', 'boxes') : g.kind === 'reversi' ? many(tally(g.board, m), 'disc') // rounds won, boxes claimed, or what is left on the board
+    : g.kind === 'checkers' ? many(tally((ckHeld(g)?.board || g.board).slice(0, 64).toLowerCase(), m), 'piece') : g.kind !== 'battleship' ? '' : placing(g) ? (fleetOfNo(no) ? 'ready' : 'placing ships') : fleetOfNo(no) ? `${many(sunkIn(seaOf(g.board, no), fleetOfNo(no)).filter(x => !x).length, 'ship')} left` : '';
   players.replaceChildren(
     h('div', {class: 'gp' + (turnOf(sess.uid) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, 'You'), score(me, me === 1 ? 'a' : 'b') ? sub(score(me, me === 1 ? 'a' : 'b')) : null), mark(me === 1 ? 'a' : 'b')),
     h('div', {class: 'gp' + (turnOf(oppId(g)) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, n), sub(score(me === 1 ? 2 : 1, me === 1 ? 'b' : 'a'), oppId(g))), mark(me === 1 ? 'b' : 'a')));
@@ -3178,28 +3414,36 @@ function drawGame(force) {
     : g.status === 'declined' ? [h('button', {class: 'btn', type: 'button', onclick: () => removeGame(g)}, 'Remove'), close]
     : live ? [h('button', {class: 'btn ghost', type: 'button', onclick: () => giveUp(g)}, ico('flag'), 'Give up'), close]
     : [h('button', {class: 'btn primary', type: 'button', onclick: () => rematch(g)}, ico('rotate-ccw'), 'Rematch'), close]));
+  if (g.kind === 'checkers' && gBoard?.id === g.id && gBoard.b !== g.board && !ckHeld(g)) ckSlide(g);
   gBoard = {id: g.id, b: g.board};
   if (focus) $(`#gameBoard [data-k="${focus}"]`)?.focus();
 }
-async function playMove(id, x) { // x: a square (tic-tac-toe), a column (Connect 4) or a pick (rock paper scissors)
+async function playMove(id, x) { // x: a square (a column in Connect 4, a line in dots and boxes), a pick (rock paper scissors) or a whole move (checkers: the board after it, and its path)
   const g = GM.rows.find(r => r.id === id); if (!g || moving || !myTurn(g) || g.status !== 'playing') return;
-  const me = meNo(g), mark = myMark(g); let patch;
+  const me = meNo(g), mark = myMark(g), m = me === 1 ? 'm1' : 'm2', put = (i, c) => g.board.slice(0, i) + c + g.board.slice(i + 1); let patch = {}, next;
   if (g.kind === 'rps') {
-    const k = me === 1 ? 'm1' : 'm2', next = {...g, [k]: g[k] + x}, e = gameEnd(next); patch = {[k]: next[k]};
-    if (e) { patch.status = 'done'; patch.winner = e.winner === 1 ? g.p1 : e.winner === 2 ? g.p2 : null; }
-  } else {
-    let i = x; if (g.kind === 'connect4') { const r = c4Row(g.board, x); if (r < 0) return; i = r * C4W + x; } else if (g.board[i] !== '.' || (g.kind === 'dots' && i >= D_EDGES)) return;
-    const next = g.kind === 'dots' ? dotsDraw(g.board, i, mark) : {board: g.board.slice(0, i) + mark + g.board.slice(i + 1), closed: 0}, e = gameEnd({...g, board: next.board});
-    patch = e ? {board: next.board, turn: null, status: 'done', winner: e.winner === 0 ? null : e.winner === 1 ? g.p1 : g.p2} : {board: next.board, turn: next.closed ? sess.uid : oppId(g)}; // closing a box means you go again
+    patch[m] = g[m] + x; const e = gameEnd({...g, ...patch}); if (e) { patch.status = 'done'; patch.winner = e.winner === 1 ? g.p1 : e.winner === 2 ? g.p2 : null; }
+    return sendMove(g, patch, '');
   }
-  const was = {...g}, at = GM.rows.indexOf(g), lastWas = LAST[id]; moving = true;
+  if (g.kind === 'checkers') { next = x; patch[m] = ckWrite(x.path); }
+  else if (g.kind === 'battleship') { const hit = fleetOf(me === 1 ? g.m2 : g.m1).some((s, k) => shipCells(s, k).includes(x % 64)); if (g.board[x] !== '.') return; next = {board: put(x, hit ? 'x' : 'o'), again: hit}; }
+  else if (g.kind === 'reversi') { const board = rvPlay(g.board, x, mark); if (!board) return; next = {board, again: !rvMoves(board, foeOf(mark)).length}; }
+  else {
+    let i = x; if (g.kind === 'connect4') { const r = c4Row(g.board, x); if (r < 0) return; i = r * C4W + x; } else if (g.board[i] !== '.' || (g.kind === 'dots' && i >= D_EDGES)) return;
+    if (g.kind === 'dots') { const d = dotsDraw(g.board, i, mark); next = {board: d.board, again: d.closed > 0}; } else next = {board: put(i, mark)};
+  }
+  const e = gameEnd({...g, board: next.board});
+  await sendMove(g, {...patch, board: next.board, ...(e ? {turn: null, status: 'done', winner: e.winner === 0 ? null : e.winner === 1 ? g.p1 : g.p2} : {turn: next.again ? sess.uid : oppId(g)})}, '&turn=eq.' + sess.uid); // again: a box closed, a hit, or a player who cannot move
+}
+async function sendMove(g, patch, guard) {
+  const id = g.id, was = {...g}, at = GM.rows.indexOf(g), lastWas = LAST[id]; moving = true;
   GM.rows[at] = {...g, ...patch, turn: patch.turn === undefined ? g.turn : patch.turn ?? '', winner: patch.winner === undefined ? g.winner : patch.winner ?? ''}; trackLast(g, GM.rows[at]); drawGame(true); // your move shows at once, before the cloud has answered
   try {
-    const row = await gamePatch(g, patch, `&status=eq.playing${GAMES[g.kind].turns ? '&turn=eq.' + sess.uid : ''}`);
+    const row = await gamePatch(g, patch, `&status=eq.playing${guard}`);
     if (!row) { const k = GM.rows.findIndex(r => r.id === id); if (k >= 0) GM.rows[k] = was; LAST[id] = lastWas; moving = false; await loadOpenGame(); toast(`${nameOf(oppId(g))} got there first. Take another look`); }
     $('#gameErr').textContent = '';
   } catch (x) { const i = GM.rows.findIndex(r => r.id === id); if (i >= 0) GM.rows[i] = was; LAST[id] = lastWas; $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your move was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
-  finally { moving = false; drawGame(true); renderGames(); }
+  finally { moving = false; drawGame(); renderGames(); }
 }
 
 /* ----- games on your own ----- */
