@@ -1,7 +1,7 @@
--- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, rock paper scissors, five in a row, dots and boxes), and the Tetris high scores.
+-- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, rock paper scissors, five in a row, dots and boxes), and the team high scores of the games on your own (Tetris, Snake, 2048, Brick breaker).
 -- Run schema.sql and messages.sql first (the colleague names come from messages.sql). Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 -- Until you run it, the Games card does not appear and nothing else changes.
--- If you ran an older copy before, run this one again: five in a row, dots and boxes and the shared Tetris high scores only work after that.
+-- If you ran an older copy before, run this one again: the newer games and their team high scores only work after that.
 
 -- The green "here now" dot: each PC writes the time into the colleague's own row about once a minute while Shift Desk is open.
 alter table public.shiftdesk_people add column if not exists seen_at timestamptz;
@@ -164,9 +164,9 @@ $$;
 revoke all on function public.shiftdesk_purge_games() from public, anon;
 grant execute on function public.shiftdesk_purge_games() to authenticated;
 
--- Tetris high scores: one row per person per game holding their best. Tetris itself runs in the browser and never needs the cloud; this only lets everyone see who holds the record.
+-- Team high scores: one row per person per game holding their best. The games themselves (Tetris, Snake, 2048, Brick breaker) run in the browser and never need the cloud; this only lets everyone see who holds the record.
 -- Everyone who has signed in can read the list (the names come from the colleague list), each person can only write their own row, and a best score only goes up.
--- It holds a name's worth of numbers (score, lines, level) and nothing else. Not tamper-proof: each PC reports its own best, so it is a friendly list between colleagues.
+-- It holds three numbers (score, lines, level) and nothing else. Lines counts what that game counts: lines in Tetris, bells in Snake, moves in 2048 (where the level is the best tile, 11 for 2048) and bricks in Brick breaker. Not tamper-proof: each PC reports its own best, so it is a friendly list between colleagues.
 create table if not exists public.shiftdesk_scores (
   user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
   game       text not null,
@@ -177,7 +177,7 @@ create table if not exists public.shiftdesk_scores (
   primary key (user_id, game)
 );
 alter table public.shiftdesk_scores drop constraint if exists shiftdesk_scores_check;
-alter table public.shiftdesk_scores add constraint shiftdesk_scores_check check (game in ('tetris') and score between 0 and 9999999 and lines between 0 and 99999 and level between 1 and 99);
+alter table public.shiftdesk_scores add constraint shiftdesk_scores_check check (game in ('tetris', 'snake', 'g2048', 'bricks') and score between 0 and 9999999 and lines between 0 and 99999 and level between 1 and 99);
 alter table public.shiftdesk_scores enable row level security;
 
 create or replace function public.shiftdesk_scores_guard() returns trigger
