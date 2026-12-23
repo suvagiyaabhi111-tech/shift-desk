@@ -97,7 +97,6 @@ a{color:inherit}
 /* band */
 .bar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;box-shadow:inset 0 -1px 0 rgb(212 176 106/.45)} /* a thin brass trim along the bottom of the band */
 .bar-in{height:var(--barh);padding:0 32px;display:flex;align-items:center;gap:24px}
-@media (max-width:1500px){.bar-in{gap:20px}}
 @media (max-width:760px){html:not(.phone) .clock{display:none}} /* the band is full here: the clock is on the dashboard too */
 .brand svg{--brass:var(--brass-hi)}.gate-mark svg{--brass:var(--brass-hi)}
 .brand #brandName{font-family:var(--serif);font-weight:500;font-size:18px;letter-spacing:.005em}
@@ -198,6 +197,7 @@ body.has-chatfab #home.hasboard:not(.arranging) .bcol:last-child{padding-bottom:
 .tcount.zero{background:var(--raised);color:var(--text-2)}
 .tbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:600 12px/16px var(--mono);font-variant-numeric:tabular-nums}
 .tbadge::before{content:attr(data-n)}
+.bar .tbadge{background:#e8d6a8;color:#14110a} /* cream gold on the navy band in the light theme too, where the ink colour did not stand out */
 .field.room{flex:none;width:72px;font:500 13px/16px var(--mono)}
 .field.room.sm{width:64px;height:28px;padding:0 8px}
 #sendRoom{width:144px}
@@ -505,13 +505,17 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 @media (max-width:1040px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1419px){.tab span{display:none}.tab{padding:0 10px}} /* six tabs: icons only on a narrower window, the name shows as a tooltip */
+/* seven tabs, and two of them can have a number. On a narrower window they sit closer together, then they keep only their words, then only their icons (the name shows as a tooltip, the number on the corner) */
+@media (max-width:1679px){.bar-in{gap:16px}.tabs{gap:2px}.tab{gap:6px;padding:0 9px}}
+@media (min-width:1420px) and (max-width:1519px){.tab .ico{display:none}}
+@media (max-width:1419px){.tab span:not(.tbadge){display:none}.tab{position:relative;padding:0 10px}.tab .tbadge{position:absolute;top:-1px;left:calc(50% + 4px);box-shadow:0 0 0 2px var(--brand)}}
+@media (max-width:900px){html:not(.phone) #syncText{display:none}}
 @media (max-width:720px){
   html{scroll-padding-top:calc(var(--barh) + 24px)}
   .bar .sbox{flex:1 1 96px}.rpop{position:fixed;top:calc(var(--barh) + 8px);left:16px;right:16px;width:auto}
   #syncText{display:none}
   .bar-in{padding:0 16px;gap:12px}.wrap{padding:24px 16px}
-  .tab span{display:none}.clock::before{display:none}
+  .clock::before{display:none}
   .srow{grid-template-columns:40px minmax(0,1fr) 24px}.srow .swith{grid-column:2/4;grid-row:2}
   .toasts{left:16px;bottom:16px}
 }
@@ -541,10 +545,12 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 /* ----- Games: challenge a colleague who has Shift Desk open ----- */
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .card-head .tbadge{margin-left:8px;vertical-align:2px}
-.glist{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
-.gm{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;margin:0 -8px;padding:6px 4px 6px 12px;border-radius:8px}
-.gm:hover{background:var(--raised)}
-.gm.act{box-shadow:inset 3px 0 0 var(--accent)}
+#games .page-head{flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px}
+.gm-record{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--text-2)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none}
+.glist:empty{display:none}
+.gm{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:8px 10px 8px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}
+.gm.act{border-color:var(--brass);box-shadow:inset 3px 0 0 var(--brass)}
 .gm-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--raised);color:var(--text-2)}
 .gm.act .gm-ico{background:var(--accent-soft);color:var(--text)}
 .gm-what{display:block;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-align:left;overflow-wrap:anywhere;cursor:pointer}
@@ -631,8 +637,6 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .dbox.b{background:var(--accent-soft)}
 .dbox .disc{position:relative;inset:auto;width:26px;height:26px}
 .dbox .disc.new{animation:pop .28s var(--ease)}
-.gm-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.gm-record{display:flex;align-items:center;gap:6px;margin:-4px 0 8px;color:var(--text-2)}
 .sl-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start}
 .sl-stage{position:relative;flex:none;line-height:0;border-radius:12px;user-select:none}
 .sl-stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -669,7 +673,6 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .sl-box{display:flex;flex-direction:column;gap:8px}
 #dlg-solo{width:min(max(520px,var(--board) + 214px),calc(100vw - 32px))}
 #dlg-solo.sl-compact{width:min(var(--board) + 342px,calc(100vw - 32px))}
-#btnSoloLib{margin-right:auto}
 .sl-compact .sl-wrap{gap:12px}
 .sl-compact .sl-side{display:grid;grid-template-columns:136px 136px;width:auto;align-content:start} /* a short window: the boxes sit two by two, so the buttons stay in view */
 .sl-compact .sl-side>.sl-stat:first-child,.sl-compact .sl-row{grid-column:1/-1}
@@ -677,10 +680,10 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .sl-keys{margin:0;text-align:center;font-size:13px}
 .sl-keys b{font:500 12px/16px var(--mono);color:var(--text)}
 @media (max-width:480px){.sl-wrap{flex-direction:column;align-items:center}}
-#dlg-library{width:min(1400px,calc(100vw - 32px))}
 .lib-sec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 12px}
 .lib-sec>.lib{grid-column:1/-1}
-.lib-sec h3{font:500 18px/24px var(--serif)}
+.lib-sec h2{font:500 18px/24px var(--serif)}
+.lib-sec+.lib-sec{margin-top:24px}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(138px,(100% - 84px)/8),1fr));gap:12px;margin-top:4px} /* eight beside each other at most, so each part is one row when there is room */
 .lib-tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:0 0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;text-align:left;overflow:hidden;cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
 .lib-tile:hover{border-color:var(--brass);background:var(--raised)}
@@ -827,6 +830,9 @@ body.locked .chatwin{display:none}
 body.locked .chatfab{display:none}
 body.has-chatfab .wrap{padding-bottom:104px}
 body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
+@media (min-width:1270px){body.has-chatfab .wrap:has(#games:not([hidden])){padding-bottom:32px}} /* eight games beside each other: the last row has seven, and the chat bubble sits in the free place */
+@media (min-width:1270px) and (max-height:700px){body.has-chatfab .wrap:has(#games:not([hidden])){padding-bottom:16px}}
+@media (max-height:700px){.wrap:has(#games:not([hidden])){padding-top:16px}#games .page-head{margin-bottom:8px}.glist{margin-bottom:12px}.lib-sec+.lib-sec{margin-top:12px}} /* a low window: all the games in view without scrolling */
 .phone .chatfab{display:none!important}
 .chatrows{display:flex;flex-direction:column;margin:0 -12px -8px;padding:0;list-style:none}
 .chatrows .crow{padding:6px 12px;min-height:56px;border-radius:8px}
@@ -837,7 +843,7 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 .ptabs,.phoneonly{display:none}
 .phone{--tabh:64px;--safe-b:env(safe-area-inset-bottom,0px)}
 .phone .phoneonly{display:flex}
-.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #games,.phone #chat,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
+.phone .nophone,.phone .tabs,.phone #rsearch,.phone #rooms,.phone #tools,.phone #winTip,.phone #home .col-main,.phone #home .page-head,.phone #notes,.phone #chat,.phone #storeWarn,.phone #btnRosterAdd,.phone .bar .brand .logo,.phone .clock{display:none!important}
 .phone body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .phone{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px) + 16px)}
 .phone .bar{padding-top:env(safe-area-inset-top,0px)}
@@ -985,6 +991,7 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
     <a class="tab" href="#home" data-tab="home" data-ico="layout-grid"><span>Dashboard</span></a>
     <a class="tab" href="#rooms" data-tab="rooms" data-ico="bed-double" id="tabRooms" hidden><span>Rooms</span></a>
     <a class="tab" href="#roster" data-tab="roster" data-ico="calendar-days"><span>Roster</span></a>
+    <a class="tab" href="#games" data-tab="games" data-ico="gamepad-2" id="tabGames" hidden><span>Games</span></a>
   </nav>
   <div class="sbox" id="rsearch" hidden>
     <span class="sico" data-ico="search"></span>
@@ -1034,7 +1041,6 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
         <section class="card" id="tasks" aria-label="Tasks"></section>
         <section class="card" id="chat" aria-label="Chat" hidden></section>
         <section class="card" id="notes" aria-label="Handover notes"></section>
-        <section class="card" id="games" aria-label="Games" hidden></section>
       </aside>
     </div>
     <section class="card empty" id="callsOff" hidden><h2>Wake-up calls and taxis</h2><p>They need the cloud copy. Sign in on this phone, and run supabase/calls.sql once if you have not (see SYNC.md).</p></section>
@@ -1064,6 +1070,13 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
       <button class="btn" id="btnRosterAdd" type="button" data-ico="upload"><span>Add roster</span></button>
     </div>
     <div id="rosterBody"></div>
+  </section>
+
+  <section id="games" aria-label="Games" hidden>
+    <div class="page-head"><h1>Games</h1><p class="meta gm-record" id="gamesRecord"></p><button class="btn" id="btnChallenge" type="button" data-ico="gamepad-2">Challenge a colleague</button></div>
+    <ul class="glist" id="gamesMine" aria-label="Your games"></ul>
+    <section class="lib-sec" id="libTeamBox" aria-labelledby="libTeamTitle"><h2 id="libTeamTitle">With a colleague</h2><p class="muted" id="libTeamSub"></p><div class="lib" id="libTeam"></div></section>
+    <section class="lib-sec" id="libSoloBox" aria-labelledby="libSoloTitle"><h2 id="libSoloTitle">On your own</h2><p class="muted">Everyone's best score or time goes on a team list with names. Your game waits when you close it.</p><div class="lib" id="libSolo"></div></section>
   </section>
 </main>
 <nav class="ptabs" id="ptabs" aria-label="Sections">
@@ -1177,13 +1190,7 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
   </div>
   <p class="muted sl-keys" id="soloKeys"></p>
   <p class="sr-only" id="soloLive" role="status" aria-live="polite"></p>
-  <div class="dlg-foot"><button class="btn" type="button" id="btnSoloLib" data-ico="layout-grid">Library</button><button class="btn" type="button" id="btnSoloUndo" data-ico="undo-2">Undo</button><button class="btn" type="button" id="btnSoloPause">Pause</button><button class="btn" type="button" id="btnSoloNew">New game</button><button class="btn" type="button" data-close>Close</button></div>
-</div></dialog>
-
-<dialog id="dlg-library" aria-labelledby="libTitle"><div class="dlg gdlg">
-  <div class="gtop"><h2 id="libTitle">Games library</h2><button class="icon-btn" type="button" data-close aria-label="Close the library" data-ico="x"></button></div>
-  <section class="lib-sec" id="libSoloBox" aria-labelledby="libSoloTitle"><h3 id="libSoloTitle">On your own</h3><p class="muted">Everyone's best score or time goes on a team list with names. Your game waits when you close it.</p><div class="lib" id="libSolo"></div></section>
-  <section class="lib-sec" aria-labelledby="libTeamTitle"><h3 id="libTeamTitle">With a colleague</h3><p class="muted">Pick a game, then choose who to challenge. Each move shows on both screens.</p><div class="lib" id="libTeam"></div></section>
+  <div class="dlg-foot"><button class="btn" type="button" id="btnSoloUndo" data-ico="undo-2">Undo</button><button class="btn" type="button" id="btnSoloPause">Pause</button><button class="btn" type="button" id="btnSoloNew">New game</button><button class="btn" type="button" data-close>Close</button></div>
 </div></dialog>
 
 <dialog id="dlg-paste" aria-labelledby="pasteTitle"><form id="formPaste" class="dlg" novalidate>
@@ -1767,7 +1774,7 @@ function renderGroups() {
 
 /* ----- the board: every card in a column of your choice ----- */
 // Until you press Arrange the dashboard keeps its original layout (S.board is empty). After that each card sits in a column, and the columns are saved and shared with your other PCs.
-const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['chat', 'Chat'], ['notes', 'Handover notes'], ['games', 'Games']];
+const CARDS = [['today', 'Your shift'], ['calls', 'Wake-up calls and taxis'], ['tasks', 'Tasks'], ['chat', 'Chat'], ['notes', 'Handover notes']];
 const SIDE = Object.fromEntries(CARDS.map(([id]) => [id, $('#' + id)])); // held here, because laying out the board takes them out of the page for a moment
 let arranging = false, GC = [], LEAD = null, boardN = 0, cardDrag = '';
 const homeWidth = () => $('#home').clientWidth || innerWidth - 64;
@@ -2260,7 +2267,7 @@ async function setPin(pin) { const salt = crypto.getRandomValues(new Uint8Array(
 
 /* the lock screen */
 const err = m => { $('#gateErr').textContent = m; };
-const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody')]) e.replaceChildren(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); setBadge($('#ptabs [data-pane="calls"]'), 0); $('#callsOff').hidden = true; roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; chatBlank(); };
+const blankUi = () => { $('#toasts').replaceChildren(); for (const e of [...Object.values(SIDE), $('#rosterBody'), $('#gamesMine'), $('#gamesRecord'), $('#libTeam'), $('#libSolo')]) e.replaceChildren(); renderGames(); arranging = false; GC = []; LEAD = null; layoutBoard(); tabBadge(0); setBadge($('#ptabs [data-pane="calls"]'), 0); $('#callsOff').hidden = true; roomsBlank(); document.title = 'Shift Desk'; drawBadge(); $('#logo').hidden = true; $('#brandName').textContent = 'Shift Desk'; chatBlank(); };
 function gate(mode, msg = '', cancel = false) {
   gateMode = mode; locked = true; document.body.classList.add('locked');
   $$('dialog[open]').forEach(d => d.close()); blankUi(); drawSync();
@@ -2845,7 +2852,7 @@ setInterval(dueCalls, 20000);
 // never a guest name, and it is deleted after 3 days. The database keeps the rules (whose turn it is, one piece on one empty square, each player only adds their own pick).
 // shortcut: nothing is pushed to the other PC. A window that is open asks for its one game every 2 seconds, a PC with a game in progress asks for its games every 6 seconds and every other PC every 20 seconds.
 const GKEY = 'shiftdesk.games', GSEL = 'id,kind,p1,p2,status,turn,board,m1,m2,winner,updated_at';
-const GAMES = { // cover: its picture in the library, what goes inside an <svg viewBox="0 0 160 90"> on the dark board colour
+const GAMES = { // cover: its picture on the Games tab, what goes inside an <svg viewBox="0 0 160 90"> on the dark board colour
   tictactoe: {name: 'Tic-tac-toe', blurb: 'Three in a row wins', icon: 'hash', turns: true, blank: '.'.repeat(9),
     cover: '<g fill="none" stroke-linecap="round"><path d="M68 11v68M92 11v68M46 33h68M46 57h68" stroke="#f2ecdd" stroke-opacity=".3" stroke-width="2.5"/><path d="M50 15l12 12m0-12l-12 12M74 39l12 12m0-12l-12 12M98 63l12 12m0-12l-12 12" stroke="#f2ecdd" stroke-width="4"/><g stroke="#d4b06a" stroke-width="4"><circle cx="104" cy="21" r="6.5"/><circle cx="56" cy="69" r="6.5"/></g></g>'},
   connect4: {name: 'Connect 4', blurb: 'Drop discs and make four in a line', icon: 'connect4', turns: true, blank: '.'.repeat(42),
@@ -2995,7 +3002,7 @@ function trackLast(prev, row) {
 const noGam = () => ({rows: [], here: {}, ok: false, missing: false, uid: ''});
 let GM = {...noGam(), ...(cloudOn ? lsGet(GKEY) : null), here: {}, missing: false}, purgedGames = '', OPEN = '', moving = false, gSig = '', gBoard = null;
 GM = {...noGam(), rows: (Array.isArray(GM.rows) ? GM.rows : []).map(gameRow).filter(Boolean), ok: GM.ok === true, uid: str(GM.uid)};
-// the team scores of the games on your own: one row per colleague and game (supabase/games.sql), loaded about once a minute and when one of those games or the library opens. no: the games the cloud does not know yet
+// the team scores of the games on your own: one row per colleague and game (supabase/games.sql), loaded about once a minute and when one of those games or the Games tab opens. no: the games the cloud does not know yet
 const noSc = () => ({rows: [], ok: false, no: [], uid: ''}); let SC = noSc(), scoresAt = 0, scoreBusy = false;
 const gamSave = () => lsSet(GKEY, {rows: GM.rows, ok: GM.ok, uid: GM.uid});
 const meNo = g => g.p1 === sess.uid ? 1 : 2, oppId = g => g.p1 === sess.uid ? g.p2 : g.p1, myMark = g => meNo(g) === 1 ? 'a' : 'b';
@@ -3015,7 +3022,7 @@ function endText(g, e) {
   if (e.quit) return won ? `${n} gave up. You win` : 'You gave up';
   return won ? 'You won' : `${n} won`;
 }
-function gameLine(g) { // the words for a row on the card: what it is, and where it stands
+function gameLine(g) { // the words for a game on the Games tab: what it is, and where it stands
   const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g);
   if (g.status === 'invited') return g.p2 === sess.uid ? {what: `${n} challenged you`, sub: G.name, act: true} : {what: `${G.name} with ${n}`, sub: `Waiting for ${n} to accept`};
   if (g.status === 'declined') return {what: `${G.name} with ${n}`, sub: `${n} cannot play right now`};
@@ -3044,7 +3051,7 @@ async function loadPeople() { // names, and when each colleague last had Shift D
 let gAlerted = new Set();
 function gameAlert(text, id, label = 'Play') {
   if (!locked) toast(text, {label, fn: () => openGame(id)});
-  if (alertsOn()) { ding(); popup(text, 'shiftdesk-game', '#games'); }
+  if (alertsOn()) { ding(); popup(text, 'shiftdesk-game', '', () => { location.hash = '#games'; openGame(id); }); }
 }
 function gameChanged(prev, g) { // the words for what just happened to a game, or '' when nothing needs telling
   const G = GAMES[g.kind], n = nameOf(oppId(g)), e = gameEnd(g), was = prev && gameEnd(prev);
@@ -3064,7 +3071,7 @@ function announceGames(prevRows, rows) {
 }
 async function loadGames() {
   if (PHONE) return; // games are not in the phone view, so they are neither fetched nor announced
-  const look = () => JSON.stringify([GM.rows, GM.ok, GM.missing, INB.names, Object.keys(GM.here).filter(hereNow)]), before = look(); // what the card shows: the games, the names and who is here now
+  const look = () => JSON.stringify([GM.rows, GM.ok, GM.missing, INB.names, Object.keys(GM.here).filter(hereNow)]), before = look(); // what the page shows: the games, the names and who is here now
   try {
     if (GM.uid !== sess.uid) GM = {...noGam(), uid: sess.uid};
     if (purgedGames !== sess.uid) { await rest('rpc/shiftdesk_purge_games', {method: 'POST', body: {}}); purgedGames = sess.uid; }
@@ -3079,7 +3086,7 @@ async function loadGames() {
     else for (const g of rows) gAlerted.add(g.id + gameChanged(undefined, g));
   } catch (e) {
     if (e instanceof AuthError) throw e;
-    if (/^The cloud is missing/.test(e.message)) { GM = {...noGam(), uid: sess.uid, missing: true}; } // games.sql has not been run: the card stays away
+    if (/^The cloud is missing/.test(e.message)) { GM = {...noGam(), uid: sess.uid, missing: true}; } // games.sql has not been run: only the games on your own are there
     // offline or a hiccup: what this PC last saw stays
   }
   gamSave(); if (before !== look()) { renderGames(); if (OPEN) drawGame(); }
@@ -3118,19 +3125,22 @@ async function gamesTick() {
 }
 setInterval(gamesTick, 1000);
 
-/* the card */
-const gamesBusy = () => !!$('#dlg-game').open; let gLater = 0;
+/* the Games tab: the games you have going, then a tile for every game */
+const gamesOn = cloudOn && !PHONE, gameOver = g => g.status === 'declined' || !!gameEnd(g); let gLater = 0;
+$('#tabGames').hidden = !gamesOn;
 function renderGames() {
-  const box = $('#games'), on = cloudOn && !PHONE && !locked && !!sess;
-  box.hidden = !(on && (GM.ok || (GM.missing && CAT.admin)));
-  if (box.hidden) return;
+  const box = $('#games'), tab = $('#tabGames'), on = gamesOn && !locked && !!sess, rows = on ? gamesSorted() : [], need = rows.filter(myTurn).length;
+  setBadge(tab, need); tab.title = tab.ariaLabel = need ? `Games, ${need} waiting for you` : 'Games'; // the number shows on every tab, so a challenge is not missed
+  if (!on || box.hidden) return; // the page is drawn when you open the tab
   if (box.matches(':active')) { clearTimeout(gLater); gLater = setTimeout(renderGames, 150); return; } // you are pressing a button on it, and drawing it again now would lose that click
-  if (!GM.ok) return box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games')), h('p', {class: 'muted'}, 'Games need one more step. Run supabase/games.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
-  const rows = gamesSorted(), need = rows.filter(myTurn).length, record = latestRecord();
-  box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games', need ? h('span', {class: 'tbadge', 'data-n': String(need), 'aria-hidden': 'true'}) : null, need ? h('span', {class: 'sr-only'}, ` ${need} waiting for you`) : null),
-    h('div', {class: 'gm-top'}, h('button', {class: 'btn sm', type: 'button', onclick: () => openChallenge()}, ico('gamepad-2'), 'Challenge'), h('button', {class: 'btn sm', type: 'button', onclick: openLibrary}, ico('layout-grid'), 'Library'))),
-    ...(record ? [h('p', {class: 'meta gm-record'}, ico('trophy', 14), h('span', {}, `Latest record: ${nameOf(record.user)}, ${scText(record.game, record.score)} in ${SOLO[record.game].name}`))] : []),
-    rows.length ? h('ul', {class: 'glist'}, rows.map(gameItem)) : h('p', {class: 'muted'}, 'No games yet. Challenge a colleague, or open the library to play on your own.'));
+  const at = box.contains(document.activeElement) ? document.activeElement.dataset.k : '', record = latestRecord(), solos = Object.keys(SOLO);
+  $('#gamesRecord').replaceChildren(...(record ? [ico('trophy', 14), h('span', {}, `Latest record: ${nameOf(record.user)}, ${scText(record.game, record.score)} in ${SOLO[record.game].name}`)] : []));
+  $('#gamesMine').replaceChildren(...[...rows.filter(g => !gameOver(g)), ...rows.filter(gameOver).slice(0, 4)].map(gameItem)); // of the finished ones only the latest four
+  $('#btnChallenge').hidden = GM.missing; $('#libTeamBox').hidden = GM.missing && !CAT.admin;
+  $('#libTeamSub').textContent = GM.missing ? 'These games need one more step. Run supabase/games.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.' : 'Pick a game, then choose who to challenge. Each move shows on both screens.';
+  $('#libTeam').replaceChildren(...(GM.missing ? [] : Object.entries(GAMES).map(([k, G]) => libTile(k, G, openChallenge))));
+  $('#libSoloBox').hidden = !solos.length; $('#libSolo').replaceChildren(...solos.map(soloTile));
+  if (at) $(`#games [data-k="${at}"]`)?.focus();
 }
 function gameItem(g) {
   const G = GAMES[g.kind], n = nameOf(oppId(g)), L = gameLine(g), mineInvite = g.status === 'invited' && g.p2 === sess.uid, mineSent = g.status === 'invited' && !mineInvite;
@@ -3141,7 +3151,7 @@ function gameItem(g) {
     : L.over ? [btn('Rematch', () => rematch(g), 'btn sm', `Rematch ${G.name} with ${n}`), h('button', {class: 'icon-btn', type: 'button', 'aria-label': `Remove the finished game with ${n}`, title: 'Remove', onclick: () => removeGame(g)}, ico('x'))]
     : [btn(L.act ? 'Play' : 'Open', () => openGame(g.id), L.act ? 'btn sm primary' : 'btn sm', `${L.act ? 'Play' : 'Open'} ${G.name} with ${n}`)];
   return h('li', {class: 'gm' + (L.act ? ' act' : '')}, h('span', {class: 'gm-ico'}, ico(G.icon, 20)),
-    h('div', {}, h('button', {class: 'gm-what', type: 'button', onclick: () => openGame(g.id)}, L.what), h('div', {class: 'meta'}, L.sub, hereNow(oppId(g)) && !L.over ? h('span', {class: 'here'}, 'here now') : null)),
+    h('div', {}, h('button', {class: 'gm-what', type: 'button', 'data-k': g.id, onclick: () => openGame(g.id)}, L.what), h('div', {class: 'meta'}, L.sub, hereNow(oppId(g)) && !L.over ? h('span', {class: 'here'}, 'here now') : null)),
     h('div', {class: 'gm-btns'}, acts));
 }
 const gamesFail = x => { if (x instanceof AuthError) { $$('dialog[open]').forEach(d => d.close()); gate('signin', 'Please sign in again to keep going. Your changes on this PC are safe.'); } else toast(x instanceof TypeError ? 'Cannot reach the cloud. Try again in a moment' : x.message); };
@@ -3192,7 +3202,7 @@ function fillChallenge() {
   if (!$('#chGames').children.length) $('#chGames').replaceChildren(...Object.entries(GAMES).map(([k, G]) => h('label', {class: 'gopt'}, h('input', {type: 'radio', name: 'chGame', value: k, checked: k === chGame, onchange: () => { chGame = k; }}),
     h('span', {class: 'gopt-ico'}, ico(G.icon, 22)), h('span', {}, h('span', {class: 'gopt-name'}, G.name), h('span', {class: 'gopt-blurb'}, G.blurb)))));
 }
-function openChallenge(kind = '') { // kind: the game you picked in the library
+function openChallenge(kind = '') { // kind: the game you picked on the Games tab
   chWho = ''; chGame = kind; fillChallenge.sig = ''; $('#chGames').replaceChildren(); $('#chErr').textContent = ''; fillChallenge(); $('#dlg-challenge').showModal();
   const first = $('#chWho input') || $('#btnChGo'); first.focus();
   loadPeople().then(() => { if ($('#dlg-challenge').open) fillChallenge(); }).catch(() => {});
@@ -3215,7 +3225,9 @@ function openGame(id) {
   OPEN = id; gSig = ''; gBoard = null; $('#gameErr').textContent = ''; drawGame(true); if (!$('#dlg-game').open) $('#dlg-game').showModal();
   gLast = 0; gamesTick();
 }
-$('#dlg-game').addEventListener('close', () => { OPEN = ''; gBoard = null; gSig = ''; gLast = 0; renderGames(); }); // gLast = 0: the list of games is read again at the next tick
+const backTo = k => { const at = document.activeElement; if (at === document.body || !at?.getClientRects().length) $(`#games [data-k="${k}"]`)?.focus(); }; // to the tile or the game a window was opened from, when the page was drawn again behind that window
+$('#dlg-challenge').addEventListener('close', () => backTo(chGame));
+$('#dlg-game').addEventListener('close', () => { const id = OPEN; OPEN = ''; gBoard = null; gSig = ''; gLast = 0; renderGames(); backTo(id); }); // gLast = 0: the list of games is read again at the next tick
 const markSvg = m => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 56 56'); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = m === 'a' ? '<path class="mk a" d="M13 13 43 43M43 13 13 43"/>' : '<circle class="mk b" cx="28" cy="28" r="16"/>'; return s; };
 const legendMark = (g, m) => g.kind === 'rps' || g.kind === 'battleship' ? null : h('span', {class: 'gp-mark'}, g.kind === 'tictactoe' ? markSvg(m) : h('span', {class: 'hole'}, h('span', {class: `disc ${m}`})));
@@ -3449,11 +3461,11 @@ async function sendMove(g, patch, guard) {
 }
 
 /* ----- games on your own ----- */
-// Tetris, Snake, 2048 and Brick breaker, in a window on this PC. Their rules and drawing are in solo-games.js; here is the window around them, the scores and the library.
+// Tetris, Snake, 2048, Brick breaker, Minesweeper, Solitaire and Memory, in a window on this PC. Their rules and drawing are in solo-games.js; here is the window around them, the scores and their tiles.
 // A game never touches the cloud while you play. Your best in each one is kept on this PC for your login, and also saved as one small row per person and game
 // (supabase/games.sql: a name, a score, the lines and the level) so everyone can see who holds the record. Nothing else is shared, and guest names never come near it.
 // The list is friendly, not tamper-proof: each PC reports its own best.
-const SOLO = window.SHIFTDESK_SOLO || {}; // empty when solo-games.js did not load: the library then has only the games with a colleague
+const SOLO = window.SHIFTDESK_SOLO || {}; // empty when solo-games.js did not load: the Games tab then has only the games with a colleague
 
 // the team score list, and your best
 const SCSEL = 'user_id,game,score,updated_at';
@@ -3493,7 +3505,7 @@ async function soloSubmit(game) { // your best goes up to the list when it beats
     await scFetch(); // the row was there already, or the answer was empty: read the list again and try once more
   }
 }
-function scShow() { renderGames(); if ($('#dlg-solo').open) soloAfter(); if ($('#dlg-library').open) renderLibrary(); }
+function scShow() { renderGames(); if ($('#dlg-solo').open) soloAfter(); }
 async function loadScores() {
   if (PHONE || !cloudOn || !sess || scoreBusy) return; scoreBusy = true; scoresAt = Date.now();
   const look = () => JSON.stringify([SC, INB.names]), before = look();
@@ -3595,11 +3607,10 @@ function openSolo(k) {
   soloFit(); soloAfter(); $('#dlg-solo').showModal(); (solo.state === 'playing' ? $('#soloStage') : $('#btnSoloGo')).focus(); soloRun();
   if (Date.now() - scoresAt > 5000) loadScores().catch(() => {});
 }
-$('#dlg-solo').addEventListener('close', () => { soloPause(); soloKeepBest(); });
+$('#dlg-solo').addEventListener('close', () => { soloPause(); soloKeepBest(); renderGames(); backTo(soloAt); }); // its tile now says Paused
 addEventListener('blur', () => { if ($('#dlg-solo').open) soloPause(); }); // you look away, it waits
 document.addEventListener('visibilitychange', () => { if (document.hidden && $('#dlg-solo').open) soloPause(); });
 addEventListener('resize', () => { if ($('#dlg-solo').open) { soloFit(); soloAfter(); } });
-$('#btnSoloLib').addEventListener('click', () => { soloPause(); $('#dlg-solo').close(); openLibrary(); });
 $('#btnSoloPause').addEventListener('click', () => { if (solo.state === 'paused') return soloGo(); soloPause(); $('#soloStage').focus(); });
 $('#btnSoloUndo').addEventListener('click', () => { SOLO[soloAt].undo(solo); $('#soloStage').focus(); soloPlayed(); });
 $('#btnSoloNew').addEventListener('click', async () => {
@@ -3628,25 +3639,14 @@ $('#soloStage').addEventListener('pointerdown', e => { if (SOLO[soloAt].alt && (
 $('#soloStage').addEventListener('contextmenu', e => { if (SOLO[soloAt].alt) e.preventDefault(); }); // the right button belongs to a game that uses it
 for (const what of ['move', 'up']) addEventListener('pointer' + what, e => soloPoint(what, e)); // anywhere in the window, so a drag may end outside the board
 
-// the library: a tile for every game
+// a tile for every game, on the Games tab
 const cover = inside => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 160 90'); s.innerHTML = inside; return h('span', {class: 'lib-cover', 'aria-hidden': 'true'}, s); };
-const libTile = (k, G, fn, ...more) => h('button', {class: 'lib-tile', type: 'button', 'data-k': k, onclick: () => { $('#dlg-library').close(); fn(k); }}, cover(G.cover), h('span', {class: 'lib-name'}, G.name), h('span', {class: 'lib-blurb'}, G.blurb), more);
+const libTile = (k, G, fn, ...more) => h('button', {class: 'lib-tile', type: 'button', 'data-k': k, onclick: () => fn(k)}, cover(G.cover), h('span', {class: 'lib-name'}, G.name), h('span', {class: 'lib-blurb'}, G.blurb), more);
 function soloTile(k) { // a game on your own also says who holds the record, your best, and whether one is waiting for you
   const top = scOf(k)[0], best = soloBest(k), mine = top?.user === sess.uid, going = ['playing', 'paused'].includes(soloAll[k]?.state) && soloAll[k].uid === sess.uid;
   const line = (who, score, cup) => h('span', {class: 'lib-row' + (cup ? ' top' : '')}, cup && ico('trophy', 14), h('span', {class: 'lib-who'}, who), h('span', {}, score));
   return libTile(k, SOLO[k], openSolo, h('span', {class: 'lib-score'}, top && line(mine ? 'You' : nameOf(top.user), scText(k, top.score), true), !mine && (top || best ? line('Your best', best ? scText(k, best) : 'none') : line('No score yet', ''))),
     going && h('span', {class: 'lib-flag'}, 'Paused'));
-}
-function renderLibrary() {
-  const at = document.activeElement?.dataset?.k, solos = Object.keys(SOLO);
-  $('#libSolo').replaceChildren(...solos.map(soloTile)); $('#libSoloBox').hidden = !solos.length;
-  $('#libTeam').replaceChildren(...Object.entries(GAMES).map(([k, G]) => libTile(k, G, openChallenge)));
-  if (at) $(`#dlg-library [data-k="${at}"]`)?.focus();
-}
-function openLibrary() {
-  if (!sess) return; renderLibrary(); $('#dlg-library').showModal();
-  ($(`#dlg-library [data-k="${soloAt}"]`) || $('.lib-tile')).focus(); // the game you played last, or the first one
-  if (Date.now() - scoresAt > 5000) loadScores().catch(() => {});
 }
 
 /* ----- tasks shared with a colleague ----- */
@@ -4326,7 +4326,7 @@ if (RD) { $('#tabRooms').hidden = false; $('#rsearch').hidden = false; }
 /* ----- tools: the pages in tools/ open inside Shift Desk, one tab each. They are not part of the synced data ----- */
 const TOOLS = [['Welcome cards', 'welcome-cards', 'id-card'], ['Skip the clean', 'skip-the-clean-checker', 'clipboard-check'], ['Group envelopes', 'group-envelopes', 'mail']];
 const toolFrames = new Map();
-for (const [name, file, icon] of TOOLS) $('.tabs').append(h('a', {class: 'tab', href: '#' + file, 'data-tab': file}, ico(icon), h('span', {}, name)));
+for (const [name, file, icon] of TOOLS) $('#tabGames').before(h('a', {class: 'tab', href: '#' + file, 'data-tab': file}, ico(icon), h('span', {}, name))); // Games stays the last tab
 $$('.tab').forEach(a => { a.title = a.getAttribute('aria-label') || a.textContent.trim(); a.setAttribute('aria-label', a.title); }); // the name stays available when only the icon shows
 function showTool(file) { // a tool loads when its tab is first opened and then stays, so what you typed is still there when you come back
   if (!toolFrames.has(file)) {
@@ -4361,7 +4361,7 @@ $('#groups').addEventListener('drop', e => { if (!cardDrag) return; e.preventDef
 $('#groups').addEventListener('dragend', endCardDrag);
 addEventListener('resize', debounce(() => { if (!locked && !$('#home').hidden && boardStale()) layoutBoard(); }, 150));
 $('#btnSettings').onclick = openSettings;
-$('#btnRosterAdd').onclick = openRosterDlg;
+$('#btnRosterAdd').onclick = openRosterDlg; $('#btnChallenge').onclick = () => openChallenge();
 $('#btnPrompt').onclick = async () => toast(await copy(PROMPT()) ? 'Prompt copied' : 'Could not copy the prompt');
 $('#nudgeBtn').onclick = () => $('#btnExport').click();
 const nearest = (g, e) => { let best = null, bd = Infinity, after = false;
@@ -4387,14 +4387,15 @@ function route() {
     return;
   }
   const tool = TOOLS.find(x => location.hash === '#' + x[1])?.[1];
-  const t = tool || (location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : 'home');
+  const t = tool || (location.hash === '#roster' ? 'roster' : location.hash === '#rooms' && RD ? 'rooms' : location.hash === '#games' && gamesOn ? 'games' : 'home');
   scrollTo(0, 0); closePop();
   $('main').hidden = !!tool; $('#tools').hidden = !tool; if (tool) showTool(tool);
-  $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster'; $('#rooms').hidden = t !== 'rooms';
+  $('#home').hidden = t !== 'home'; $('#roster').hidden = t !== 'roster'; $('#rooms').hidden = t !== 'rooms'; $('#games').hidden = t !== 'games';
   if (t === 'home' && boardStale()) layoutBoard();
   $$('.tab').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'roster') renderRoster();
   if (t === 'rooms') { renderRooms(); if (rShow) showSel(); rShow = false; }
+  if (t === 'games') { renderGames(); gLast = 0; gamesTick(); if (Date.now() - scoresAt > 5000) loadScores().catch(() => {}); } // what you see is read again as you open it
 }
 function renderHead() {
   const me = myRow(), now = new Date(), sub = $('#dateSub');
