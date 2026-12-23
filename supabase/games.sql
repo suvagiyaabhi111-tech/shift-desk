@@ -1,4 +1,4 @@
--- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, rock paper scissors, five in a row, dots and boxes), and the team high scores of the games on your own (Tetris, Snake, 2048, Brick breaker).
+-- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship, rock paper scissors), and the team high scores of the games on your own (Tetris, Snake, 2048, Brick breaker).
 -- Run schema.sql and messages.sql first (the colleague names come from messages.sql). Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 -- Until you run it, the Games card does not appear and nothing else changes.
 -- If you ran an older copy before, run this one again: the newer games and their team high scores only work after that.
@@ -10,8 +10,10 @@ alter table public.shiftdesk_people add column if not exists seen_at timestamptz
 --   p1 sent the challenge and plays first, p2 was challenged.
 --   board is shared by games where you take turns: 'a' is a piece of p1, 'b' a piece of p2, '.' is empty (tic-tac-toe 9 squares, Connect 4 42 squares, five in a row 81 squares).
 --   Dots and boxes has 56: the first 40 are the lines (20 across, then 20 down) and the last 16 are the boxes. A box takes the mark of the person who drew its last line.
---   turn says whose move it is. It is empty when both play at once (rock paper scissors) and when the game is over.
---   m1 and m2 are the picks each player made themselves in a game where both play at once. Each player can only add to their own.
+--   Checkers has 67: the 64 squares row by row ('a' and 'b' are men, 'A' and 'B' kings, p1 plays up the board), then the letter of the player whose turn it is, then two digits: the moves in a row without a jump or a man moving.
+--   Reversi has 64 squares. Battleship has 128: the 64 squares of p1's sea (where p2 shoots), then the 64 of p2's sea. 'o' is a miss and 'x' a hit.
+--   turn says whose move it is. It is empty when both play at once (rock paper scissors, and placing the ships in battleship) and when the game is over.
+--   m1 and m2 belong to one player each, and only that player can write there: the picks in rock paper scissors, the last move in checkers (the squares it went through), the hidden ships in battleship.
 create table if not exists public.shiftdesk_games (
   id         uuid primary key default gen_random_uuid(),
   kind       text not null,
@@ -27,12 +29,13 @@ create table if not exists public.shiftdesk_games (
   updated_at timestamptz not null default now()
 );
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_kind_check;
-alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps', 'five', 'dots'));
+alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps', 'five', 'dots', 'checkers', 'reversi', 'battleship'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_status_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_status_check check (status in ('invited', 'playing', 'done', 'declined'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_board_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_board_check check (
-  board ~ '^[.ab]*$' and ((kind = 'tictactoe' and char_length(board) = 9) or (kind = 'connect4' and char_length(board) = 42) or (kind = 'five' and char_length(board) = 81) or (kind = 'dots' and char_length(board) = 56) or (kind = 'rps' and board = '')));
+  (kind = 'tictactoe' and board ~ '^[.ab]{9}$') or (kind = 'connect4' and board ~ '^[.ab]{42}$') or (kind = 'five' and board ~ '^[.ab]{81}$') or (kind = 'dots' and board ~ '^[.ab]{56}$')
+  or (kind = 'checkers' and board ~ '^[.abAB]{64}[ab][0-9]{2}$') or (kind = 'reversi' and board ~ '^[.ab]{64}$') or (kind = 'battleship' and board ~ '^[.ox]{128}$') or (kind = 'rps' and board = ''));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_moves_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_moves_check check (m1 ~ '^[a-z0-9]{0,20}$' and m2 ~ '^[a-z0-9]{0,20}$');
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_players_check;
@@ -52,19 +55,111 @@ $$;
 revoke all on function public.shiftdesk_dots_closed(text, int) from public, anon;
 grant execute on function public.shiftdesk_dots_closed(text, int) to authenticated;
 
+-- Checkers: the squares (0 to 63) the piece on square k can go to, one step away or over a piece of the other side. Men only go forward, kings both ways.
+create or replace function public.shiftdesk_checkers_to(b text, k int, jump boolean) returns int[]
+language sql immutable set search_path = '' as $$
+  select coalesce(array_agg(t.y * 8 + t.x), '{}')
+  from (values (-1, -1), (-1, 1), (1, -1), (1, 1)) d (dr, dc),
+       lateral (select substr(b, k + 1, 1) as p, k / 8 + d.dr * (case when jump then 2 else 1 end) as y, k % 8 + d.dc * (case when jump then 2 else 1 end) as x) t
+  where lower(t.p) in ('a', 'b') and not (t.p = 'a' and d.dr > 0) and not (t.p = 'b' and d.dr < 0)
+    and t.y between 0 and 7 and t.x between 0 and 7 and substr(b, t.y * 8 + t.x + 1, 1) = '.'
+    and (not jump or lower(substr(b, (k / 8 + d.dr) * 8 + k % 8 + d.dc + 1, 1)) = (case lower(t.p) when 'a' then 'b' else 'a' end))
+$$;
+-- Checkers: what the player whose turn it is can do. 2: has to jump, 1: can take a step, 0: cannot move, which loses the game.
+create or replace function public.shiftdesk_checkers_can(b text) returns int
+language sql immutable set search_path = '' as $$
+  select coalesce(max(case when cardinality(public.shiftdesk_checkers_to(b, k, true)) > 0 then 2 when cardinality(public.shiftdesk_checkers_to(b, k, false)) > 0 then 1 else 0 end), 0)
+  from generate_series(0, 63) k where lower(substr(b, k + 1, 1)) = substr(b, 65, 1)
+$$;
+-- Checkers: the board after a move, or null when the move is not allowed. A move is the squares it goes through, two digits each (row and column, 0 to 7).
+create or replace function public.shiftdesk_checkers_play(b text, path text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare
+  jump boolean := public.shiftdesk_checkers_can(b) = 2; -- who can jump has to jump
+  side text := substr(b, 65, 1); quiet int := substr(b, 66)::int; p text; k int; t int; crowned boolean := false;
+begin
+  if path !~ '^([0-7][0-7]){2,10}$' or (char_length(path) > 4 and not jump) then return null; end if;
+  k := substr(path, 1, 1)::int * 8 + substr(path, 2, 1)::int; p := substr(b, k + 1, 1);
+  if lower(p) <> side then return null; end if;
+  for i in 1 .. char_length(path) / 2 - 1 loop
+    t := substr(path, 2 * i + 1, 1)::int * 8 + substr(path, 2 * i + 2, 1)::int;
+    if crowned or t <> all (public.shiftdesk_checkers_to(b, k, jump)) then return null; end if;
+    crowned := (p = 'a' and t < 8) or (p = 'b' and t > 55); -- a man that reaches the far side becomes a king, and that ends the move
+    b := overlay(b placing '.' from k + 1 for 1);
+    if jump then b := overlay(b placing '.' from (k + t) / 2 + 1 for 1); end if;
+    b := overlay(b placing (case when crowned then upper(p) else p end) from t + 1 for 1);
+    k := t;
+  end loop;
+  if jump and not crowned and cardinality(public.shiftdesk_checkers_to(b, k, true)) > 0 then return null; end if; -- the same piece goes on for as long as it can jump
+  return left(b, 64) || (case side when 'a' then 'b' else 'a' end) || lpad((case when jump or p in ('a', 'b') then 0 else quiet + 1 end)::text, 2, '0');
+end $$;
+
+-- Reversi: the board once mark is put on square k (0 to 63, row by row), or null when that turns nothing over.
+create or replace function public.shiftdesk_reversi_play(b text, k int, mark text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare theirs text := case mark when 'a' then 'b' else 'a' end; res text := b; y int; x int; n int;
+begin
+  if substr(b, k + 1, 1) <> '.' then return null; end if;
+  for dr in -1 .. 1 loop
+    for dc in -1 .. 1 loop
+      y := k / 8 + dr; x := k % 8 + dc; n := 0;
+      while y between 0 and 7 and x between 0 and 7 and substr(b, y * 8 + x + 1, 1) = theirs loop y := y + dr; x := x + dc; n := n + 1; end loop;
+      if n > 0 and y between 0 and 7 and x between 0 and 7 and substr(b, y * 8 + x + 1, 1) = mark then
+        for j in 1 .. n loop res := overlay(res placing mark from (k / 8 + dr * j) * 8 + k % 8 + dc * j + 1 for 1); end loop;
+      end if;
+    end loop;
+  end loop;
+  if res = b then return null; end if;
+  return overlay(res placing mark from k + 1 for 1);
+end $$;
+-- Reversi: is there any square where mark can play?
+create or replace function public.shiftdesk_reversi_can(b text, mark text) returns boolean
+language sql immutable set search_path = '' as $$
+  select exists (select 1 from generate_series(0, 63) k where public.shiftdesk_reversi_play(b, k, mark) is not null)
+$$;
+
+-- Battleship: the 12 squares (0 to 63) a fleet lies on, or null when it is not a proper fleet. A fleet is four ships, of 4, 3, 3 and 2 squares, three characters each:
+-- the row and the column of its first square, then h (it lies across) or v (it points down). Ships stay in the sea and do not lie over each other.
+create or replace function public.shiftdesk_fleet(f text) returns int[]
+language plpgsql immutable set search_path = '' as $$
+declare sizes int[] := '{4,3,3,2}'; res int[] := '{}'; r int; c int; down boolean; k int;
+begin
+  if f !~ '^([0-7][0-7][hv]){4}$' then return null; end if;
+  for n in 1 .. 4 loop
+    r := substr(f, 3 * n - 2, 1)::int; c := substr(f, 3 * n - 1, 1)::int; down := substr(f, 3 * n, 1) = 'v';
+    if (case when down then r else c end) + sizes[n] > 8 then return null; end if;
+    for j in 0 .. sizes[n] - 1 loop
+      k := case when down then (r + j) * 8 + c else r * 8 + c + j end;
+      if k = any (res) then return null; end if;
+      res := res || k;
+    end loop;
+  end loop;
+  return res;
+end $$;
+revoke all on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text) from public, anon;
+grant execute on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text) to authenticated;
+
 -- The rules the database keeps, so a game cannot be bent from the browser by accident or on purpose:
 -- only the two players can see or change a game, the players and the kind of game never change, and a challenge starts on an empty board.
 -- Only the challenged person can accept or turn it down. In a game where you take turns, only the person whose turn it is can move,
 -- a move puts one piece of their own on one empty square and passes the turn. In dots and boxes a line that closes a box also claims it, and then you go again.
+-- In checkers, reversi and battleship the database works out for itself what a move does to the board, who goes next and whether the game is over, and accepts nothing else.
 -- Nobody can touch a game that is over (except to remove it).
 create or replace function public.shiftdesk_games_guard() returns trigger
 language plpgsql set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
   other uuid; mark text; changed int := 0; i int; edges int; closed int := 0; wasclosed boolean; isclosed boolean; wantbox text; boxes text; wa int; wb int; fullboard boolean;
+  mine text; had text; want text; spot int; sea int; again boolean := false; over boolean := false; champion uuid;
 begin
   if tg_op = 'INSERT' then
     if new.board !~ '^[.]*$' then raise exception 'A new game starts with an empty board'; end if;
+    -- these games do not start empty, so the database lays out the start itself
+    new.board := case new.kind
+      when 'checkers' then '.b.b.b.bb.b.b.b..b.b.b.b' || repeat('.', 16) || 'a.a.a.a..a.a.a.aa.a.a.a.' || 'a00'
+      when 'reversi' then repeat('.', 27) || 'ba' || repeat('.', 6) || 'ab' || repeat('.', 27)
+      when 'battleship' then repeat('.', 128)
+      else new.board end;
     new.status := 'invited'; new.turn := null; new.m1 := ''; new.m2 := ''; new.winner := null;
     new.created_at := now(); new.updated_at := now();
     return new;
@@ -83,10 +178,48 @@ begin
     if new.board <> old.board or new.m1 <> old.m1 or new.m2 <> old.m2 or new.winner is not null then raise exception 'Nothing can be played before the challenge is accepted'; end if;
     if new.status = 'playing' and new.turn is not null and new.turn <> old.p1 then raise exception 'The person who sent the challenge goes first'; end if;
     if new.status = 'declined' and new.turn is not null then raise exception 'That change is not allowed'; end if;
+    if new.kind = 'battleship' then new.turn := null; end if; -- both place their ships first
   else -- playing
     if new.status not in ('playing', 'done') then raise exception 'That change is not allowed'; end if;
-    if new.board <> old.board then
-      if old.turn is distinct from me then raise exception 'It is not your turn'; end if;
+    mine := case when me = old.p1 then new.m1 else new.m2 end; had := case when me = old.p1 then old.m1 else old.m2 end;
+    if new.board <> old.board and old.turn is distinct from me then raise exception 'It is not your turn'; end if;
+    if new.board <> old.board and old.kind in ('checkers', 'reversi', 'battleship') then
+      if old.kind = 'checkers' then
+        want := public.shiftdesk_checkers_play(old.board, mine);
+      elsif old.kind = 'reversi' then
+        for i in 0 .. 63 loop
+          if substr(old.board, i + 1, 1) = '.' and substr(new.board, i + 1, 1) <> '.' then changed := changed + 1; spot := i; end if;
+        end loop;
+        if changed = 1 then want := public.shiftdesk_reversi_play(old.board, spot, mark); end if;
+      else
+        sea := case when me = old.p1 then 64 else 0 end; -- you shoot at the other player's half
+        for i in 0 .. 127 loop
+          if substr(old.board, i + 1, 1) <> substr(new.board, i + 1, 1) then changed := changed + 1; spot := i; end if;
+        end loop;
+        if changed = 1 and spot between sea and sea + 63 and substr(old.board, spot + 1, 1) = '.' then
+          again := spot - sea = any (public.shiftdesk_fleet(case when me = old.p1 then old.m2 else old.m1 end)); -- a hit, so you shoot again
+          want := overlay(old.board placing (case when again then 'x' else 'o' end) from spot + 1 for 1);
+        end if;
+      end if;
+      if want is null or new.board <> want then raise exception 'That move is not allowed'; end if;
+      if old.kind = 'checkers' then
+        if public.shiftdesk_checkers_can(want) = 0 then over := true; champion := me; -- the other player has no piece left that can move
+        elsif substr(want, 66)::int >= 50 then over := true; end if;                  -- fifty quiet moves in a row: a draw
+      elsif old.kind = 'reversi' then
+        again := not public.shiftdesk_reversi_can(want, case mark when 'a' then 'b' else 'a' end); -- the other player has no move, so you go again
+        if again and not public.shiftdesk_reversi_can(want, mark) then
+          over := true; wa := char_length(replace(replace(want, '.', ''), 'b', '')); wb := char_length(replace(replace(want, '.', ''), 'a', ''));
+          champion := case when wa > wb then old.p1 when wb > wa then old.p2 else null end;
+        end if;
+      elsif char_length(replace(substr(want, sea + 1, 64), 'x', '')) = 52 then over := true; champion := me; -- all 12 squares of the fleet are hit
+      end if;
+      if over then
+        if new.status <> 'done' or new.turn is not null or new.winner is distinct from champion then raise exception 'That move ends the game'; end if;
+      elsif new.status = 'done' then raise exception 'That move cannot end the game that way';
+      elsif again and new.turn is distinct from me then raise exception 'After that move you go again';
+      elsif not again and new.turn is distinct from other then raise exception 'After your move it is the other player''s turn';
+      end if;
+    elsif new.board <> old.board then
       if char_length(new.board) <> char_length(old.board) then raise exception 'That move is not allowed'; end if;
       edges := case when old.kind = 'dots' then 40 else char_length(old.board) end; -- the squares a move is made on (in dots and boxes the boxes after them follow from the lines)
       for i in 1 .. char_length(old.board) loop
@@ -120,16 +253,21 @@ begin
     elsif new.turn is distinct from old.turn and not (new.status = 'done' and new.turn is null) then
       raise exception 'Only a move can pass the turn';
     end if;
-    if new.m1 <> old.m1 then
-      if me <> old.p1 or not starts_with(new.m1, old.m1) or char_length(new.m1) <> char_length(old.m1) + 1 then raise exception 'You can only add your own pick'; end if;
+    if (new.m1 <> old.m1 and me <> old.p1) or (new.m2 <> old.m2 and me <> old.p2) then raise exception 'You can only add your own pick'; end if;
+    if mine <> had then
+      if old.kind = 'checkers' then
+        if new.board = old.board then raise exception 'That change is not allowed'; end if; -- the squares of your last move, checked with the move above
+      elsif old.kind = 'battleship' then
+        if had <> '' or public.shiftdesk_fleet(mine) is null then raise exception 'Those ships cannot lie there'; end if;
+      elsif not starts_with(mine, had) or char_length(mine) <> char_length(had) + 1 then raise exception 'You can only add your own pick';
+      end if;
     end if;
-    if new.m2 <> old.m2 then
-      if me <> old.p2 or not starts_with(new.m2, old.m2) or char_length(new.m2) <> char_length(old.m2) + 1 then raise exception 'You can only add your own pick'; end if;
-    end if;
+    -- when both fleets are in place, the person who sent the challenge shoots first
+    if old.kind = 'battleship' and old.turn is null and new.status = 'playing' then new.turn := case when new.m1 <> '' and new.m2 <> '' then old.p1 end; end if;
     if new.status = 'done' then
       if new.winner is not null and new.winner not in (old.p1, old.p2) then raise exception 'The winner must be one of the players'; end if;
-      -- stopping a game where you take turns without a move is giving up: the other player wins
-      if new.board = old.board and old.turn is not null and new.winner is distinct from other then raise exception 'Giving up hands the game to the other player'; end if;
+      -- stopping a game without a move is giving up: the other player wins (rock paper scissors has no last mover, so there either screen can close a game that is over)
+      if new.board = old.board and old.kind <> 'rps' and new.winner is distinct from other then raise exception 'Giving up hands the game to the other player'; end if;
     elsif new.winner is distinct from old.winner then raise exception 'There is no winner yet';
     end if;
   end if;
