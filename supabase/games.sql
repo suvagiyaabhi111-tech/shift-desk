@@ -1,4 +1,4 @@
--- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship, rock paper scissors), and the team high scores of the games on your own (Tetris, Snake, 2048, Brick breaker).
+-- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship, rock paper scissors), and the team high scores and best times of the games on your own (Tetris, Snake, 2048, Brick breaker, Minesweeper, Solitaire, Memory).
 -- Run schema.sql and messages.sql first (the colleague names come from messages.sql). Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 -- Until you run it, the Games card does not appear and nothing else changes.
 -- If you ran an older copy before, run this one again: the newer games and their team high scores only work after that.
@@ -302,9 +302,9 @@ $$;
 revoke all on function public.shiftdesk_purge_games() from public, anon;
 grant execute on function public.shiftdesk_purge_games() to authenticated;
 
--- Team high scores: one row per person per game holding their best. The games themselves (Tetris, Snake, 2048, Brick breaker) run in the browser and never need the cloud; this only lets everyone see who holds the record.
--- Everyone who has signed in can read the list (the names come from the colleague list), each person can only write their own row, and a best score only goes up.
--- It holds three numbers (score, lines, level) and nothing else. Lines counts what that game counts: lines in Tetris, bells in Snake, moves in 2048 (where the level is the best tile, 11 for 2048) and bricks in Brick breaker. Not tamper-proof: each PC reports its own best, so it is a friendly list between colleagues.
+-- Team high scores: one row per person per game holding their best. The games themselves (Tetris, Snake, 2048, Brick breaker, Minesweeper, Solitaire, Memory) run in the browser and never need the cloud; this only lets everyone see who holds the record.
+-- Everyone who has signed in can read the list (the names come from the colleague list), each person can only write their own row, and a best score only goes up. In Minesweeper and Memory the score is a time in seconds, so there the best only goes down.
+-- It holds three numbers (score, lines, level) and nothing else. Lines counts what that game counts: lines in Tetris, bells in Snake, moves in 2048 (where the level is the best tile, 11 for 2048), bricks in Brick breaker, moves in Minesweeper, cards brought home in Solitaire and turns in Memory. Not tamper-proof: each PC reports its own best, so it is a friendly list between colleagues.
 create table if not exists public.shiftdesk_scores (
   user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
   game       text not null,
@@ -315,7 +315,8 @@ create table if not exists public.shiftdesk_scores (
   primary key (user_id, game)
 );
 alter table public.shiftdesk_scores drop constraint if exists shiftdesk_scores_check;
-alter table public.shiftdesk_scores add constraint shiftdesk_scores_check check (game in ('tetris', 'snake', 'g2048', 'bricks') and score between 0 and 9999999 and lines between 0 and 99999 and level between 1 and 99);
+alter table public.shiftdesk_scores add constraint shiftdesk_scores_check check (game in ('tetris', 'snake', 'g2048', 'bricks', 'minesweeper', 'solitaire', 'memory') and score between 0 and 9999999 and lines between 0 and 99999 and level between 1 and 99
+  and (score > 0 or game not in ('minesweeper', 'memory')));
 alter table public.shiftdesk_scores enable row level security;
 
 create or replace function public.shiftdesk_scores_guard() returns trigger
@@ -323,7 +324,9 @@ language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' then
     if new.user_id <> old.user_id or new.game <> old.game then raise exception 'The person and the game cannot be changed'; end if;
-    if new.score < old.score then raise exception 'A best score only goes up'; end if;
+    if new.game in ('minesweeper', 'memory') then
+      if new.score > old.score then raise exception 'A best time only goes down'; end if;
+    elsif new.score < old.score then raise exception 'A best score only goes up'; end if;
   end if;
   new.updated_at := now();
   return new;
