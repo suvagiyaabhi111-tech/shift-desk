@@ -17,6 +17,10 @@
 //   point(t, what, x, y)  the mouse or a finger on the board: 'move', 'down' or 'up', measured in squares
 //   still(t)              true when nothing is moving, so the picture can rest
 //   side                  more boxes beside the board: [[label, height, draw(g, t, width, height)], ...]
+//   low                   true when the shortest time is the best: score is then the time in seconds (t.ms has it in ms), set only when the game is solved (t.won)
+//   alt                   true when the game uses the right mouse button: point(t, 'alt', x, y)
+//   undo(t), canUndo(t)   one step back, and whether there is one
+// point may answer true for a 'move' that changes the picture, and set t.hot when a click there does something. t.calm is true for someone who wants less motion.
 // Every game has state ('ready', 'playing', 'paused', 'over'), score, lines and level (both go into the score list beside the score), note (words for a screen reader) and why (how it ended).
 window.SHIFTDESK_SOLO = (() => {
 'use strict';
@@ -318,5 +322,313 @@ const bricks = (() => {
   };
 })();
 
-return {tetris, snake, g2048, bricks};
+/* ---------- the quiet games: Minesweeper, Solitaire and Memory ---------- */
+const WAY = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]}, WASD = {a: 'ArrowLeft', d: 'ArrowRight', w: 'ArrowUp', s: 'ArrowDown'};
+const secs = t => Math.max(1, Math.floor(t.ms / 1000)); // a time counts in whole seconds
+const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const mix = list => { for (let i = list.length - 1; i > 0; i--) { const j = any(i + 1); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+const pens = {}, pen = d => pens[d] ||= new Path2D(d);
+function stamp(g, d, x, y, size, color, solid) { // a small picture (a Lucide icon, 24 by 24), its middle at x, y
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24); g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = color;
+  if (solid) g.fill(pen(d)); g.stroke(pen(d)); g.restore();
+}
+const ring = (g, x, y, w, h, r, color, line) => { g.strokeStyle = color; g.lineWidth = line; g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); };
+const svgStamp = (d, x, y, size, color, solid) => `<path transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})" d="${d}" fill="${solid ? color : 'none'}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const BELL = 'M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1ZM20 16a8 8 0 1 0-16 0M12 4v4M10 4h4';
+const FLAG = 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528';
+
+/* ---------- Minesweeper ---------- */
+const minesweeper = (() => {
+  const W = 14, H = 10, N = W * H, MINES = 20, HOLD = 450, SHOW = 1600; // HOLD: the mouse or a finger down this long puts a flag. SHOW: the finished board stays in view before the words come
+  const COLORS = ['', BLUE, GREEN, RED, PLUM, COPPER, SEA, CREAM, '#b3b7c4'];
+  const NEAR = Array.from({length: N}, (_, i) => { const r = Math.floor(i / W), c = i % W, out = []; for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if ((y !== r || x !== c) && y >= 0 && y < H && x >= 0 && x < W) out.push(y * W + x); return out; });
+  const number = (mines, i) => NEAR[i].filter(j => mines[j]).length, opened = t => t.open.filter(Boolean).length;
+  function fair(mines, first) { // can this board be cleared from its first square by thinking alone? Tried the way a person does it: what one number says, then what two numbers say together
+    const open = new Set(), sure = new Set(); // sure: that is a mine
+    const lift = i => { if (open.has(i)) return; open.add(i); if (!number(mines, i)) NEAR[i].forEach(lift); };
+    lift(first);
+    for (let more = true; more;) {
+      more = false; const learn = (cells, mine) => { more = true; for (const j of cells) if (mine) sure.add(j); else lift(j); };
+      const says = [...open].map(i => ({cells: NEAR[i].filter(j => !open.has(j) && !sure.has(j)), n: number(mines, i) - NEAR[i].filter(j => sure.has(j)).length})).filter(s => s.cells.length); // so many mines among these squares
+      for (const s of says) if (!s.n || s.n === s.cells.length) learn(s.cells, s.n > 0);
+      if (!more) for (const a of says) for (const b of says) {
+        const both = b.cells.filter(j => a.cells.includes(j)), rest = b.cells.filter(j => !a.cells.includes(j)); if (more || !both.length || !rest.length) continue;
+        const least = Math.max(0, a.n - a.cells.length + both.length), most = Math.min(both.length, a.n); // how many mines the squares they share can hold, going by a
+        if (b.n === least || b.n - most === rest.length) learn(rest, b.n > least);
+      }
+    }
+    return open.size === N - MINES;
+  }
+  function lay(first) { // mines anywhere but on and round the first square, so it always opens a space, and only on a board that never needs a guess
+    const free = Array.from({length: N}, (_, i) => i).filter(i => i !== first && !NEAR[first].includes(i));
+    for (let tries = 0; ; tries++) { const mines = Array(N).fill(false); mix(free).slice(0, MINES).forEach(i => { mines[i] = true; }); if (tries > 500 || fair(mines, first)) return mines; }
+  }
+  const at = i => `Row ${Math.floor(i / W) + 1}, column ${i % W + 1}`, says = (t, i) => `${at(i)}: ${t.flag[i] ? 'flag' : !t.open[i] ? 'closed' : number(t.mines, i) || 'empty'}`;
+  const lift = (t, i) => { if (t.open[i] || t.flag[i]) return; t.open[i] = true; if (!number(t.mines, i)) NEAR[i].forEach(j => lift(t, j)); }; // an empty square opens everything round it
+  function open(t, i) {
+    if (t.end || t.flag[i]) return; if (!t.mines) t.mines = lay(i);
+    const go = !t.open[i] ? [i] : NEAR[i].filter(j => t.flag[j]).length === number(t.mines, i) ? NEAR[i].filter(j => !t.flag[j] && !t.open[j]) : []; // an open number that has all its flags opens the rest round it
+    const bad = go.find(j => t.mines[j]); if (!go.length) return; t.lines++;
+    if (bad !== undefined) { t.boom = bad; t.end = SHOW; return; }
+    go.forEach(j => lift(t, j)); if (t.keys) t.note = says(t, i);
+    if (opened(t) === N - MINES) { t.won = true; t.score = secs(t); t.flag = [...t.mines]; t.end = SHOW; }
+  }
+  const mark = (t, i) => { if (t.end || t.open[i]) return; t.flag[i] = !t.flag[i]; if (t.keys) t.note = says(t, i); };
+  return {
+    name: 'Minesweeper', blurb: 'Open every square but the mines', how: `A number says how many mines touch that square. Open every other square and leave the ${MINES} mines alone. You never have to guess.`,
+    cover: '<path fill="#2b3f74" d="M0 0h159v90H0z"/>' + [[2, 1, ''], [3, 1, ''], [4, 1, '1', BLUE], [1, 1, '1', BLUE], [1, 2, '2', GREEN], [2, 2, ''], [3, 2, ''], [4, 2, '2', GREEN], [5, 2, '1', BLUE], [2, 3, '1', BLUE], [3, 3, '1', BLUE], [4, 3, ''], [5, 3, ''], [6, 3, '1', BLUE], [2, 0, '1', BLUE], [3, 0, '1', BLUE], [4, 0, '2', GREEN], [5, 1, '3', RED], [6, 2, '2', GREEN]].map(([c, r, n, color]) => `<path fill="#111b34" d="M${c * 20} ${r * 22.5}h20v22.5h-20z"/><text x="${c * 20 + 10}" y="${r * 22.5 + 16.5}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="14" font-weight="600" fill="${color || INK}">${n}</text>`).join('')
+      + `<path d="M20 0v90M40 0v90M60 0v90M80 0v90M100 0v90M120 0v90M140 0v90M0 22.5h160M0 45h160M0 67.5h160" stroke="${INK}" stroke-width="1.5"/>` + svgStamp(FLAG, 11, 34, 13, RED, true) + svgStamp(FLAG, 111, 11.5, 13, RED, true) + svgStamp(FLAG, 151, 56, 13, RED, true),
+    size: [W, H], cell: 40, min: 22, clock: true, low: true, alt: true, fair, lay, NEAR, MINES,
+    keys: [['Click', 'to open'], ['Right click', 'or hold for a flag'], ['Arrows, Enter, F', 'on the keyboard']],
+    fresh: () => newGame({mines: null, open: Array(N).fill(false), flag: Array(N).fill(false), boom: -1, ms: 0, end: 0, at: 62, keys: false, over: -1, hold: null}),
+    start() {},
+    tick(t, ms) {
+      if (t.end) { if ((t.end -= ms) <= 0) { t.end = 0; over(t, t.won ? 'You found every mine' : 'That was a mine'); } return; }
+      if (t.mines) t.ms += ms; // the clock starts with the first square, and stops with the last one
+      if (t.hold && (t.hold.ms += ms) >= HOLD) { mark(t, t.hold.i); t.hold = null; }
+    },
+    still: t => !t.hold && !t.end,
+    key(t, k, held) {
+      const way = WAY[WASD[k.toLowerCase()] || k];
+      if (way) { t.at = clamp(Math.floor(t.at / W) + way[0], 0, H - 1) * W + clamp(t.at % W + way[1], 0, W - 1); t.keys = true; t.note = says(t, t.at); return true; }
+      if (k !== ' ' && k !== 'Enter' && k.toLowerCase() !== 'f') return false;
+      if (!held) { t.keys = true; (k.toLowerCase() === 'f' ? mark : open)(t, t.at); } return true;
+    },
+    rest(t) { t.hold = null; },
+    point(t, what, x, y) { // true when the picture has to change
+      const c = Math.floor(x), r = Math.floor(y), i = c >= 0 && c < W && r >= 0 && r < H ? r * W + c : -1;
+      if (what === 'move') { const was = t.over; t.over = i; t.hot = i >= 0 && !t.open[i] && !t.end; if (t.hold && t.hold.i !== i) t.hold = null; return was !== i; }
+      t.keys = false; if (i >= 0) t.at = i;
+      if (what === 'alt') { if (i >= 0) mark(t, i); } else if (what === 'down') t.hold = i < 0 ? null : {i, ms: 0}; else if (t.hold) { const same = t.hold.i === i; t.hold = null; if (same) open(t, i); }
+      t.hot = i >= 0 && !t.open[i] && !t.end; return true;
+    },
+    stats: t => [['Mines', MINES - t.flag.filter(Boolean).length], ['Open', `${Math.floor(opened(t) / (N - MINES) * 100)}%`]],
+    draw(g, t, s) {
+      g.fillStyle = INK; g.fillRect(0, 0, W * s, H * s); const lost = t.boom >= 0, r = s * .12;
+      for (let i = 0; i < N; i++) {
+        const x = i % W * s, y = Math.floor(i / W) * s, mx = x + s / 2, my = y + s / 2, hid = t.state === 'paused', mine = !hid && lost && t.mines[i] && !t.flag[i]; // a pause covers the board, so nobody can stop the clock to think
+        if (!hid && (t.open[i] || mine)) {
+          slab(g, x + 1, y + 1, s - 2, s - 2, r, i === t.boom ? '#c2453a' : '#16203a'); const n = t.open[i] ? number(t.mines, i) : 0;
+          if (n) words(g, String(n), mx, my + s * .03, s * .56, COLORS[n], SANS, 600);
+          if (mine) { g.strokeStyle = CREAM; g.lineWidth = Math.max(1.5, s * .07); g.lineCap = 'round'; g.beginPath(); for (let a = 0; a < 4; a++) { const u = Math.cos(a * Math.PI / 4) * s * .32, v = Math.sin(a * Math.PI / 4) * s * .32; g.moveTo(mx - u, my - v); g.lineTo(mx + u, my + v); } g.stroke(); disc(g, mx, my, s * .22, CREAM); }
+        } else {
+          slab(g, x + 1, y + 1, s - 2, s - 2, r, t.over === i && t.hot ? '#40579a' : '#2f4580'); slab(g, x + 1, y + 1, s - 2, s * .12, r / 2, 'rgba(255,255,255,.14)');
+          if (!hid && t.flag[i]) { stamp(g, FLAG, mx, my, s * .56, t.won ? GREEN : '#f08a7e', true); if (lost && !t.mines[i]) { g.strokeStyle = CREAM; g.lineWidth = Math.max(2, s * .08); g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s * .22, y + s * .22); g.lineTo(x + s * .78, y + s * .78); g.stroke(); } } // a flag that was wrong gets a line through it
+        }
+        if (t.keys && i === t.at && !hid) ring(g, x + 2, y + 2, s - 4, s - 4, r, '#e8d6a8', Math.max(2, s * .07));
+      }
+    },
+  };
+})();
+
+/* ---------- Memory ---------- */
+const memory = (() => {
+  const W = 6, H = 4, N = W * H, FLIP = 160, LOOK = 900, SETTLE = 800, SHOW = 900; // ms a card takes to turn, ms a wrong pair stays open, ms until a pair you found has become a quiet brass plate, ms the finished board stays in view
+  const PICS = [
+    ['bell', '#8a5f14', BELL], ['key', '#1f3a7a', 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4zM16 7.5a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0'],
+    ['bed', '#a83a2c', 'M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M12 4v6M2 18h20'], ['suitcase', '#0f6b78', 'M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M10 20h4M14 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
+    ['coffee', '#6a44a8', 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2'], ['umbrella', '#a83a2c', 'M12 13v7a2 2 0 0 0 4 0M12 2v2M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z'],
+    ['lamp', '#1f6b47', 'M12 12v6M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23ZM8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z'],
+    ['plane', '#1f3a7a', 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2'],
+    ['moon', '#6a44a8', 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'], ['sun', '#8a5f14', 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'],
+    ['taxi', '#1f6b47', 'M10 2h4M21 8l-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8M7 14h.01M17 14h.01M5 10h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2zM5 18v2M19 18v2'],
+    ['camera', '#0f6b78', 'M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'],
+  ];
+  const shown = (t, i) => t.done[i] || t.up.includes(i), says = (t, i) => `Row ${Math.floor(i / W) + 1}, column ${i % W + 1}: ${shown(t, i) ? PICS[t.deck[i]][0] : 'closed'}`;
+  const hide = t => { t.up = []; t.wait = 0; };
+  function flip(t, i) {
+    if (t.end || shown(t, i)) return;
+    if (t.up.length > 1) hide(t); // nobody has to wait until a wrong pair has turned back
+    t.on = true; t.up.push(i); t.note = says(t, i); if (t.up.length < 2) return;
+    const [a, b] = t.up; t.lines++;
+    if (t.deck[a] !== t.deck[b]) { t.wait = LOOK; return; }
+    t.done[a] = t.done[b] = true; t.up = []; t.note += '. A pair';
+    if (t.done.every(Boolean)) { t.won = true; t.score = secs(t); t.end = SHOW; }
+  }
+  return {
+    name: 'Memory', blurb: 'Turn two cards and find the pairs', how: 'Turn two cards at a time. Two the same stay open. Remember where the others were, and find all 12 pairs as fast as you can.',
+    cover: [0, 1, 2, 3, 4, 5].map(c => [0, 1, 2].map(r => { const x = 13 + c * 23, y = 8 + r * 26, open = (c === 1 && r === 1) || (c === 4 && r === 0); return `<rect x="${x}" y="${y}" width="19" height="22" rx="3" fill="${open ? CREAM : '#2b3f74'}"${open ? '' : ` stroke="${BRASS}" stroke-opacity=".55"`}/>` + (open ? svgStamp(BELL, x + 9.5, y + 11, 13, '#8a5f14') : ''); }).join('')).join(''),
+    size: [W, H], cell: 112, min: 52, clock: true, low: true, PICS,
+    keys: [['Click', 'a card'], ['Arrows, Enter', 'on the keyboard']],
+    fresh: () => newGame({deck: [], up: [], done: Array(N).fill(false), turn: Array(N).fill(0), found: Array(N).fill(0), wait: 0, ms: 0, on: false, end: 0, at: 0, keys: false, over: -1}),
+    start(t) { t.deck = mix(Array.from({length: N}, (_, i) => i % PICS.length)); },
+    tick(t, ms) {
+      if (t.on && !t.won) t.ms += ms; // the clock starts with the first card, and stops with the last one
+      if (t.wait && (t.wait -= ms) <= 0) hide(t);
+      t.turn = t.turn.map((v, i) => t.calm ? +shown(t, i) : clamp(v + (shown(t, i) ? ms : -ms) / FLIP, 0, 1));
+      t.found = t.found.map((v, i) => !t.done[i] ? 0 : t.calm ? SETTLE : Math.min(SETTLE, v + ms));
+      if (t.end && (t.end -= ms) <= 0) { t.end = 0; over(t, `All 12 pairs in ${t.lines} turns`); }
+    },
+    still: t => !t.wait && !t.end && t.turn.every((v, i) => v === +shown(t, i)) && t.done.every((d, i) => !d || t.found[i] === SETTLE),
+    key(t, k, held) {
+      const way = WAY[WASD[k.toLowerCase()] || k];
+      if (way) { t.at = clamp(Math.floor(t.at / W) + way[0], 0, H - 1) * W + clamp(t.at % W + way[1], 0, W - 1); t.keys = true; t.note = says(t, t.at); return true; }
+      if (k !== ' ' && k !== 'Enter') return false; if (!held) { t.keys = true; flip(t, t.at); } return true;
+    },
+    point(t, what, x, y) {
+      const c = Math.floor(x), r = Math.floor(y), i = c >= 0 && c < W && r >= 0 && r < H ? r * W + c : -1;
+      if (what === 'move') { const was = t.over; t.over = i; t.hot = i >= 0 && !shown(t, i) && !t.end; return was !== i; }
+      if (what === 'down' && i >= 0) { t.keys = false; t.at = i; flip(t, i); t.hot = false; } return true;
+    },
+    stats: t => [['Turns', t.lines], ['Pairs', `${t.done.filter(Boolean).length / 2}/${PICS.length}`]],
+    draw(g, t, s) {
+      g.fillStyle = INK; g.fillRect(0, 0, W * s, H * s); const pad = s * .06, all = s - 2 * pad, r = s * .09;
+      for (let i = 0; i < N; i++) {
+        const p = t.state === 'paused' && !t.done[i] ? 0 : t.turn[i], face = p > .5, w = all * Math.abs(1 - 2 * p), x = i % W * s + s / 2, y = Math.floor(i / W) * s + pad; // a pause turns the open cards round, so nobody can stop the clock to look
+        if (w > 1) {
+          const old = clamp((t.found[i] - 500) / (SETTLE - 500), 0, 1), coat = (fill, color, much) => { if (!much) return; g.globalAlpha = much; slab(g, -all / 2, -all / 2, all, all, r, fill); stamp(g, PICS[t.deck[i]][2], 0, 0, s * .52, color); g.globalAlpha = 1; };
+          g.save(); g.translate(x, y + all / 2); g.scale(w / all, 1);
+          if (face) { coat('#16203a', BRASS, old); coat(CREAM, PICS[t.deck[i]][1], 1 - old); } else { slab(g, -all / 2, -all / 2, all, all, r, t.over === i && t.hot ? '#40579a' : '#2b3f74'); ring(g, -all / 2 + s * .07, -all / 2 + s * .07, all - s * .14, all - s * .14, r * .6, 'rgba(212,176,106,.6)', Math.max(1, s * .014)); stamp(g, BELL, 0, 0, s * .22, 'rgba(212,176,106,.8)'); }
+          g.restore(); if (t.done[i]) ring(g, x - w / 2 + 1, y + 1, w - 2, all - 2, r, BRASS, Math.max(1.5, s * .02));
+        }
+        if (t.keys && i === t.at) ring(g, i % W * s + 2, y - pad + 2, s - 4, s - 4, r, '#e8d6a8', Math.max(2, s * .03));
+      }
+    },
+  };
+})();
+
+/* ---------- Solitaire ---------- */
+const solitaire = (() => {
+  const W = 43, H = 32, CW = 5, CH = 7, TOP = 1, LOW = 9.5, SLIDE = 150, FLY = 60, SHOW = 700, TWICE = 350, FINISH = 500, FAST = 600; // the board in small units: a card is 5 by 7, the top row starts at 1 and the seven piles at 9.5
+  const HEART = 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5', SPADE = 'M12 18v4M2 14.499a5.5 5.5 0 0 0 9.591 3.675.6.6 0 0 1 .818.001A5.5 5.5 0 0 0 22 14.5c0-2.29-1.5-4-3-5.5l-5.492-5.312a2 2 0 0 0-3-.02L5 8.999c-1.5 1.5-3 3.2-3 5.5';
+  const DIAMOND = 'M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41L13.7 2.71a2.41 2.41 0 0 0-3.41 0Z', CLUB = 'M17.28 9.05a5.5 5.5 0 1 0-10.56 0A5.5 5.5 0 1 0 12 17.66a5.5 5.5 0 1 0 5.28-8.6ZM12 17.66V22', AGAIN = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5';
+  const SUITS = [['spades', SPADE], ['hearts', HEART], ['clubs', CLUB], ['diamonds', DIAMOND]], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], WORDS = {A: 'ace', J: 'jack', Q: 'queen', K: 'king'};
+  const suit = c => Math.floor(c / 13), rank = c => c % 13, red = c => suit(c) % 2 === 1, last = a => a[a.length - 1], col = k => 1 + 6 * k; // a card is a number: 13 for each suit, from the ace to the king
+  const called = c => `${WORDS[RANKS[rank(c)]] || RANKS[rank(c)]} of ${SUITS[suit(c)][0]}`;
+  // A deal is a number from 1 to 500, and the same number always gives the same cards. A solver went through them all. It found no way to win the ones in NO_WAY, so those are never dealt, and every game you get can be won.
+  const DEALS = 500, NO_WAY = new Set('3 29 40 42 64 65 72 89 93 96 99 101 127 129 143 148 150 153 155 159 163 165 166 171 176 178 185 186 196 197 200 208 217 227 230 232 234 236 240 244 245 246 252 260 262 266 269 272 283 296 297 305 311 313 323 325 335 337 344 348 359 366 370 374 375 376 386 392 394 400 405 408 409 418 419 442 449 454 462 464 470 495 498'.split(' ').map(Number));
+  function deal(seed) {
+    let a = seed | 0; const next = () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    const pack = Array.from({length: 52}, (_, i) => i); for (let i = 51; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [pack[i], pack[j]] = [pack[j], pack[i]]; }
+    return {piles: [0, 1, 2, 3, 4, 5, 6].map(k => ({hid: k, cards: pack.splice(0, k + 1)})), stock: pack, waste: [], home: [0, 0, 0, 0]}; // hid: so many cards of the pile lie face down. home: so many cards of each suit are home
+  }
+  const homes = t => t.home.reduce((a, b) => a + b, 0), hidden = t => t.piles.reduce((n, p) => n + p.hid, 0);
+  const lifted = (t, from) => from.at === 'waste' ? t.waste.slice(-1) : from.at === 'home' ? (t.home[from.k] ? [from.k * 13 + t.home[from.k] - 1] : []) : t.piles[from.k].cards.slice(from.i); // the cards that come along from there
+  function goes(t, cards, from, to) { // may they go there?
+    const c = cards[0]; if (c === undefined || (from.at === to.at && from.k === to.k)) return false;
+    if (to.at === 'home') return from.at !== 'home' && cards.length === 1 && suit(c) === to.k && t.home[to.k] === rank(c);
+    const top = last(t.piles[to.k].cards); return top === undefined ? rank(c) === 12 : rank(top) === rank(c) + 1 && red(top) !== red(c);
+  }
+  const tight = p => Math.min(1, (H - LOW - CH - .5) / (p.hid * .9 + Math.max(0, p.cards.length - p.hid - 1) * 2.1 || 1)); // a long pile is pushed together, so it stays on the board. 1 is not at all
+  const rows = p => { // how far down each card of a pile lies
+    const f = tight(p); let y = LOW; return p.cards.map((_, i) => { const at = y; y += (i < p.hid ? .9 : 2.1) * f; return at; });
+  };
+  function spots(t) { // where every card is now
+    const at = {}, put = (c, x, y) => { at[c] = [x, y]; };
+    t.stock.forEach(c => put(c, col(0), TOP)); t.waste.forEach(c => put(c, col(1), TOP)); t.home.forEach((n, k) => { for (let r = 0; r < n; r++) put(k * 13 + r, col(3 + k), TOP); });
+    t.piles.forEach((p, k) => { const y = rows(p); p.cards.forEach((c, i) => put(c, col(k), y[i])); });
+    t.drag?.cards.forEach((c, i) => put(c, t.drag.x, t.drag.y + i * 2.1)); return at;
+  }
+  const tally = t => { t.lines = homes(t); t.score = 10 * t.lines + 5 * (21 - hidden(t)); }; // 10 for a card that is home, 5 for a card turned over
+  function change(t, act, back = true) { // does something to the cards: it can be undone, and what moved glides to its new place
+    if (back) t.past.push(JSON.stringify([t.piles, t.stock, t.waste, t.home])); t.old = spots(t); t.drag = null; act(); t.anim = t.calm ? SLIDE : 0; tally(t);
+  }
+  function takeOff(t, from) { // lifts the cards off, and turns over the one that is on top then
+    if (from.at === 'waste') t.waste.pop(); else if (from.at === 'home') t.home[from.k]--; else { const p = t.piles[from.k]; p.cards.length = from.i; if (p.hid && p.hid === from.i) p.hid--; }
+  }
+  function move(t, from, to) {
+    const cards = lifted(t, from); if (t.auto || !goes(t, cards, from, to)) return false;
+    change(t, () => { takeOff(t, from); if (to.at === 'home') t.home[to.k]++; else t.piles[to.k].cards.push(...cards); }); t.idle = 0; t.note = `${called(cards[0])} ${to.at === 'home' ? 'home' : `to pile ${to.k + 1}`}`;
+    if (!hidden(t)) { t.auto = true; t.past = []; t.note = 'Every card is open. The rest goes home by itself'; } // the game is won from here on
+    return true;
+  }
+  function turn(t) { // the next card of the pack, or the whole pack turned round when it is through
+    if (t.auto || !(t.stock.length + t.waste.length)) return;
+    change(t, () => { if (t.stock.length) t.waste.push(t.stock.pop()); else { t.stock = t.waste.reverse(); t.waste = []; } }); t.idle++; t.note = t.waste.length ? called(last(t.waste)) : 'The pack starts again';
+  }
+  function send(t, from) { // a click: home when the card fits there, otherwise to the next pile where it fits. Clicking it again takes it to the one after that
+    const cards = lifted(t, from); if (!cards.length || t.auto) return false; if (move(t, from, {at: 'home', k: suit(cards[0])})) return true;
+    for (let j = 1; j <= 7; j++) { const to = {at: 'pile', k: ((from.at === 'pile' ? from.k : -1) + j) % 7}; if (!(from.i === 0 && !t.piles[to.k].cards.length) && move(t, from, to)) return true; } // (a king that already has a pile to itself stays there)
+    t.no = cards; t.noMs = 300; t.note = `${called(cards[0])} cannot go anywhere`; return false;
+  }
+  function undo(t) { if (t.auto || !t.past.length) return; change(t, () => { [t.piles, t.stock, t.waste, t.home] = JSON.parse(t.past.pop()); }, false); t.idle = 0; t.note = 'Undone'; }
+  function flyHome(t) { // every card is open: the lowest one that is not home yet is always free to go
+    const k = t.home.indexOf(Math.min(...t.home)), c = k * 13 + t.home[k], drop = a => { const i = a.indexOf(c); if (i >= 0) a.splice(i, 1); }; change(t, () => { t.piles.forEach(p => drop(p.cards)); drop(t.stock); drop(t.waste); t.home[k]++; }, false);
+    if (homes(t) === 52) { t.won = true; t.score += FINISH + Math.max(0, FAST - secs(t)); t.end = SHOW; }
+  }
+  function hit(t, x, y) { // what lies at this point of the board
+    const on = (cx, cy) => x >= cx && x < cx + CW && y >= cy && y < cy + CH; if (on(col(0), TOP)) return {at: 'stock'}; if (on(col(1), TOP)) return t.waste.length ? {at: 'waste'} : null;
+    for (let k = 0; k < 4; k++) if (on(col(3 + k), TOP)) return t.home[k] ? {at: 'home', k} : null;
+    for (let k = 0; k < 7; k++) { const p = t.piles[k], ys = rows(p); for (let i = p.cards.length - 1; i >= 0; i--) if (on(col(k), ys[i])) return i >= p.hid ? {at: 'pile', k, i} : null; }
+    return null;
+  }
+  function drop(t) { // lets go of the cards in your hand: they go to the place they cover most, or back
+    const d = t.drag; let best = null, most = 0;
+    for (const [at, n] of [['home', 4], ['pile', 7]]) for (let k = 0; k < n; k++) {
+      const to = {at, k}; if (!goes(t, d.cards, d.from, to)) continue; const p = t.piles[k], x = col(at === 'home' ? 3 + k : k), y = at === 'home' ? TOP : LOW, end = at === 'home' ? TOP + CH : (last(rows(p)) ?? LOW) + CH + 3;
+      const area = Math.max(0, Math.min(x, d.x) + CW - Math.max(x, d.x)) * Math.max(0, Math.min(end, d.y + CH) - Math.max(y, d.y)); if (area > most) { most = area; best = to; }
+    }
+    if (!best || !move(t, d.from, best)) change(t, () => {}, false);
+  }
+  const says = t => { // where the arrow keys are, in words
+    const [k, i] = t.at, p = t.piles[k]; if (i >= 0) return `Pile ${k + 1}: ${p.cards.length ? called(p.cards[i]) : 'empty'}`;
+    const so = n => `${n || 'no'} ${n === 1 ? 'card' : 'cards'}`; return k === 0 ? `The pack: ${so(t.stock.length)} left` : k === 1 ? `Open card: ${t.waste.length ? called(last(t.waste)) : 'none'}` : `Home, ${SUITS[k - 3][0]}: ${so(t.home[k - 3])}`;
+  };
+  const tidy = t => { const [k, i] = t.at, p = t.piles[k]; if (i >= 0) t.at = [k, clamp(i, p.hid, Math.max(p.hid, p.cards.length - 1))]; }; // the place of the arrow keys stays on a card you can take
+  function press(t) { // Enter or Space
+    const [k, i] = t.at, c = i < 0 ? last(t.waste) : t.piles[k].cards[i]; if (i < 0 && k === 0) return turn(t); if (c === undefined || (i < 0 && k > 1)) return;
+    if (send(t, i < 0 ? {at: 'waste'} : {at: 'pile', k, i})) { const to = t.piles.findIndex(p => p.cards.includes(c)); if (to >= 0) t.at = [to, t.piles[to].cards.indexOf(c)]; } // it goes along with the card
+  }
+  function card(g, c, x, y, s, open, snug = 1) { // snug: how far its pile is pushed together. The letter and the suit on top get smaller with it, so they stay whole
+    if (!open) { slab(g, x, y, CW * s, CH * s, s * .45, '#2b3f74'); ring(g, x + s * .3, y + s * .3, (CW - .6) * s, (CH - .6) * s, s * .3, 'rgba(212,176,106,.6)', Math.max(1, s * .09)); ring(g, x, y, CW * s, CH * s, s * .45, INK, 1); return stamp(g, BELL, x + CW * s / 2, y + CH * s / 2, s * 2.2, 'rgba(212,176,106,.8)'); }
+    const [, d] = SUITS[suit(c)], color = red(c) ? '#b0362a' : '#14213d', name = RANKS[rank(c)], face = 'JQK'.includes(name);
+    slab(g, x, y, CW * s, CH * s, s * .45, CREAM); ring(g, x, y, CW * s, CH * s, s * .45, 'rgba(13,20,36,.55)', 1);
+    words(g, name, x + (name === '10' ? 1.35 : 1.15) * s, y + 1.2 * snug * s, s * 1.75 * snug, color, SANS, 600); stamp(g, d, x + 3.95 * s, y + 1.1 * snug * s, s * 1.35 * snug, color, true);
+    if (face) words(g, name, x + 2.5 * s, y + 4.5 * s, s * 3.5, color, SERIF, 500); else stamp(g, d, x + 2.5 * s, y + 4.5 * s, s * 2.7, color, true);
+  }
+  return {
+    name: 'Solitaire', blurb: 'Bring all four suits home', how: 'Lay cards on the piles in turns of red and black, going down. Bring each suit home from ace to king. Click a card and it goes where it fits, or drag it. Every game can be won.',
+    cover: [[14, 22, 'K', 1], [44, 30, 'Q', 0], [74, 38, 'J', 3], [104, 22, 'A', 0]].map(([x, y, n, s]) => `<rect x="${x}" y="${y}" width="42" height="80" rx="4" fill="${CREAM}" stroke="${INK}"/><text x="${x + 9}" y="${y + 16}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="14" font-weight="600" fill="${s % 2 ? '#b0362a' : '#14213d'}">${n}</text>` + svgStamp(SUITS[s][1], x + 33, y + 11, 11, s % 2 ? '#b0362a' : '#14213d', true) + svgStamp(SUITS[s][1], x + 21, y + 40, 22, s % 2 ? '#b0362a' : '#14213d', true)).join(''),
+    size: [W, H], cell: 18, min: 8, clock: true, DEALS, NO_WAY, deal, move, turn, send, goes, hit, spots, hidden, homes,
+    keys: [['Click', 'or drag a card'], ['D', 'next card'], ['Z', 'undo'], ['Arrows, Enter', 'on the keyboard']],
+    fresh: () => newGame({piles: Array.from({length: 7}, () => ({hid: 0, cards: []})), stock: [], waste: [], home: [0, 0, 0, 0], past: [], old: null, anim: SLIDE, drag: null, auto: false, step: 0, idle: 0, no: [], noMs: 0, sent: null, ms: 0, end: 0, at: [0, -1], keys: false}),
+    start(t) { let n; do n = 1 + any(DEALS); while (NO_WAY.has(n)); Object.assign(t, deal(n)); },
+    tick(t, ms) {
+      t.anim = Math.min(SLIDE, t.anim + ms); t.noMs = Math.max(0, t.noMs - ms);
+      if (t.end) { if ((t.end -= ms) <= 0) { t.end = 0; over(t, `All 52 cards home in ${clock(t.ms)}`); } }
+      else if (t.auto) { for (t.step += ms; t.step >= FLY && !t.end; t.step -= FLY) flyHome(t); } else t.ms += ms;
+    },
+    still: t => t.anim >= SLIDE && !t.drag && !t.auto && !t.end && !t.noMs,
+    key(t, k, held) {
+      const way = WAY[k], low = k.toLowerCase();
+      if (way) {
+        t.keys = true; tidy(t); const [c, i] = t.at, p = t.piles[c];
+        if (way[1]) { const to = clamp(c + way[1], 0, 6); t.at = i >= 0 ? [to, Math.max(0, t.piles[to].cards.length - 1)] : [to === 2 ? 2 + way[1] : to, -1]; } // there is nothing above the third pile
+        else if (way[0] < 0) t.at = i > p.hid ? [c, i - 1] : [c === 2 ? 1 : c, -1]; else t.at = [c, i < 0 ? p.hid : Math.min(i + 1, Math.max(0, p.cards.length - 1))];
+        tidy(t); t.note = says(t); return true;
+      }
+      if (k === ' ' || k === 'Enter') { if (!held) { t.keys = true; tidy(t); press(t); tidy(t); } return true; }
+      if (low === 'd') { if (!held) turn(t); return true; }
+      if (low === 'z' || low === 'u') { undo(t); return true; }
+      return false;
+    },
+    undo, canUndo: t => t.past.length > 0,
+    rest(t) { if (t.drag) change(t, () => {}, false); },
+    point(t, what, x, y) {
+      if (what === 'move') { const d = t.drag, on = d ? null : hit(t, x, y); t.hot = !t.auto && (!!d || !!on); if (!d) return false; d.x = x - d.dx; d.y = y - d.dy; d.far ||= Math.hypot(x - d.x0, y - d.y0) > .4; return true; }
+      if (what === 'down') {
+        t.keys = false; const from = hit(t, x, y); if (t.auto || !from) return true; if (from.at === 'stock') { turn(t); return true; }
+        if (t.sent && t.ms - t.sent[0] < TWICE && Math.hypot(x - t.sent[1], y - t.sent[2]) < 1) return true; // the second half of a double click leaves the card underneath alone
+        const cards = lifted(t, from), [cx, cy] = spots(t)[cards[0]]; t.drag = {from, cards, x: cx, y: cy, dx: x - cx, dy: y - cy, x0: x, y0: y, far: false};
+      } else if (what === 'up' && t.drag) { const d = t.drag; if (d.far) drop(t); else { t.drag = null; if (d.from.at !== 'home' && send(t, d.from)) t.sent = [t.ms, x, y]; } }
+      return true;
+    },
+    stats: t => [['Time', clock(t.ms)], ['Home', `${homes(t)}/52`]],
+    draw(g, t, s) {
+      g.fillStyle = INK; g.fillRect(0, 0, W * s, H * s); const now = spots(t), f = 1 - (1 - Math.min(1, t.anim / (t.auto ? FLY : SLIDE))) ** 3, late = [];
+      const place = (k, y, d, solid) => { ring(g, col(k) * s, y * s, CW * s, CH * s, s * .45, 'rgba(242,236,221,.28)', 1.5); if (d) stamp(g, d, (col(k) + CW / 2) * s, (y + CH / 2) * s, s * 2.4, 'rgba(242,236,221,.28)', solid); };
+      place(0, TOP, t.stock.length || !t.waste.length ? '' : AGAIN); place(1, TOP); for (let k = 0; k < 4; k++) place(3 + k, TOP, SUITS[k][1], true); for (let k = 0; k < 7; k++) place(k, LOW);
+      const show = (c, open, snug) => { // a card on its way, in your hand or shaking its head comes last, so it lies on top
+        const [x, y] = now[c], was = t.old?.[c] || now[c], going = f < 1 && (was[0] !== x || was[1] !== y), shake = t.noMs && t.no.includes(c) ? Math.sin(t.noMs / 22) * .22 : 0;
+        const at = [c, (going ? was[0] + (x - was[0]) * f : x) * s + shake * s, (going ? was[1] + (y - was[1]) * f : y) * s, s, open, snug]; if (going || shake || t.drag?.cards.includes(c)) late.push(at); else card(g, ...at);
+      };
+      if (t.stock.length) card(g, 0, col(0) * s, TOP * s, s, false); t.waste.slice(-2).forEach(c => show(c, true)); t.home.forEach((n, k) => { for (let r = Math.max(0, n - 2); r < n; r++) show(k * 13 + r, true); });
+      t.piles.forEach(p => p.cards.forEach((c, i) => show(c, i >= p.hid, i < p.cards.length - 1 ? tight(p) : 1))); late.forEach(at => card(g, ...at));
+      if (t.keys && !t.auto) { const [k, i] = t.at, y = i < 0 ? TOP : rows(t.piles[k])[i] ?? LOW; ring(g, col(k) * s - 1, y * s - 1, CW * s + 2, CH * s + 2, s * .5, '#e8d6a8', Math.max(2.5, s * .22)); }
+      if (t.idle > t.stock.length + t.waste.length + 1 && t.state === 'playing') { const z = Math.max(12, s * .8); slab(g, W * s * .1, (H - 2.4) * s, W * s * .8, 2 * s, s * .5, 'rgba(7,11,22,.94)'); words(g, 'Stuck? Undo some moves, or start a new game', W * s / 2, (H - 1.4) * s, z, CREAM); }
+    },
+  };
+})();
+
+return {tetris, snake, g2048, bricks, minesweeper, solitaire, memory};
 })();

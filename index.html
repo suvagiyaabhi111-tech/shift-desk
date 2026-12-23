@@ -677,19 +677,20 @@ button.pc.dim:not(.on):hover{border-color:var(--text-3);color:var(--text-2)}
 .sl-keys{margin:0;text-align:center;font-size:13px}
 .sl-keys b{font:500 12px/16px var(--mono);color:var(--text)}
 @media (max-width:480px){.sl-wrap{flex-direction:column;align-items:center}}
-#dlg-library{width:min(880px,calc(100vw - 32px))}
-.lib-sec{display:flex;flex-direction:column;gap:4px}
+#dlg-library{width:min(1400px,calc(100vw - 32px))}
+.lib-sec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 12px}
+.lib-sec>.lib{grid-column:1/-1}
 .lib-sec h3{font:500 18px/24px var(--serif)}
-.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px;margin-top:8px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(138px,(100% - 84px)/8),1fr));gap:12px;margin-top:4px} /* eight beside each other at most, so each part is one row when there is room */
 .lib-tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:0 0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;text-align:left;overflow:hidden;cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
 .lib-tile:hover{border-color:var(--brass);background:var(--raised)}
-.lib-tile>span{padding:0 12px}
+.lib-tile>span{padding:0 10px}
 .lib-tile>.lib-cover{padding:0;border-bottom:1px solid var(--brass-line);background:#0d1424}
 .lib-cover svg{display:block;width:100%;height:auto}
 .lib-name{margin-top:10px;font:500 16px/22px var(--serif);font-variant-numeric:lining-nums}
 .lib-blurb{margin-top:2px;font-size:13px;line-height:18px;color:var(--text-2)}
 .lib-score{margin-top:auto;font-size:13px;line-height:18px;font-variant-numeric:tabular-nums;color:var(--text-3)}
-.lib-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.lib-row{display:flex;align-items:center;gap:4px;margin-top:2px}
 .lib-row.top{margin-top:8px;color:var(--text)}
 .lib-who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-tile>.lib-flag{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:10px;background:#e8d6a8;color:#14110a;font:500 12px/16px var(--mono)}
@@ -1167,7 +1168,7 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
       <div class="sl-over" id="soloOver"></div>
     </div>
     <div class="sl-side">
-      <div class="sl-stat"><span class="sl-lbl">Score</span><span class="sl-val" id="soloScore"></span></div>
+      <div class="sl-stat"><span class="sl-lbl" id="soloWhat"></span><span class="sl-val" id="soloScore"></span></div>
       <div class="sl-row" id="soloStats"></div>
       <div class="sl-stat"><span class="sl-lbl">Your best</span><span class="sl-val" id="soloBest"></span></div>
       <div class="sl-stat" id="soloTeam"><span class="sl-lbl">Team record</span><span class="sl-val" id="soloRecord"></span><span class="sl-sub" id="soloRecordBy"></span></div>
@@ -1176,12 +1177,12 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
   </div>
   <p class="muted sl-keys" id="soloKeys"></p>
   <p class="sr-only" id="soloLive" role="status" aria-live="polite"></p>
-  <div class="dlg-foot"><button class="btn" type="button" id="btnSoloLib" data-ico="layout-grid">Library</button><button class="btn" type="button" id="btnSoloPause">Pause</button><button class="btn" type="button" id="btnSoloNew">New game</button><button class="btn" type="button" data-close>Close</button></div>
+  <div class="dlg-foot"><button class="btn" type="button" id="btnSoloLib" data-ico="layout-grid">Library</button><button class="btn" type="button" id="btnSoloUndo" data-ico="undo-2">Undo</button><button class="btn" type="button" id="btnSoloPause">Pause</button><button class="btn" type="button" id="btnSoloNew">New game</button><button class="btn" type="button" data-close>Close</button></div>
 </div></dialog>
 
 <dialog id="dlg-library" aria-labelledby="libTitle"><div class="dlg gdlg">
   <div class="gtop"><h2 id="libTitle">Games library</h2><button class="icon-btn" type="button" data-close aria-label="Close the library" data-ico="x"></button></div>
-  <section class="lib-sec" id="libSoloBox" aria-labelledby="libSoloTitle"><h3 id="libSoloTitle">On your own</h3><p class="muted">Everyone's best score goes on a team list with names. Your game waits when you close it.</p><div class="lib" id="libSolo"></div></section>
+  <section class="lib-sec" id="libSoloBox" aria-labelledby="libSoloTitle"><h3 id="libSoloTitle">On your own</h3><p class="muted">Everyone's best score or time goes on a team list with names. Your game waits when you close it.</p><div class="lib" id="libSolo"></div></section>
   <section class="lib-sec" aria-labelledby="libTeamTitle"><h3 id="libTeamTitle">With a colleague</h3><p class="muted">Pick a game, then choose who to challenge. Each move shows on both screens.</p><div class="lib" id="libTeam"></div></section>
 </div></dialog>
 
@@ -2849,17 +2850,17 @@ const GAMES = { // cover: its picture in the library, what goes inside an <svg v
     cover: '<g fill="none" stroke-linecap="round"><path d="M68 11v68M92 11v68M46 33h68M46 57h68" stroke="#f2ecdd" stroke-opacity=".3" stroke-width="2.5"/><path d="M50 15l12 12m0-12l-12 12M74 39l12 12m0-12l-12 12M98 63l12 12m0-12l-12 12" stroke="#f2ecdd" stroke-width="4"/><g stroke="#d4b06a" stroke-width="4"><circle cx="104" cy="21" r="6.5"/><circle cx="56" cy="69" r="6.5"/></g></g>'},
   connect4: {name: 'Connect 4', blurb: 'Drop discs and make four in a line', icon: 'connect4', turns: true, blank: '.'.repeat(42),
     cover: '<rect x="36" y="7" width="88" height="76" rx="8" fill="#1d2f5a"/><g fill="none" stroke-linecap="round" stroke-width="9.4"><path d="M44 15h73M44 27h73M44 39h73M44 51h73M44 63h73M44 75h73" stroke="#0d1424" stroke-dasharray="0 12"/><path d="M68 51h0M56 63h0M68 63h0M44 75h0M68 75h0M80 75h0M104 75h0" stroke="#d4b06a"/><path d="M80 39h0M80 51h0M80 63h0M92 63h0M56 75h0M92 75h0" stroke="#f2ecdd"/></g>'},
-  five: {name: 'Five in a row', blurb: 'Line up five stones in a row on a 9 by 9 board', icon: 'five', turns: true, blank: '.'.repeat(81), rule: 'Line up five of your stones in a row: across, down or corner to corner.',
+  five: {name: 'Five in a row', blurb: 'Line up five stones in a row', icon: 'five', turns: true, blank: '.'.repeat(81), rule: 'Line up five of your stones in a row: across, down or corner to corner.',
     cover: '<path d="M16 9v72M32 9v72M48 9v72M64 9v72M80 9v72M96 9v72M112 9v72M128 9v72M144 9v72M12 13h136M12 29h136M12 45h136M12 61h136M12 77h136" stroke="#f2ecdd" stroke-opacity=".22"/><g fill="none" stroke-linecap="round" stroke-width="13"><path d="M48 13h0M64 29h0M80 45h0M96 61h0M112 77h0" stroke="#d4b06a"/><path d="M32 29h0M112 29h0M64 45h0M96 45h0M128 61h0" stroke="#f2ecdd"/></g>'},
-  dots: {name: 'Dots and boxes', blurb: 'Draw lines between dots. Close a box to claim it and go again', icon: 'dots', turns: true, blank: '.'.repeat(56), rule: 'Draw one line between two dots. Close a box to claim it and play again. Most boxes wins.',
+  dots: {name: 'Dots and boxes', blurb: 'Draw lines and close the most boxes', icon: 'dots', turns: true, blank: '.'.repeat(56), rule: 'Draw one line between two dots. Close a box to claim it and play again. Most boxes wins.',
     cover: '<path d="M56 21h24v24H56z" fill="#d4b06a" fill-opacity=".35"/><path d="M80 45h24v24H80z" fill="#f2ecdd" fill-opacity=".3"/><g fill="none" stroke-linecap="round" stroke-width="4"><path d="M56 21h24M56 45h24M56 21v24M104 21v24M32 69h24" stroke="#d4b06a"/><path d="M80 21v24M80 45h24M80 45v24M104 45v24M80 69h24M32 21v24" stroke="#f2ecdd"/><path d="M32 21h97M32 45h97M32 69h97" stroke="#f2ecdd" stroke-width="7.5" stroke-dasharray="0 24"/></g>'},
   checkers: {name: 'Checkers', blurb: 'Jump over their pieces to take them', icon: 'crown', turns: true, blank: '', fits: /^[.abAB]{64}[ab]\d\d$/, rule: 'Move one step forward, corner to corner. Jump over a piece to take it. Reach the far side for a king, which goes both ways.', // blank: '' because the database lays out the start of these three
     cover: '<path d="M20 10h140M0 30h160M20 50h140M0 70h160M20 90h140" stroke="#f2ecdd" stroke-opacity=".17" stroke-width="20" stroke-dasharray="20 20"/><g fill="none" stroke-linecap="round"><path d="M70 70h0M30 70h0M150 70h0M10 50h0" stroke="#d4b06a" stroke-width="14"/><path d="M50 10h0M130 10h0M30 30h0M90 50h0M150 30h0" stroke="#f2ecdd" stroke-width="14"/><circle cx="110" cy="30" r="6.5" stroke="#d4b06a" stroke-width="1.5" stroke-dasharray="2.6 2.5"/><path d="M71 57Q74 25 99 25" stroke="#efd7a1" stroke-width="2"/><path d="M95 21l5 4-5 4" stroke="#efd7a1" stroke-width="2" stroke-linejoin="round"/></g>'},
-  reversi: {name: 'Reversi', blurb: 'Catch their discs between yours to turn them over', icon: 'contrast', turns: true, blank: '', fits: /^[.ab]{64}$/, rule: 'Catch a row of their discs between two of yours, and they become yours. Most discs at the end wins.',
+  reversi: {name: 'Reversi', blurb: 'Catch their discs and turn them over', icon: 'contrast', turns: true, blank: '', fits: /^[.ab]{64}$/, rule: 'Catch a row of their discs between two of yours, and they become yours. Most discs at the end wins.',
     cover: '<path d="M26 0v90M44 0v90M62 0v90M80 0v90M98 0v90M116 0v90M134 0v90M26 18h108M26 36h108M26 54h108M26 72h108" stroke="#f2ecdd" stroke-opacity=".2"/><g fill="none" stroke-linecap="round"><path d="M53 27h0M71 45h0M89 63h0M89 27h0M107 45h0" stroke="#d4b06a" stroke-width="13"/><path d="M71 27h0M89 45h0M71 63h0M53 45h0M107 63h0" stroke="#f2ecdd" stroke-width="13"/><path d="M35 45h0M71 9h0M71 81h0M125 81h0" stroke="#d4b06a" stroke-width="4"/></g>'},
   battleship: {name: 'Battleship', blurb: 'Hide four ships and find theirs first', icon: 'ship', turns: true, blank: '', fits: /^[.ox]{128}$/, rule: 'A hit means you shoot again. Sink all four ships to win.',
     cover: '<path d="M8 0v90M24 0v90M40 0v90M56 0v90M72 0v90M88 0v90M104 0v90M120 0v90M136 0v90M152 0v90M0 5h160M0 21h160M0 37h160M0 53h160M0 69h160M0 85h160" stroke="#5ec8d8" stroke-opacity=".22"/><g fill="#93a5cb"><rect x="26" y="23" width="60" height="12" rx="6"/><rect x="122" y="23" width="12" height="44" rx="6"/><rect x="58" y="55" width="28" height="12" rx="6"/></g><g fill="none" stroke-linecap="round"><path d="M16 45h0M48 45h0M96 13h0M112 61h0M144 77h0M32 77h0M80 77h0M144 29h0" stroke="#f2ecdd" stroke-opacity=".7" stroke-width="4.5"/><path d="M128 29h0M128 45h0M64 61h0" stroke="#d9574a" stroke-width="11"/><path d="M125.5 26.5l5 5m0-5l-5 5M125.5 42.5l5 5m0-5l-5 5M61.5 58.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="1.8"/></g>'},
-  rps: {name: 'Rock paper scissors', blurb: 'First to win two rounds, with hidden picks', icon: 'scissors', turns: false, blank: '',
+  rps: {name: 'Rock paper scissors', blurb: 'Hidden picks, first to win two rounds', icon: 'scissors', turns: false, blank: '',
     cover: '<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2ecdd"><use href="#i-rock" x="14" y="27" width="36" height="36"/><use href="#i-scissors" x="110" y="27" width="36" height="36"/></g><use href="#i-paper" x="62" y="27" width="36" height="36" stroke="#d4b06a"/></g>'},
 };
 // the rules, as plain functions of the moves. 'a' is a piece of the player who sent the challenge, 'b' of the player who was challenged
@@ -3118,16 +3119,17 @@ async function gamesTick() {
 setInterval(gamesTick, 1000);
 
 /* the card */
-const gamesBusy = () => !!$('#dlg-game').open;
+const gamesBusy = () => !!$('#dlg-game').open; let gLater = 0;
 function renderGames() {
   const box = $('#games'), on = cloudOn && !PHONE && !locked && !!sess;
   box.hidden = !(on && (GM.ok || (GM.missing && CAT.admin)));
   if (box.hidden) return;
+  if (box.matches(':active')) { clearTimeout(gLater); gLater = setTimeout(renderGames, 150); return; } // you are pressing a button on it, and drawing it again now would lose that click
   if (!GM.ok) return box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games')), h('p', {class: 'muted'}, 'Games need one more step. Run supabase/games.sql in the Supabase SQL Editor (see SYNC.md), then open Shift Desk again. Only you can see this note.'));
   const rows = gamesSorted(), need = rows.filter(myTurn).length, record = latestRecord();
   box.replaceChildren(h('div', {class: 'card-head'}, h('h2', {}, 'Games', need ? h('span', {class: 'tbadge', 'data-n': String(need), 'aria-hidden': 'true'}) : null, need ? h('span', {class: 'sr-only'}, ` ${need} waiting for you`) : null),
     h('div', {class: 'gm-top'}, h('button', {class: 'btn sm', type: 'button', onclick: () => openChallenge()}, ico('gamepad-2'), 'Challenge'), h('button', {class: 'btn sm', type: 'button', onclick: openLibrary}, ico('layout-grid'), 'Library'))),
-    ...(record ? [h('p', {class: 'meta gm-record'}, ico('trophy', 14), h('span', {}, `Latest record: ${nameOf(record.user)}, ${points(record.score)} in ${SOLO[record.game].name}`))] : []),
+    ...(record ? [h('p', {class: 'meta gm-record'}, ico('trophy', 14), h('span', {}, `Latest record: ${nameOf(record.user)}, ${scText(record.game, record.score)} in ${SOLO[record.game].name}`))] : []),
     rows.length ? h('ul', {class: 'glist'}, rows.map(gameItem)) : h('p', {class: 'muted'}, 'No games yet. Challenge a colleague, or open the library to play on your own.'));
 }
 function gameItem(g) {
@@ -3457,12 +3459,14 @@ const SOLO = window.SHIFTDESK_SOLO || {}; // empty when solo-games.js did not lo
 const SCSEL = 'user_id,game,score,updated_at';
 const scRow = r => {
   const user = str(r?.user_id), game = str(r?.game), score = Number(r?.score), raw = str(r?.updated_at);
-  return CAT_ID.test(user) && Object.hasOwn(SOLO, game) && Number.isInteger(score) && score >= 0 && score <= 9999999 && Number.isFinite(Date.parse(raw)) ? {user, game, score, raw} : null;
+  return CAT_ID.test(user) && Object.hasOwn(SOLO, game) && Number.isInteger(score) && score >= (SOLO[game].low ? 1 : 0) && score <= 9999999 && Number.isFinite(Date.parse(raw)) ? {user, game, score, raw} : null;
 };
-const scSort = rows => rows.sort((a, b) => b.score - a.score || a.raw.localeCompare(b.raw)); // the highest first, and when two are level the one who got there first
+const beats = (game, a, b) => a > 0 && (!b || (SOLO[game].low ? a < b : a > b)); // is a better than b? In a game against the clock (low) the shortest time is the best. 0 means there is nothing yet
+const scSort = rows => rows.sort((a, b) => a.game.localeCompare(b.game) || (SOLO[a.game].low ? a.score - b.score : b.score - a.score) || a.raw.localeCompare(b.raw)); // for each game the best first, and when two are level the one who got there first
 const scOf = game => SC.rows.filter(r => r.game === game), scMine = game => SC.rows.find(r => r.game === game && r.user === sess?.uid);
 const scOn = game => SC.ok && !SC.no.includes(game); // is there a team list for this game?
 const whoIs = id => id === sess?.uid ? `${nameOf(id)} (you)` : nameOf(id), points = n => n.toLocaleString();
+const clockText = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, scText = (game, n) => SOLO[game].low ? clockText(n) : points(n); // 1:05, or 4,200
 async function scFetch() {
   const r = (await rest(`shiftdesk_scores?select=${SCSEL}&order=score.desc&limit=1000`)).data;
   if (!Array.isArray(r)) throw new Error('The scores answered in an unexpected way');
@@ -3473,11 +3477,11 @@ function soloSaved(game) { // your best as this PC has it
   const b = sess ? lsGet(soloKey(game)) : null, n = (v, least, most) => Number.isInteger(v) ? Math.max(least, Math.min(most, v)) : least; // within what the table takes
   return b && n(b.score, 0, 9999999) ? {score: n(b.score, 0, 9999999), lines: n(b.lines, 0, 99999), level: n(b.level, 1, 99)} : null;
 }
-const soloBest = game => Math.max(soloSaved(game)?.score || 0, scMine(game)?.score || 0); // also when you made it on another PC
+const soloBest = game => { const here = soloSaved(game)?.score || 0, there = scMine(game)?.score || 0; return beats(game, here, there) ? here : there; }; // also when you made it on another PC
 async function soloSubmit(game) { // your best goes up to the list when it beats what is there (one row per person and game)
   const b = soloSaved(game); if (!b || !scOn(game) || !cloudOn || !sess) return;
   for (let tries = 0; tries < 2; tries++) {
-    const mine = scMine(game); if (mine && b.score <= mine.score) return;
+    const mine = scMine(game); if (mine && !beats(game, b.score, mine.score)) return;
     await ensureMyName().catch(() => {}); // the list shows names, so a person who has only used the phone gets one first
     let res;
     try {
@@ -3506,7 +3510,7 @@ async function loadScores() {
 }
 function soloKeepBest() { // your best so far stays on this PC and goes to the team list
   if (!sess || !solo?.score) return;
-  if (solo.score > (soloSaved(soloAt)?.score || 0)) lsSet(soloKey(soloAt), {score: solo.score, lines: solo.lines, level: solo.level});
+  if (beats(soloAt, solo.score, soloSaved(soloAt)?.score)) lsSet(soloKey(soloAt), {score: solo.score, lines: solo.lines, level: solo.level});
   soloSubmit(soloAt).then(scShow).catch(x => { if (x instanceof AuthError) gamesFail(x); }); // a hiccup leaves it on this PC, and it goes up the next time the list is read
 }
 function latestRecord() { // of the people at the top of each list, the one who got there last
@@ -3528,45 +3532,46 @@ function soloRender() {
 }
 function soloList() { // the top five, and you if you are further down
   const rows = scOf(soloAt), ix = rows.findIndex(r => r.user === sess?.uid); if (!rows.length) return null;
-  const li = (r, i) => h('li', {class: r.user === sess?.uid ? 'me' : ''}, h('span', {class: 'tr'}, String(i + 1)), h('span', {class: 'tn'}, whoIs(r.user)), h('span', {class: 'tp'}, points(r.score)));
-  return h('div', {class: 'sl-high'}, h('h4', {}, ico('trophy', 14), 'High scores'), h('ol', {}, rows.slice(0, 5).map(li), ix >= 5 ? [h('li', {class: 'gap', 'aria-hidden': 'true'}, '...'), li(rows[ix], ix)] : []));
+  const li = (r, i) => h('li', {class: r.user === sess?.uid ? 'me' : ''}, h('span', {class: 'tr'}, String(i + 1)), h('span', {class: 'tn'}, whoIs(r.user)), h('span', {class: 'tp'}, scText(soloAt, r.score)));
+  return h('div', {class: 'sl-high'}, h('h4', {}, ico('trophy', 14), SOLO[soloAt].low ? 'Best times' : 'High scores'), h('ol', {}, rows.slice(0, 5).map(li), ix >= 5 ? [h('li', {class: 'gap', 'aria-hidden': 'true'}, '...'), li(rows[ix], ix)] : []));
 }
 function soloOverlay() { // the words over the board: before a game, during a pause and at the end
-  const o = $('#soloOver'), st = solo.state, res = solo.result, best = soloBest(soloAt);
+  const o = $('#soloOver'), st = solo.state, res = solo.result, best = soloBest(soloAt), low = SOLO[soloAt].low;
   o.hidden = st === 'playing'; if (o.hidden) { soloSigO = ''; return; }
-  const sig = JSON.stringify([soloAt, st, solo.score, res, scOf(soloAt), INB.names, best]); if (sig === soloSigO) return; soloSigO = sig;
-  const go = label => h('button', {class: 'btn primary', type: 'button', id: 'btnSoloGo', onclick: soloGo}, label), flag = res?.record ? 'New team record!' : res?.pb ? 'New personal best!' : '';
+  const team = scOn(soloAt), sig = JSON.stringify([soloAt, st, solo.score, res, team, scOf(soloAt), INB.names, best]); if (sig === soloSigO) return; soloSigO = sig;
+  const go = label => h('button', {class: 'btn primary', type: 'button', id: 'btnSoloGo', onclick: soloGo}, label), flag = res?.record && team ? 'New team record!' : res?.pb ? 'New personal best!' : '', big = low ? solo.score && scText(soloAt, solo.score) : `${points(solo.score)} ${solo.score === 1 ? 'point' : 'points'}`; // against the clock there is only a result when you solved it
   const kids = st === 'ready' ? [h('h3', {}, SOLO[soloAt].name), h('p', {}, SOLO[soloAt].how), go('Start')]
     : st === 'paused' ? [h('h3', {}, 'Paused'), go('Resume')]
-    : [h('h3', {}, 'Game over'), h('p', {}, solo.why), h('p', {class: 'sl-big'}, `${points(solo.score)} ${solo.score === 1 ? 'point' : 'points'}`), flag && h('p', {class: 'sl-flag'}, flag), go('Play again')];
-  if (st !== 'paused') kids.push(soloList() || (best ? h('p', {}, `Your best: ${points(best)}`) : null));
+    : [h('h3', {}, solo.won ? 'Solved!' : 'Game over'), h('p', {}, solo.why), big && h('p', {class: 'sl-big'}, big), flag && h('p', {class: 'sl-flag'}, flag), go('Play again')];
+  if (st !== 'paused') kids.push(soloList() || (best ? h('p', {}, `Your best: ${scText(soloAt, best)}`) : null));
   const had = o.contains(document.activeElement); o.replaceChildren(...kids.filter(Boolean)); if (had) $('#btnSoloGo').focus(); // a button you were on stays focused when the words change. Nothing grabs focus when a game ends, so a key you are still pressing cannot start the next one
 }
 function soloPanel() {
-  const best = Math.max(soloBest(soloAt), solo.score), stats = SOLO[soloAt].stats(solo), top = scOf(soloAt)[0], by = top ? whoIs(top.user) : '';
-  const sig = JSON.stringify([soloAt, solo.state, solo.score, best, stats, scOn(soloAt), top?.score, by]); if (sig === soloSigP) return; soloSigP = sig;
+  const G = SOLO[soloAt], best = G.low ? soloBest(soloAt) : Math.max(soloBest(soloAt), solo.score), stats = G.stats(solo), top = scOf(soloAt)[0], by = top ? whoIs(top.user) : '', now = G.low ? clockText(Math.floor(solo.ms / 1000)) : points(solo.score), back = solo.state === 'playing' && !!G.canUndo?.(solo);
+  const sig = JSON.stringify([soloAt, solo.state, now, best, stats, scOn(soloAt), top?.score, by, back]); if (sig === soloSigP) return; soloSigP = sig;
   const pause = $('#btnSoloPause'); pause.textContent = solo.state === 'paused' ? 'Resume' : 'Pause'; pause.disabled = solo.state === 'ready' || solo.state === 'over';
-  $('#soloScore').textContent = points(solo.score); $('#soloBest').textContent = points(best);
+  $('#soloWhat').textContent = G.low ? 'Time' : 'Score'; $('#soloScore').textContent = now; $('#soloBest').textContent = best || !G.low ? scText(soloAt, best) : 'None yet'; $('#btnSoloUndo').disabled = !back;
   $('#soloStats').replaceChildren(...stats.map(([label, value]) => h('div', {class: 'sl-stat'}, h('span', {class: 'sl-lbl'}, label), h('span', {class: 'sl-val'}, value.toLocaleString()))));
   $('#soloTeam').hidden = !scOn(soloAt); // no list (games.sql not run again, or no connection): no team box rather than a wrong "None yet"
-  $('#soloRecord').textContent = top ? points(top.score) : 'None yet'; $('#soloRecordBy').textContent = by;
+  $('#soloRecord').textContent = top ? scText(soloAt, top.score) : 'None yet'; $('#soloRecordBy').textContent = by;
 }
 function soloAfter() { // after anything happened: the end of a game, what a screen reader should hear, and the picture
   if (solo.state === 'over' && !solo.result) {
-    const others = scOf(soloAt).find(r => r.user !== sess?.uid)?.score || 0, pb = solo.score > solo.was && solo.score >= soloBest(soloAt);
-    solo.result = {pb, record: pb && scOn(soloAt) && solo.score > others}; solo.overAt = Date.now(); solo.note = `Game over. ${solo.why}. Score ${solo.score}`; soloKeepBest();
+    const others = scOf(soloAt).find(r => r.user !== sess?.uid)?.score || 0, pb = beats(soloAt, solo.score, solo.was) && !beats(soloAt, soloBest(soloAt), solo.score);
+    solo.result = {pb, record: pb && scOn(soloAt) && beats(soloAt, solo.score, others)}; solo.overAt = Date.now(); solo.note = `${solo.won ? 'Solved' : 'Game over'}. ${solo.why}${solo.score || !SOLO[soloAt].low ? `. ${SOLO[soloAt].low ? 'Time' : 'Score'} ${scText(soloAt, solo.score)}` : ''}`; soloKeepBest();
   }
   if (solo.note) { $('#soloLive').textContent = solo.note; solo.note = ''; }
   soloRender(); soloPanel(); soloOverlay();
 }
 function soloLoop(now) {
   soloRaf = 0; if (solo.state !== 'playing' || !$('#dlg-solo').open) return;
-  const G = SOLO[soloAt], ms = now - soloStamp; if (ms > 0) { G.tick(solo, Math.min(100, ms)); soloStamp = now; soloAfter(); }
-  if (solo.state === 'playing' && !G.still?.(solo)) soloRaf = requestAnimationFrame(soloLoop);
+  const G = SOLO[soloAt], ms = now - soloStamp, sec = Math.floor(solo.ms / 1000), quiet = G.clock && G.still?.(solo); // quiet: only the clock runs, so the picture is drawn once a second
+  if (ms > 0) { G.tick(solo, Math.min(100, ms)); soloStamp = now; if (!quiet || !G.still(solo) || Math.floor(solo.ms / 1000) !== sec) soloAfter(); }
+  if (solo.state === 'playing' && (G.clock || !G.still?.(solo))) soloRaf = requestAnimationFrame(soloLoop);
 }
 function soloRun(wait = 0) { if (soloRaf || solo.state !== 'playing') return; soloStamp = performance.now() + wait; soloRaf = requestAnimationFrame(soloLoop); }
 function soloStart() {
-  const G = SOLO[soloAt]; solo = soloAll[soloAt] = G.fresh(); solo.uid = sess.uid; solo.was = soloBest(soloAt); solo.state = 'playing'; G.start(solo); soloAfter(); $('#soloStage').focus(); soloRun(); // was: your best before this game
+  const G = SOLO[soloAt]; solo = soloAll[soloAt] = G.fresh(); solo.uid = sess.uid; solo.was = soloBest(soloAt); solo.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; solo.state = 'playing'; G.start(solo); soloAfter(); $('#soloStage').focus(); soloRun(); // was: your best before this game
   if (Date.now() - scoresAt > 20000) loadScores().catch(() => {}); // the list is read again as a game starts, so "new team record" at the end is judged against a fresh list
 }
 function soloPause() { // a game without a clock just waits
@@ -3584,7 +3589,7 @@ function openSolo(k) {
   if (!sess || !SOLO[k]) return; const G = SOLO[k], hints = G.clock ? [...G.keys, ['P', 'pause']] : G.keys;
   if (soloAll[k]?.uid !== sess.uid) { soloAll[k] = G.fresh(); soloAll[k].uid = sess.uid; }
   soloAt = k; solo = soloAll[k]; soloSigP = soloSigO = ''; $('#soloLive').textContent = '';
-  $('#soloTitle').textContent = G.name; $('#soloStage').setAttribute('aria-label', `${G.name} board`); $('#btnSoloPause').hidden = !G.clock;
+  $('#soloTitle').textContent = G.name; $('#soloStage').setAttribute('aria-label', `${G.name} board`); $('#btnSoloPause').hidden = !G.clock; $('#btnSoloUndo').hidden = !G.undo; $('#soloBoard').style.cursor = '';
   $('#soloKeys').replaceChildren(...hints.flatMap(([key, what], i) => [i ? ' · ' : '', h('b', {}, key), ' ' + what]));
   $('#soloMore').replaceChildren(...(G.side || []).map(([label]) => h('div', {class: 'sl-box'}, h('span', {class: 'sl-lbl'}, label), h('canvas', {class: 'sl-prev', 'aria-hidden': 'true'}))));
   soloFit(); soloAfter(); $('#dlg-solo').showModal(); (solo.state === 'playing' ? $('#soloStage') : $('#btnSoloGo')).focus(); soloRun();
@@ -3596,12 +3601,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && $('
 addEventListener('resize', () => { if ($('#dlg-solo').open) { soloFit(); soloAfter(); } });
 $('#btnSoloLib').addEventListener('click', () => { soloPause(); $('#dlg-solo').close(); openLibrary(); });
 $('#btnSoloPause').addEventListener('click', () => { if (solo.state === 'paused') return soloGo(); soloPause(); $('#soloStage').focus(); });
+$('#btnSoloUndo').addEventListener('click', () => { SOLO[soloAt].undo(solo); $('#soloStage').focus(); soloPlayed(); });
 $('#btnSoloNew').addEventListener('click', async () => {
-  if ((solo.state === 'playing' || solo.state === 'paused') && solo.score > 0) { soloPause(); if (!await confirmBox('Start a new game?', 'The game you are playing now will end.', 'New game')) return; }
+  if ((solo.state === 'playing' || solo.state === 'paused') && solo.score > 0) { soloPause(); if (!await confirmBox('Start a new game?', 'The game you are playing now will end.', 'New game')) return; soloKeepBest(); }
   soloStart();
 });
 function soloPlayed() { // after a key or the mouse. A game that rests between moves shows the move at once when you asked for less motion
-  if (SOLO[soloAt].still && matchMedia('(prefers-reduced-motion:reduce)').matches) SOLO[soloAt].tick(solo, 250);
+  const G = SOLO[soloAt]; if (G.still && !G.clock && matchMedia('(prefers-reduced-motion:reduce)').matches) G.tick(solo, 250);
   soloAfter(); soloRun();
 }
 $('#dlg-solo').addEventListener('keydown', e => {
@@ -3615,10 +3621,11 @@ $('#dlg-solo').addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (solo) SOLO[soloAt].keyup?.(solo, e.key); });
 function soloPoint(what, e) { // the mouse or a finger on the board, measured in squares
   const G = SOLO[soloAt]; if (!G?.point || solo.state !== 'playing' || !$('#dlg-solo').open) return;
-  const r = $('#soloBoard').getBoundingClientRect(); G.point(solo, what, (e.clientX - r.left) / soloCell, (e.clientY - r.top) / soloCell);
-  if (what !== 'move') soloPlayed();
+  const r = $('#soloBoard').getBoundingClientRect(), more = G.point(solo, what, (e.clientX - r.left) / soloCell, (e.clientY - r.top) / soloCell); $('#soloBoard').style.cursor = solo.hot ? 'pointer' : '';
+  if (more || what !== 'move') soloPlayed();
 }
-$('#soloStage').addEventListener('pointerdown', e => { if (e.button === 0) soloPoint('down', e); });
+$('#soloStage').addEventListener('pointerdown', e => { if (SOLO[soloAt].alt && (e.button === 2 || (e.button === 0 && e.ctrlKey))) soloPoint('alt', e); else if (e.button === 0) soloPoint('down', e); });
+$('#soloStage').addEventListener('contextmenu', e => { if (SOLO[soloAt].alt) e.preventDefault(); }); // the right button belongs to a game that uses it
 for (const what of ['move', 'up']) addEventListener('pointer' + what, e => soloPoint(what, e)); // anywhere in the window, so a drag may end outside the board
 
 // the library: a tile for every game
@@ -3627,7 +3634,7 @@ const libTile = (k, G, fn, ...more) => h('button', {class: 'lib-tile', type: 'bu
 function soloTile(k) { // a game on your own also says who holds the record, your best, and whether one is waiting for you
   const top = scOf(k)[0], best = soloBest(k), mine = top?.user === sess.uid, going = ['playing', 'paused'].includes(soloAll[k]?.state) && soloAll[k].uid === sess.uid;
   const line = (who, score, cup) => h('span', {class: 'lib-row' + (cup ? ' top' : '')}, cup && ico('trophy', 14), h('span', {class: 'lib-who'}, who), h('span', {}, score));
-  return libTile(k, SOLO[k], openSolo, h('span', {class: 'lib-score'}, top && line(mine ? 'You' : nameOf(top.user), points(top.score), true), !mine && (top || best ? line('Your best', best ? points(best) : 'none') : line('No score yet', ''))),
+  return libTile(k, SOLO[k], openSolo, h('span', {class: 'lib-score'}, top && line(mine ? 'You' : nameOf(top.user), scText(k, top.score), true), !mine && (top || best ? line('Your best', best ? scText(k, best) : 'none') : line('No score yet', ''))),
     going && h('span', {class: 'lib-flag'}, 'Paused'));
 }
 function renderLibrary() {
