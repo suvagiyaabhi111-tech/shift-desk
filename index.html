@@ -764,6 +764,61 @@ button.ship:focus-visible{outline:2px solid #e8d6a8;outline-offset:1px}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(calc(var(--fall,3) * -54px));opacity:.3}to{transform:none;opacity:1}}
 @keyframes flip{from{transform:scaleX(0)}to{transform:none}}
+/* ----- snakes and ladders, Ludo and the die ----- */
+.dgame{display:flex;flex-direction:column;align-items:center;gap:12px}
+.droll{display:flex;align-items:center;gap:14px;width:100%;max-width:480px}
+.dtext{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.dstory{flex:1;min-width:0;min-height:20px;overflow-wrap:anywhere}
+.dtext .btn{flex:none}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);flex:none;width:52px;height:52px;padding:8px;border-radius:12px;background:#f2ecdd;box-shadow:inset 0 0 0 1px rgb(19 32 63/.35),0 2px 6px rgb(0 0 0/.25)}
+.die i{place-self:center;width:9px;height:9px;border-radius:50%}
+.die i.on{background:#13203f}
+.die.tumble{animation:tumble .5s var(--ease)}
+.die.rolling{animation:shake .45s linear infinite}
+@keyframes tumble{from{transform:rotate(-200deg) scale(.6);opacity:.4}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) translateY(-3px)}75%{transform:rotate(14deg) translateY(-3px)}}
+@keyframes glow{from{transform:scale(1)}to{transform:scale(1.1)}}
+.slwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.snl{--cs:42px;--cs:clamp(26px,calc((100vh - 492px) / 10),42px);--cs:clamp(26px,calc((100dvh - 492px) / 10),42px);position:relative;display:grid;grid-template-columns:repeat(10,var(--cs));grid-auto-rows:var(--cs);padding:8px;border-radius:16px;background:#13203f;border:1px solid var(--brass-line)}
+.slc{position:relative;background:#1d2f5a}
+.slc.alt{background:#27396d}
+.slc.goal{background:#6e5522}
+.slc b{position:absolute;left:0;top:0;z-index:2;padding:2px 3px 1px;border-radius:0 0 5px 0;background:inherit;font:500 10px/12px var(--mono);color:#c9d1e6} /* the number sits on a chip of the square's own colour, so a snake or a ladder never hides it */
+.slc.goal b{color:#fff}
+.slc .disc{inset:auto;right:5px;bottom:5px;width:50%;height:50%;z-index:2;box-shadow:0 0 0 1px #0d1424}
+.slc .disc.half.l{right:auto;left:4px}.slc .disc.half.r{right:4px}
+.slc .disc.new{animation:pop .28s var(--ease)}
+.slart{position:absolute;inset:8px;z-index:1;pointer-events:none}
+.slart svg{display:block;width:100%;height:100%}
+.lad path{fill:none;stroke:#d4b06a;stroke-width:.8;stroke-linecap:round}
+.sno path,.snk path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sno path{stroke:#0d1424;stroke-width:3;stroke-opacity:.6}
+.snk path{stroke:#58b9c9;stroke-width:1.9}
+.snh circle{fill:#58b9c9;stroke:#0d1424;stroke-width:.5}.snh .eye{fill:#0d1424;stroke:none}
+.slstart{display:flex;align-items:center;gap:14px;color:var(--text-2);font:400 13px/18px var(--mono)}
+.slstart .tray{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.slstart .disc{position:relative;inset:auto;display:inline-block;width:18px;height:18px;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
+#dlg-game:has(.ludo){width:min(560px,calc(100vw - 32px))}
+.ludo{--cs:32px;--cs:clamp(18px,calc((100vh - 466px) / 15),32px);--cs:clamp(18px,calc((100dvh - 466px) / 15),32px);padding:8px;border-radius:16px;background:#13203f;border:1px solid var(--brass-line)}
+.lboard{position:relative;width:calc(15 * var(--cs));height:calc(15 * var(--cs))}
+.lback{position:absolute;inset:0}
+.lback svg{display:block;width:100%;height:100%}
+.lp{--w:max(var(--cs),24px);position:absolute;left:calc(var(--c) * var(--cs) - (var(--w) - var(--cs)) / 2);top:calc(var(--r) * var(--cs) - (var(--w) - var(--cs)) / 2);display:block;width:var(--w);height:var(--w);margin:0;padding:0;border:0;background:none} /* a piece is never a smaller target than 24 pixels, even on a small board */
+.lp .disc{inset:calc((var(--w) - var(--cs) * .76) / 2);box-shadow:0 0 0 1px rgb(0 0 0/.45)}
+.lp.half .disc{inset:calc((var(--w) - var(--cs) * .56) / 2)}.lp.half.l{transform:translateX(-18%)}.lp.half.r{transform:translateX(18%)}
+.lp .cnt{position:absolute;right:0;bottom:0;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#0d1424;color:#f2ecdd;font:600 10px/14px var(--mono);text-align:center}
+.lp.last .disc{box-shadow:0 0 0 2px #13203f,0 0 0 3.5px rgb(255 255 255/.55)}
+.lp.can{z-index:3;cursor:pointer}
+.lp.can .disc{box-shadow:0 0 0 2px #13203f,0 0 0 4px #fff;animation:glow .7s ease-in-out infinite alternate}
+.lp.can:focus-visible{outline:none}.lp.can:focus-visible .disc{box-shadow:0 0 0 2px #13203f,0 0 0 5px #e8d6a8}
+.lghost{position:absolute;left:calc(var(--c) * var(--cs));top:calc(var(--r) * var(--cs));z-index:2;width:var(--cs);height:var(--cs);pointer-events:none}
+.lghost::after{content:"";position:absolute;inset:14%;border-radius:50%;border:2.5px dashed #fff}
+@media (max-height:899px){.snl{--cs:clamp(26px,calc((100vh - 420px) / 10),42px);--cs:clamp(26px,calc((100dvh - 420px) / 10),42px)}.ludo{--cs:clamp(18px,calc((100vh - 394px) / 15),32px);--cs:clamp(18px,calc((100dvh - 394px) / 15),32px)}#dlg-game:has(.dgame) .gnote{display:none}} /* the board gets smaller with the window, and below 900 high the rule goes: the board and the die have to fit */
+@media (max-height:700px){.snl{--cs:clamp(26px,calc((100vh - 378px) / 10),42px);--cs:clamp(26px,calc((100dvh - 378px) / 10),42px)}.ludo{--cs:clamp(18px,calc((100vh - 352px) / 15),32px);--cs:clamp(18px,calc((100dvh - 352px) / 15),32px)}.die{width:44px;height:44px;padding:6px}.die i{width:8px;height:8px}.gstage:has(.dgame){padding:0}}
+@media (max-height:620px){.snl{--cs:clamp(24px,calc((100vh - 386px) / 10),42px);--cs:clamp(24px,calc((100dvh - 386px) / 10),42px)}.slc b{font-size:8px;line-height:10px}.dgame{gap:8px}}
+@media (max-width:480px){.dtext{flex-wrap:wrap}}
+@media (max-width:420px){.snl{--cs:26px}.ludo{--cs:17px}.slc b{font-size:8px;line-height:10px}}
+@media (prefers-reduced-motion:reduce){.die.tumble,.die.rolling,.slc .disc.new,.lp.can .disc{animation:none}}
 @media (prefers-reduced-motion:reduce){.tcell.new svg,.disc.new,.fcell .disc.new,.dbox .disc.new,.rsq .disc.new,.rsq .disc.flip,.sq.new::before,.sq.new::after,.sq.new svg{animation:none}}
 @media (max-height:780px){.five{--cs:34px}.ck,.revi{--cs:38px}.sea{--cs:30px}.sea.laying{--cs:36px}.dots{grid-template-columns:repeat(4,24px 42px) 24px;grid-template-rows:repeat(4,24px 42px) 24px}}
 @media (max-height:700px){#dlg-game .dlg{--pad:16px;gap:10px}.five{--cs:32px}.ck,.revi{--cs:35px}.sea.laying{--cs:33px}} /* a low window: everything in view without scrolling */
@@ -832,6 +887,7 @@ body.has-chatfab .wrap{padding-bottom:104px}
 body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 @media (min-width:1270px){body.has-chatfab .wrap:has(#games:not([hidden])){padding-bottom:32px}} /* eight games beside each other: the last row has seven, and the chat bubble sits in the free place */
 @media (min-width:1270px) and (max-height:700px){body.has-chatfab .wrap:has(#games:not([hidden])){padding-bottom:16px}}
+@media (max-height:800px){.lib-blurb{display:none}.lib-tile{padding-bottom:8px}.lib-name{margin-top:6px}.lib-cover svg{height:64px}} /* seventeen games in three rows: below this height the tiles keep their picture and name (the words are in the tile's tooltip) so everything stays in view */
 @media (max-height:700px){.wrap:has(#games:not([hidden])){padding-top:16px}#games .page-head{margin-bottom:8px}.glist{margin-bottom:12px}.lib-sec+.lib-sec{margin-top:12px}} /* a low window: all the games in view without scrolling */
 .phone .chatfab{display:none!important}
 .chatrows{display:flex;flex-direction:column;margin:0 -12px -8px;padding:0;list-style:none}
@@ -963,6 +1019,8 @@ body.has-chatfab .wrap:has(#home.hasboard:not([hidden])){padding-bottom:32px}
 <symbol id="i-five" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /> <path d="M14.8 8.2h-4.6l-.7 3.6a3 3 0 0 1 1.9-.6 2.7 2.7 0 0 1 2.8 2.8 2.8 2.8 0 0 1-2.8 2.8c-1.1 0-2-.5-2.5-1.3" /></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="5" r="1.5" /> <circle cx="19" cy="5" r="1.5" /> <circle cx="5" cy="19" r="1.5" /> <circle cx="19" cy="19" r="1.5" /> <path d="M7.5 5h9" /> <path d="M19 7.5v9" /> <path d="M5 7.5v9" /></symbol>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /> <circle cx="8" cy="8" r="1" /> <circle cx="16" cy="8" r="1" /> <circle cx="12" cy="12" r="1" /> <circle cx="8" cy="16" r="1" /> <circle cx="16" cy="16" r="1" /></symbol>
+<symbol id="i-ladder" viewBox="0 0 24 24"><path d="M8 3v18" /> <path d="M16 3v18" /> <path d="M8 7.5h8" /> <path d="M8 12h8" /> <path d="M8 16.5h8" /></symbol>
 <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 18a6 6 0 0 0 0-12v12z" /></symbol>
 <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 10.189V14" /> <path d="M12 2v3" /> <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" /> <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76" /> <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol>
 <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
@@ -2867,6 +2925,10 @@ const GAMES = { // cover: its picture on the Games tab, what goes inside an <svg
     cover: '<path d="M26 0v90M44 0v90M62 0v90M80 0v90M98 0v90M116 0v90M134 0v90M26 18h108M26 36h108M26 54h108M26 72h108" stroke="#f2ecdd" stroke-opacity=".2"/><g fill="none" stroke-linecap="round"><path d="M53 27h0M71 45h0M89 63h0M89 27h0M107 45h0" stroke="#d4b06a" stroke-width="13"/><path d="M71 27h0M89 45h0M71 63h0M53 45h0M107 63h0" stroke="#f2ecdd" stroke-width="13"/><path d="M35 45h0M71 9h0M71 81h0M125 81h0" stroke="#d4b06a" stroke-width="4"/></g>'},
   battleship: {name: 'Battleship', blurb: 'Hide four ships and find theirs first', icon: 'ship', turns: true, blank: '', fits: /^[.ox]{128}$/, rule: 'A hit means you shoot again. Sink all four ships to win.',
     cover: '<path d="M8 0v90M24 0v90M40 0v90M56 0v90M72 0v90M88 0v90M104 0v90M120 0v90M136 0v90M152 0v90M0 5h160M0 21h160M0 37h160M0 53h160M0 69h160M0 85h160" stroke="#5ec8d8" stroke-opacity=".22"/><g fill="#93a5cb"><rect x="26" y="23" width="60" height="12" rx="6"/><rect x="122" y="23" width="12" height="44" rx="6"/><rect x="58" y="55" width="28" height="12" rx="6"/></g><g fill="none" stroke-linecap="round"><path d="M16 45h0M48 45h0M96 13h0M112 61h0M144 77h0M32 77h0M80 77h0M144 29h0" stroke="#f2ecdd" stroke-opacity=".7" stroke-width="4.5"/><path d="M128 29h0M128 45h0M64 61h0" stroke="#d9574a" stroke-width="11"/><path d="M125.5 26.5l5 5m0-5l-5 5M125.5 42.5l5 5m0-5l-5 5M61.5 58.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="1.8"/></g>'},
+  snakes: {name: 'Snakes and ladders', blurb: 'Roll, climb the ladders, dodge the snakes', icon: 'ladder', turns: true, blank: '', fits: /^(0\d\d|100){2}[.ab][0-6](0\d\d|100){2}$/, rule: 'Roll the die and move that many squares. A ladder takes you up, a snake takes you down. A six means another roll. First to square 100 wins, with the exact number.',
+    cover: '<path d="M30 0v90M55 0v90M80 0v90M105 0v90M130 0v90M0 22h160M0 45h160M0 68h160" stroke="#f2ecdd" stroke-opacity=".14"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M38 84L58 8M52 86L72 10" stroke="#d4b06a" stroke-width="3"/><path d="M41 72.6L55 74.6M46 53.6L60 55.6M51 34.6L65 36.6M56 15.6L70 17.6" stroke="#d4b06a" stroke-width="2.4"/><path d="M122 10c-16 10 14 18-2 28s14 18-4 30" stroke="#0d1424" stroke-width="10"/><path d="M122 10c-16 10 14 18-2 28s14 18-4 30" stroke="#5ec8d8" stroke-width="6"/></g><circle cx="122" cy="10" r="6" fill="#5ec8d8"/><circle cx="119.6" cy="8" r="1.3" fill="#0d1424"/><circle cx="124.6" cy="8" r="1.3" fill="#0d1424"/><circle cx="92" cy="76" r="7" fill="#d4b06a"/><circle cx="106" cy="79" r="7" fill="#f2ecdd" stroke="#13203f" stroke-width="2"/>'},
+  ludo: {name: 'Ludo', blurb: 'Roll a six, race four pieces home', icon: 'dice', turns: true, blank: '', fits: /^(0\d|[1-4]\d|5[0-7]){8}[0-6][.ab][0-6]\d\d[0-4]$/, rule: 'A six brings a piece out and means another roll. Go clockwise round the board and up your own lane. Land on their piece to send it back, unless it stands on a star or a start square. First to get all four home wins, with the exact number.',
+    cover: '<path d="M69 4h22v30h35v22h-35v30h-22v-30h-35v-22h35z" fill="#13203f" stroke="#f2ecdd" stroke-opacity=".32" stroke-width="1.5"/><path d="M69 34h22M69 56h22M34 45h92M80 4v82M69 15h22M69 26h22M69 64h22M69 75h22M45 34v22M56 34v22M104 34v22M115 34v22" stroke="#f2ecdd" stroke-opacity=".14"/><path d="M69 34l11 11-11 11z" fill="#d4b06a" fill-opacity=".75"/><path d="M91 34l-11 11 11 11z" fill="#f2ecdd" fill-opacity=".7"/><g fill="none" stroke-linecap="round"><path d="M40 45h0M52 45h0M64 45h0" stroke="#d4b06a" stroke-width="9"/><path d="M96 45h0M108 45h0M120 45h0" stroke="#f2ecdd" stroke-width="9"/></g><g fill="#f2ecdd"><rect x="8" y="7" width="22" height="22" rx="5"/></g><g fill="#13203f"><circle cx="14" cy="13" r="2"/><circle cx="24" cy="13" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="24" cy="23" r="2"/></g>'},
   rps: {name: 'Rock paper scissors', blurb: 'Hidden picks, first to win two rounds', icon: 'scissors', turns: false, blank: '',
     cover: '<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2ecdd"><use href="#i-rock" x="14" y="27" width="36" height="36"/><use href="#i-scissors" x="110" y="27" width="36" height="36"/></g><use href="#i-paper" x="62" y="27" width="36" height="36" stroke="#d4b06a"/></g>'},
 };
@@ -2962,6 +3024,52 @@ function fleetRandom() { // four ships anywhere in the sea, not over each other
   const any = n => Math.floor(Math.random() * n);
   for (;;) { const ships = SHIPS.map(n => { const v = any(2) === 1, along = any(9 - n), across = any(8); return v ? {r: along, c: across, v} : {r: across, c: along, v}; }); if (!fleetClash(ships).includes(true)) return ships; }
 }
+// Snakes and ladders and Ludo are played with a die, and the die is rolled by the database (supabase/games.sql), so neither player can pick their own number. A player asks for a roll, the cloud answers with the new board.
+// Snakes and ladders: 100 squares, a ladder takes a piece up and a snake takes it down. The board is 14 characters: the square of the player who sent the challenge and of the other one (three digits each, 000 is still at the start),
+// who rolled last ('a', 'b' or '.'), what they rolled, the square they came from and the square the roll took them to before a snake or a ladder (three digits each). It takes the exact number to reach 100. A six means another roll.
+const SL_JUMPS = {1: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100, 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78}; // the square you land on -> the square you end on
+const slRead = b => ({a: +b.slice(0, 3), b: +b.slice(3, 6), by: b[6], roll: +b[7], from: +b.slice(8, 11), lands: +b.slice(11, 14)});
+function slPlay(b, mark, roll) { // the board after that player rolls
+  const s = slRead(b), was = s[mark], pad = n => String(n).padStart(3, '0'); let lands = was + roll, fin = was;
+  if (lands > 100) lands = was; else fin = SL_JUMPS[lands] ?? lands;
+  const t = {...s, [mark]: fin}; return pad(t.a) + pad(t.b) + mark + roll + pad(was) + pad(lands);
+}
+const slEnd = b => { const s = slRead(b); return s.a === 100 ? {mark: 'a'} : s.b === 100 ? {mark: 'b'} : null; };
+const slCell = n => { const i = n - 1, r = Math.floor(i / 10); return {row: 9 - r, col: r % 2 ? 9 - i % 10 : i % 10}; }; // where square n lies on the board (row 0 is the top), square 1 is at the bottom left and the rows turn back and forth
+// Ludo: two players, four pieces each. A piece is a number: 0 is in the yard, 1 to 51 on the way round (1 is its start square), 52 to 56 in its home lane and 57 is home. The board is 22 characters: the four pieces of each player (two digits each, in order),
+// a roll that waits for a piece to be chosen (0 when none), who rolled last, what they rolled, the place the piece they moved came from (99: none could move) and how many pieces it sent back to the yard.
+// A 6 brings a piece out and means another roll. It takes the exact number to get home. Landing on a piece of the other player sends it back to the yard, except on a start square or a star.
+const LD_HOME = 57, LD_SAFE = [0, 8, 13, 21, 26, 34, 39, 47]; // the safe squares of the ring of 52
+const ldRead = b => ({a: b.slice(0, 8).match(/../g).map(Number), b: b.slice(8, 16).match(/../g).map(Number), wait: +b[16], by: b[17], roll: +b[18], from: +b.slice(19, 21), sent: +b[21]});
+const ldMoves = (b, mark, roll) => [...new Set(ldRead(b)[mark])].filter(q => q === 0 ? roll === 6 : q < LD_HOME && q + roll <= LD_HOME).sort((x, y) => x - y); // the places a piece can move from
+const ldRing = (mark, q) => ((mark === 'a' ? 0 : 26) + q - 1) % 52; // the square of the ring of 52 that piece q of that player is on (1 to 51)
+function ldPlay(b, mark, roll, q) { // the board after the piece at place q moves by roll, or null when that is not allowed
+  if (!ldMoves(b, mark, roll).includes(q)) return null;
+  const s = ldRead(b), mine = [...s[mark]], foe = [...s[foeOf(mark)]], dest = q === 0 ? 1 : q + roll; let sent = 0;
+  mine[mine.indexOf(q)] = dest;
+  if (dest <= 51 && !LD_SAFE.includes(ldRing(mark, dest))) foe.forEach((f, j) => { if (f >= 1 && f <= 51 && ldRing(foeOf(mark), f) === ldRing(mark, dest)) { foe[j] = 0; sent++; } });
+  const txt = t => [...t].sort((x, y) => x - y).map(x => String(x).padStart(2, '0')).join('');
+  return (mark === 'a' ? txt(mine) + txt(foe) : txt(foe) + txt(mine)) + '0' + mark + roll + String(q).padStart(2, '0') + sent;
+}
+const ldEnd = b => { const s = ldRead(b); return s.a.every(q => q === LD_HOME) ? {mark: 'a'} : s.b.every(q => q === LD_HOME) ? {mark: 'b'} : null; };
+const LD_RING = (() => { // the 52 squares of the ring as [row, column] on the 15 by 15 board, clockwise from the start square of the player who sent the challenge
+  const r = [];
+  for (let c = 1; c <= 5; c++) r.push([6, c]);
+  for (let y = 5; y >= 0; y--) r.push([y, 6]);
+  r.push([0, 7], [0, 8]);
+  for (let y = 1; y <= 5; y++) r.push([y, 8]);
+  for (let c = 9; c <= 14; c++) r.push([6, c]);
+  r.push([7, 14], [8, 14]);
+  for (let c = 13; c >= 9; c--) r.push([8, c]);
+  for (let y = 9; y <= 14; y++) r.push([y, 8]);
+  r.push([14, 7], [14, 6]);
+  for (let y = 13; y >= 9; y--) r.push([y, 6]);
+  for (let c = 5; c >= 0; c--) r.push([8, c]);
+  r.push([7, 0], [6, 0]);
+  return r;
+})();
+const LD_YARD = {a: [[1.5, 1.5], [1.5, 3.5], [3.5, 1.5], [3.5, 3.5]], b: [[9.5, 9.5], [9.5, 11.5], [11.5, 9.5], [11.5, 11.5]]}; // where the pieces wait: [row, column] of the top left of the piece
+const ldAt = (mark, q) => q === LD_HOME ? [7, mark === 'a' ? 6.1 : 7.9] : q > 51 ? [7, mark === 'a' ? q - 51 : 65 - q] : LD_RING[ldRing(mark, q)]; // where a piece that is out stands
 const RPS = {r: 'Rock', p: 'Paper', s: 'Scissors'}, RPS_BEATS = {r: 's', s: 'p', p: 'r'}, RPS_ICON = {r: 'rock', p: 'paper', s: 'scissors'}, RPS_WINS = 2, RPS_MAX = 5;
 function rpsPlay(m1, m2) { // the rounds both players have picked for, and who has won how many. Over at two round wins, or after five rounds
   const rounds = [], n = Math.min(m1.length, m2.length); let w1 = 0, w2 = 0;
@@ -2976,7 +3084,7 @@ function rpsPlay(m1, m2) { // the rounds both players have picked for, and who h
 function gameEnd(g) {
   let e = null;
   if (g.status === 'invited' || g.status === 'declined') return null;
-  const over = {tictactoe: tttEnd, connect4: c4End, five: fiveEnd, dots: dotsEnd, checkers: ckEnd, reversi: rvEnd, battleship: shEnd}[g.kind];
+  const over = {tictactoe: tttEnd, connect4: c4End, five: fiveEnd, dots: dotsEnd, checkers: ckEnd, reversi: rvEnd, battleship: shEnd, snakes: slEnd, ludo: ldEnd}[g.kind];
   if (over) e = over(g.board);
   else if (g.kind === 'rps') { const r = rpsPlay(g.m1, g.m2); if (r.over) e = {winner: r.winner}; }
   if (e) return {winner: e.draw ? 0 : e.mark ? (e.mark === 'a' ? 1 : 2) : e.winner, line: e.line || []};
@@ -2994,7 +3102,7 @@ const gameRow = g => {
 };
 const LAST = {}; // game id -> the square (or line) played last, so the board can ring it. Only known for moves this page has seen
 function trackLast(prev, row) {
-  if (!prev || !row || prev.id !== row.id || prev.board === row.board) return;
+  if (!prev || !row || prev.id !== row.id || prev.board === row.board || isDice(row)) return;
   const at = []; for (let i = 0; i < (row.kind === 'dots' ? D_EDGES : row.board.length); i++) if (prev.board[i] === '.' && row.board[i] !== '.') at.push(i);
   if (row.kind === 'battleship' && at.length) LAST[row.id] = at.find(i => row.board[i] === 'o') ?? at[0]; // several shots at once: hits, and the miss that ended the turn
   else if (at.length === 1) LAST[row.id] = at[0];
@@ -3008,7 +3116,7 @@ const gamSave = () => lsSet(GKEY, {rows: GM.rows, ok: GM.ok, uid: GM.uid});
 const meNo = g => g.p1 === sess.uid ? 1 : 2, oppId = g => g.p1 === sess.uid ? g.p2 : g.p1, myMark = g => meNo(g) === 1 ? 'a' : 'b';
 const myPicks = g => meNo(g) === 1 ? g.m1 : g.m2, theirPicks = g => meNo(g) === 1 ? g.m2 : g.m1;
 const hereNow = id => Date.now() - (GM.here[id] || 0) < 3 * 6e4;
-const moveWord = g => g.kind === 'battleship' ? 'shot' : 'move';
+const moveWord = g => g.kind === 'battleship' ? 'shot' : g.kind === 'snakes' || (g.kind === 'ludo' && !ldRead(g.board).wait) ? 'roll' : 'move'; // the dice games: your roll, or your move once a piece has to be chosen
 const placing = g => g.kind === 'battleship' && g.status === 'playing' && !g.turn && !gameEnd(g); // both hide their ships first, at the same time
 function myTurn(g) { // is this game waiting for me?
   if (g.status === 'invited') return g.p2 === sess.uid;
@@ -3278,6 +3386,8 @@ function boardEl(g) {
     }
     return h('div', {class: 'dots', role: 'group', 'aria-label': 'Dots and boxes board', 'data-me': myMark(g)}, cells);
   }
+  if (g.kind === 'snakes') return diceArea(g, slBoard(g, can), can);
+  if (g.kind === 'ludo') return diceArea(g, ldBoard(g, can), can);
   if (g.kind === 'checkers') return ckBoard(g, can);
   if (g.kind === 'reversi') return rvBoard(g, can);
   if (g.kind === 'battleship') return placing(g) && can ? shPlace(g) : shBoard(g, can);
@@ -3385,6 +3495,121 @@ function shBoard(g, can) {
   return h('div', {class: 'seas'}, placing(g) ? side(me) : [side(3 - me), side(me)]);
 }
 
+/* snakes and ladders and Ludo: the cloud rolls the die, so a roll (or the choice of a piece) shows only when the cloud has answered */
+const PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]}; // which of the nine places on a die face hold a dot
+const dieEl = (n, cls = '') => h('span', {class: 'die' + (cls ? ' ' + cls : ''), role: 'img', 'aria-label': n ? `The die shows ${n}` : 'The die'}, Array.from({length: 9}, (_, i) => h('i', {class: PIPS[n]?.includes(i) ? 'on' : ''})));
+const isDice = g => g.kind === 'snakes' || g.kind === 'ludo';
+let ROLLING = ''; // the game whose roll is on its way to the cloud
+async function diceSend(id, request) { // request: 'roll', or in Ludo 'mv' and the place of the piece you chose (two digits)
+  const g = GM.rows.find(r => r.id === id); if (!g || moving || !myTurn(g) || g.status !== 'playing' || !isDice(g)) return;
+  moving = true; ROLLING = id; drawGame(true);
+  try {
+    const row = await gamePatch(g, {board: request}, `&status=eq.playing&turn=eq.${sess.uid}`);
+    if (!row) { moving = false; await loadOpenGame(); toast(`${nameOf(oppId(g))} got there first. Take another look`); }
+    $('#gameErr').textContent = '';
+  } catch (x) { $('#gameErr').textContent = x instanceof TypeError ? 'Cannot reach the cloud. Your roll was not sent. Try again in a moment' : x instanceof AuthError ? '' : x.message; if (x instanceof AuthError) gamesFail(x); }
+  finally { moving = false; ROLLING = ''; drawGame(true); renderGames(); }
+}
+function diceStory(g) { // what happened last, in words
+  const me = myMark(g), n = nameOf(oppId(g));
+  if (g.kind === 'snakes') {
+    const s = slRead(g.board); if (s.by === '.') return 'The first to reach square 100 wins';
+    const you = s.by === me, fin = s[s.by], head = `${you ? 'You' : n} rolled a ${s.roll}`;
+    return s.lands === s.from ? `${head}, but ${you ? 'need' : 'needs'} exactly ${100 - s.from} to finish` : fin > s.lands ? `${head} and climbed a ladder from ${s.lands} to ${fin}` : fin < s.lands ? `${head} and slid down a snake from ${s.lands} to ${fin}` : fin === 100 ? `${head} and reached square 100` : `${head} and moved to square ${fin}`;
+  }
+  const s = ldRead(g.board); if (s.by === '.') return 'A 6 brings a piece out';
+  const you = s.by === me, head = `${you ? 'You' : n} rolled a ${s.roll}`, foe = you ? `${n}'s` : 'your';
+  if (s.wait) return you ? `${head}. Choose a piece to move` : `${head} and is choosing a piece`;
+  if (s.from === 99) return `${head}. No piece can move`;
+  const sent = s.sent ? ` and sent ${s.sent > 1 ? `${s.sent} of ${foe} pieces` : `one of ${foe} pieces`} back to the yard` : '';
+  return `${head} and ${s.from === 0 ? 'brought a piece out' : s.from + s.roll === LD_HOME ? 'got a piece home' : `moved a piece ${s.roll}`}${sent}`;
+}
+function diceWords(g) { // the line above the board when it is your turn
+  const s = g.kind === 'snakes' ? slRead(g.board) : ldRead(g.board);
+  return s.wait ? 'Choose a piece to move' : s.by === myMark(g) && s.roll === 6 ? 'A six! Roll again' : 'Your roll';
+}
+function diceArea(g, board, can) { // the board, and under it the die, what just happened and the Roll button
+  const s = g.kind === 'snakes' ? slRead(g.board) : ldRead(g.board), asking = ROLLING === g.id, tumble = !asking && gBoard?.id === g.id && gBoard.b !== g.board;
+  return h('div', {class: 'dgame'}, board, h('div', {class: 'droll'}, dieEl(asking || s.by === '.' ? 0 : s.roll, asking ? 'rolling' : tumble ? 'tumble' : ''),
+    h('div', {class: 'dtext'}, h('span', {class: 'dstory', 'aria-live': 'polite'}, asking ? 'Rolling the die...' : diceStory(g)),
+      can && !s.wait ? h('button', {class: 'btn primary', type: 'button', 'data-k': 'roll', 'aria-disabled': asking ? 'true' : null, onclick: asking ? null : () => diceSend(g.id, 'roll')}, ico('dice', 18), 'Roll the die') : null)));
+}
+
+/* snakes and ladders */
+let slArtText = '';
+function slArt() { // the ladders and snakes, drawn over the board in a picture of 100 by 100
+  if (slArtText) return slArtText;
+  const mid = n => { const c = slCell(n); return [c.col * 10 + 5, c.row * 10 + 5]; }, f = x => Math.round(x * 10) / 10;
+  let ladders = '', snakes = '', heads = '';
+  for (const [from, to] of Object.entries(SL_JUMPS)) {
+    const [x1, y1] = mid(+from), [x2, y2] = mid(to), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+    if (to > +from) { // a ladder: two rails and the rungs between them
+      const w = 1.9, rungs = Math.max(2, Math.round(len / 5.5));
+      let d = `M${f(x1 + nx * w)} ${f(y1 + ny * w)}L${f(x2 + nx * w)} ${f(y2 + ny * w)}M${f(x1 - nx * w)} ${f(y1 - ny * w)}L${f(x2 - nx * w)} ${f(y2 - ny * w)}`;
+      for (let k = 1; k <= rungs; k++) { const t = k / (rungs + 1), px = x1 + dx * t, py = y1 + dy * t; d += `M${f(px + nx * w)} ${f(py + ny * w)}L${f(px - nx * w)} ${f(py - ny * w)}`; }
+      ladders += `<path d="${d}"/>`;
+    } else { // a snake: from its head (the square you land on) down to its tail, in waves
+      const waves = Math.max(2, Math.round(len / 11)), pts = [];
+      for (let i = 0; i <= 28; i++) { const t = i / 28, off = Math.sin(t * waves * Math.PI) * 2.3 * (1 - t * .4); pts.push(`${f(x1 + dx * t + nx * off)} ${f(y1 + dy * t + ny * off)}`); }
+      snakes += `<path d="M${pts.join('L')}"/>`;
+      const ux = dx / len, uy = dy / len;
+      heads += `<circle cx="${f(x1)}" cy="${f(y1)}" r="2.3"/><circle class="eye" cx="${f(x1 + nx * 1.1 - ux * .6)}" cy="${f(y1 + ny * 1.1 - uy * .6)}" r=".55"/><circle class="eye" cx="${f(x1 - nx * 1.1 - ux * .6)}" cy="${f(y1 - ny * 1.1 - uy * .6)}" r=".55"/>`;
+    }
+  }
+  return slArtText = `<g class="lad">${ladders}</g><g class="sno">${snakes}</g><g class="snk">${snakes}</g><g class="snh">${heads}</g>`; // the snakes are drawn twice: a dark edge, then the snake
+}
+function slBoard(g, can) {
+  const s = slRead(g.board), was = gBoard?.id === g.id ? slRead(gBoard.b) : s, n = nameOf(oppId(g)), me = myMark(g), cells = [];
+  for (let row = 0; row < 10; row++) for (let col = 0; col < 10; col++) {
+    const r = 9 - row, num = r * 10 + (r % 2 ? 9 - col : col) + 1, here = ['a', 'b'].filter(m => s[m] === num);
+    cells.push(h('span', {class: 'slc' + ((row + col) % 2 ? ' alt' : '') + (num === 100 ? ' goal' : '')}, h('b', {}, num),
+      here.map(m => h('span', {class: `disc ${m}` + (here.length > 1 ? ' half ' + (m === 'a' ? 'l' : 'r') : '') + (was[m] !== s[m] ? ' new' : '')}))));
+  }
+  const art = h('span', {class: 'slart'}); art.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${slArt()}</svg>`;
+  const at = m => s[m] ? `on square ${s[m]}` : 'at the start', start = ['a', 'b'].filter(m => s[m] === 0);
+  return h('div', {class: 'slwrap'}, h('div', {class: 'snl', role: 'img', 'aria-label': `Snakes and ladders board, 100 squares. You are ${at(me)}. ${n} is ${at(foeOf(me))}.`}, cells, art),
+    start.length ? h('div', {class: 'slstart'}, h('span', {}, 'At the start'), start.map(m => h('span', {class: 'tray'}, h('span', {class: `disc ${m}`}), m === me ? 'You' : n))) : null);
+}
+
+/* Ludo: the board is 15 by 15 squares. The ring of 52 squares goes clockwise and your own lane leads to the middle. The player who sent the challenge has the gold pieces and the yard at the top left, the other player the ivory ones and the yard at the bottom right */
+let ldBackText = '';
+function ldBack() { // the board itself, in a picture of 15 by 15: yards, the ring, the lanes and the middle
+  if (ldBackText) return ldBackText;
+  const sq = (r, c, fill) => `<rect x="${c + .05}" y="${r + .05}" width=".9" height=".9" rx=".14" fill="${fill}"/>`;
+  const star = (r, c) => { const cx = c + .5, cy = r + .5, p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? .17 : .36; p.push(`${(cx + Math.cos(a) * d).toFixed(2)},${(cy + Math.sin(a) * d).toFixed(2)}`); } return `<polygon fill="#f2ecdd" fill-opacity=".85" points="${p.join(' ')}"/>`; };
+  let s = '';
+  for (const [r0, c0, k] of [[0, 0, 'a'], [0, 9, ''], [9, 0, ''], [9, 9, 'b']]) {
+    const dark = {a: '#5a4519', b: '#4a526d', '': '#1b2a50'}[k], inner = {a: '#d4b06a', b: '#f2ecdd', '': '#2b3f73'}[k];
+    s += `<rect x="${c0 + .05}" y="${r0 + .05}" width="5.9" height="5.9" rx=".5" fill="${dark}"/><rect x="${c0 + 1}" y="${r0 + 1}" width="4" height="4" rx=".4" fill="${inner}" fill-opacity="${k ? .3 : .55}"/>`;
+    if (k) for (const [y, x] of LD_YARD[k]) s += `<circle cx="${x + .5}" cy="${y + .5}" r=".62" fill="#13203f" stroke="${inner}" stroke-opacity=".7" stroke-width=".06"/>`;
+  }
+  LD_RING.forEach(([r, c], i) => { s += sq(r, c, i === 0 ? '#a98443' : i === 26 ? '#c9c3b2' : [13, 39].includes(i) ? '#3d5290' : '#2b3f73'); if (LD_SAFE.includes(i) && i !== 0 && i !== 26) s += star(r, c); });
+  for (let c = 1; c <= 5; c++) s += sq(7, c, '#8f6d22') + sq(7, 14 - c, '#8d93aa');
+  s += '<path d="M6 6L7.5 7.5L6 9z" fill="#a98443"/><path d="M9 6L7.5 7.5L9 9z" fill="#c9c3b2"/><path d="M6 6L7.5 7.5L9 6z" fill="#2b3f73"/><path d="M6 9L7.5 7.5L9 9z" fill="#2b3f73"/><path d="M6 6L9 9M9 6L6 9" stroke="#13203f" stroke-width=".05"/>';
+  return ldBackText = s;
+}
+function ldBoard(g, can) {
+  const s = ldRead(g.board), me = myMark(g), n = nameOf(oppId(g)), legal = can && s.wait ? ldMoves(g.board, me, s.wait) : [], to = s.from === 99 ? -1 : s.from === 0 ? 1 : s.from + s.roll, pieces = []; // one piece for each square and player (those in the yard each have their own place)
+  for (const m of ['a', 'b']) {
+    s[m].filter(q => q === 0).forEach((_, i) => pieces.push({m, q: 0, at: LD_YARD[m][i], n: 1}));
+    const out = s[m].filter(q => q > 0); for (const q of new Set(out)) pieces.push({m, q, at: ldAt(m, q), n: out.filter(x => x === q).length});
+  }
+  const ghost = h('span', {class: 'lghost', hidden: true, 'aria-hidden': 'true'}); // where the piece you point at would land
+  const els = pieces.map(p => {
+    const ok = p.m === me && legal.includes(p.q), shared = pieces.some(o => o.m !== p.m && o.at[0] === p.at[0] && o.at[1] === p.at[1]), goes = ok ? ldAt(me, p.q === 0 ? 1 : p.q + s.wait) : null;
+    const where = p.q === 0 ? 'in the yard' : p.q === LD_HOME ? 'home' : p.q > 51 ? 'in its home lane' : 'on the board', whose = p.m === me ? 'Your' : `${n}'s`;
+    const attrs = {class: `lp ${p.m}` + (ok ? ' can' : '') + (shared ? ' half ' + (p.m === 'a' ? 'l' : 'r') : '') + (p.m === s.by && p.q === to ? ' last' : ''), style: `--r:${p.at[0]};--c:${p.at[1]}`};
+    const kids = [h('span', {class: `disc ${p.m}`}), p.n > 1 ? h('b', {class: 'cnt'}, p.n) : null];
+    if (!ok) return h('span', {...attrs, 'aria-hidden': 'true'}, kids);
+    const show = () => { ghost.style.cssText = `--r:${goes[0]};--c:${goes[1]}`; ghost.hidden = false; }, hide = () => { ghost.hidden = true; };
+    return h('button', {...attrs, type: 'button', 'data-k': 'l' + p.q, 'aria-label': `${whose} piece ${where}: ${p.q === 0 ? 'bring it out' : `move it ${s.wait}`}`,
+      onclick: () => diceSend(g.id, 'mv' + String(p.q).padStart(2, '0')), onpointerenter: show, onfocus: show, onpointerleave: hide, onblur: hide}, kids);
+  });
+  const back = h('span', {class: 'lback'}); back.innerHTML = `<svg viewBox="0 0 15 15" aria-hidden="true">${ldBack()}</svg>`;
+  const home = m => s[m].filter(q => q === LD_HOME).length;
+  return h('div', {class: 'ludo', role: 'group', 'aria-label': `Ludo board. You have ${home(me)} of 4 pieces home. ${n} has ${home(foeOf(me))}.`}, h('div', {class: 'lboard'}, back, ghost, els));
+}
+
 function againText(g) { // the words when it is your turn again after your own move, or in the middle of it
   const mine = myMark(g), last = g.board[LAST[g.id]];
   if (g.kind === 'dots' && last === mine) return 'You closed a box. Go again';
@@ -3407,9 +3632,10 @@ function drawGame(force) {
   else if (g.status === 'declined') words = `${n} cannot play right now`;
   else if (e) { words = endText(g, e); if (e.winner === me) cls += ' win'; }
   else if (placing(g)) words = myTurn(g) ? 'Place your ships' : `Waiting for ${n} to place their ships`;
-  else if (myTurn(g)) { words = G.turns ? againText(g) || `Your ${moveWord(g)}` : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
+  else if (myTurn(g)) { words = isDice(g) ? diceWords(g) : G.turns ? againText(g) || `Your ${moveWord(g)}` : 'Make your pick'; if (!G.turns) hint = `Choose rock, paper or scissors. ${n} sees your pick only once they have chosen too.`; }
   else { words = G.turns ? `Waiting for ${n}'s ${moveWord(g)}` : `Waiting for ${n}'s pick`; if (!G.turns) hint = `You picked ${RPS[myPicks(g)[myPicks(g).length - 1]] || 'something'}. It shows as soon as ${n} has picked too.`; }
   if (G.rule && live) hint = G.rule;
+  if (live && g.kind === 'ludo' && myTurn(g) && ldRead(g.board).wait) hint = 'Click one of the pieces that glow. Point at it to see where it would land.';
   if (live && placing(g)) hint = myTurn(g) ? `Drag a ship to move it, click it to turn it, or press Shuffle. ${n} does not see where they are.` : `You get an alert when ${n} is ready. You can close this window and carry on.`;
   if (live && g.kind === 'checkers' && myTurn(g) && ckCan(g.board).jump) hint = ckHeld(g)?.path.length > 1 ? 'The same piece can take another one. Click it to take the move back.' : 'You can take a piece, so you have to jump.';
   stat.textContent = words; stat.className = cls; note.textContent = hint;
@@ -3417,7 +3643,8 @@ function drawGame(force) {
   const turnOf = id => live && GAMES[g.kind].turns && g.turn === id;
   const many = (x, one, more = one + 's') => `${x} ${x === 1 ? one : more}`, fleetOfNo = no => no === 1 ? g.m1 : g.m2;
   const score = (no, m) => R ? `${no === 1 ? R.w1 : R.w2} won` : g.kind === 'dots' ? many(dotsCount(g.board, m), 'box', 'boxes') : g.kind === 'reversi' ? many(tally(g.board, m), 'disc') // rounds won, boxes claimed, or what is left on the board
-    : g.kind === 'checkers' ? many(tally((ckHeld(g)?.board || g.board).slice(0, 64).toLowerCase(), m), 'piece') : g.kind !== 'battleship' ? '' : placing(g) ? (fleetOfNo(no) ? 'ready' : 'placing ships') : fleetOfNo(no) ? `${many(sunkIn(seaOf(g.board, no), fleetOfNo(no)).filter(x => !x).length, 'ship')} left` : '';
+    : g.kind === 'checkers' ? many(tally((ckHeld(g)?.board || g.board).slice(0, 64).toLowerCase(), m), 'piece') : g.kind === 'snakes' ? (slRead(g.board)[m] ? `square ${slRead(g.board)[m]}` : 'at the start')
+    : g.kind === 'ludo' ? `${ldRead(g.board)[m].filter(q => q === LD_HOME).length} of 4 home` : g.kind !== 'battleship' ? '' : placing(g) ? (fleetOfNo(no) ? 'ready' : 'placing ships') : fleetOfNo(no) ? `${many(sunkIn(seaOf(g.board, no), fleetOfNo(no)).filter(x => !x).length, 'ship')} left` : '';
   players.replaceChildren(
     h('div', {class: 'gp' + (turnOf(sess.uid) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, 'You'), score(me, me === 1 ? 'a' : 'b') ? sub(score(me, me === 1 ? 'a' : 'b')) : null), mark(me === 1 ? 'a' : 'b')),
     h('div', {class: 'gp' + (turnOf(oppId(g)) ? ' turn' : '')}, h('div', {}, h('span', {class: 'gp-name'}, n), sub(score(me === 1 ? 2 : 1, me === 1 ? 'b' : 'a'), oppId(g))), mark(me === 1 ? 'b' : 'a')));
@@ -3641,7 +3868,7 @@ for (const what of ['move', 'up']) addEventListener('pointer' + what, e => soloP
 
 // a tile for every game, on the Games tab
 const cover = inside => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 160 90'); s.innerHTML = inside; return h('span', {class: 'lib-cover', 'aria-hidden': 'true'}, s); };
-const libTile = (k, G, fn, ...more) => h('button', {class: 'lib-tile', type: 'button', 'data-k': k, onclick: () => fn(k)}, cover(G.cover), h('span', {class: 'lib-name'}, G.name), h('span', {class: 'lib-blurb'}, G.blurb), more);
+const libTile = (k, G, fn, ...more) => h('button', {class: 'lib-tile', type: 'button', 'data-k': k, title: G.blurb, onclick: () => fn(k)}, cover(G.cover), h('span', {class: 'lib-name'}, G.name), h('span', {class: 'lib-blurb'}, G.blurb), more);
 function soloTile(k) { // a game on your own also says who holds the record, your best, and whether one is waiting for you
   const top = scOf(k)[0], best = soloBest(k), mine = top?.user === sess.uid, going = ['playing', 'paused'].includes(soloAll[k]?.state) && soloAll[k].uid === sess.uid;
   const line = (who, score, cup) => h('span', {class: 'lib-row' + (cup ? ' top' : '')}, cup && ico('trophy', 14), h('span', {class: 'lib-who'}, who), h('span', {}, score));
