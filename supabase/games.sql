@@ -1,4 +1,4 @@
--- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship, rock paper scissors), and the team high scores and best times of the games on your own (Tetris, Snake, 2048, Brick breaker, Minesweeper, Solitaire, Memory).
+-- Shift Desk: games you can challenge a colleague to (tic-tac-toe, Connect 4, five in a row, dots and boxes, checkers, reversi, battleship, Ludo, snakes and ladders, rock paper scissors), and the team high scores and best times of the games on your own (Tetris, Snake, 2048, Brick breaker, Minesweeper, Solitaire, Memory).
 -- Run schema.sql and messages.sql first (the colleague names come from messages.sql). Then paste this whole file into the Supabase SQL Editor and press Run. It is safe to run more than once.
 -- Until you run it, the Games card does not appear and nothing else changes.
 -- If you ran an older copy before, run this one again: the newer games and their team high scores only work after that.
@@ -12,6 +12,9 @@ alter table public.shiftdesk_people add column if not exists seen_at timestamptz
 --   Dots and boxes has 56: the first 40 are the lines (20 across, then 20 down) and the last 16 are the boxes. A box takes the mark of the person who drew its last line.
 --   Checkers has 67: the 64 squares row by row ('a' and 'b' are men, 'A' and 'B' kings, p1 plays up the board), then the letter of the player whose turn it is, then two digits: the moves in a row without a jump or a man moving.
 --   Reversi has 64 squares. Battleship has 128: the 64 squares of p1's sea (where p2 shoots), then the 64 of p2's sea. 'o' is a miss and 'x' a hit.
+--   Snakes and ladders has 14 characters: the square of p1 and of p2 (three digits each, 000 is still at the start), who rolled last ('a', 'b' or '.'), what they rolled, the square they came from and the square the roll took them to before a snake or ladder (three digits each).
+--   Ludo has 22: the four pieces of p1 and the four of p2 (two digits each, in order: 00 is in the yard, 01 to 51 on the way round, 52 to 56 in the home lane, 57 is home), a roll that is waiting for a piece to be chosen (0 when none), who rolled last, what they rolled, the piece they moved (two digits, the place it came from, 99 when none could move) and how many pieces it sent back to the yard.
+--   The die is rolled by the database. In snakes and ladders and in Ludo a player sends only the request 'roll' (and in Ludo 'mv' and two digits to choose a piece); the board that is kept is the one the database works out.
 --   turn says whose move it is. It is empty when both play at once (rock paper scissors, and placing the ships in battleship) and when the game is over.
 --   m1 and m2 belong to one player each, and only that player can write there: the picks in rock paper scissors, the last move in checkers (the squares it went through), the hidden ships in battleship.
 create table if not exists public.shiftdesk_games (
@@ -29,13 +32,14 @@ create table if not exists public.shiftdesk_games (
   updated_at timestamptz not null default now()
 );
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_kind_check;
-alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps', 'five', 'dots', 'checkers', 'reversi', 'battleship'));
+alter table public.shiftdesk_games add constraint shiftdesk_games_kind_check check (kind in ('tictactoe', 'connect4', 'rps', 'five', 'dots', 'checkers', 'reversi', 'battleship', 'snakes', 'ludo'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_status_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_status_check check (status in ('invited', 'playing', 'done', 'declined'));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_board_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_board_check check (
   (kind = 'tictactoe' and board ~ '^[.ab]{9}$') or (kind = 'connect4' and board ~ '^[.ab]{42}$') or (kind = 'five' and board ~ '^[.ab]{81}$') or (kind = 'dots' and board ~ '^[.ab]{56}$')
-  or (kind = 'checkers' and board ~ '^[.abAB]{64}[ab][0-9]{2}$') or (kind = 'reversi' and board ~ '^[.ab]{64}$') or (kind = 'battleship' and board ~ '^[.ox]{128}$') or (kind = 'rps' and board = ''));
+  or (kind = 'checkers' and board ~ '^[.abAB]{64}[ab][0-9]{2}$') or (kind = 'reversi' and board ~ '^[.ab]{64}$') or (kind = 'battleship' and board ~ '^[.ox]{128}$')
+  or (kind = 'snakes' and board ~ '^(0[0-9]{2}|100){2}[.ab][0-6](0[0-9]{2}|100){2}$') or (kind = 'ludo' and board ~ '^(0[0-9]|[1-4][0-9]|5[0-7]){8}[0-6][.ab][0-6][0-9]{2}[0-4]$') or (kind = 'rps' and board = ''));
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_moves_check;
 alter table public.shiftdesk_games add constraint shiftdesk_games_moves_check check (m1 ~ '^[a-z0-9]{0,20}$' and m2 ~ '^[a-z0-9]{0,20}$');
 alter table public.shiftdesk_games drop constraint if exists shiftdesk_games_players_check;
@@ -136,21 +140,75 @@ begin
   end loop;
   return res;
 end $$;
-revoke all on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text) from public, anon;
-grant execute on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text) to authenticated;
+-- Snakes and ladders: the square a piece ends on when it lands on square k. A ladder takes it up, a snake down, any other square keeps it.
+create or replace function public.shiftdesk_snakes_jump(k int) returns int
+language sql immutable set search_path = '' as $$
+  select coalesce((select j.t from (values (1, 38), (4, 14), (9, 31), (21, 42), (28, 84), (36, 44), (51, 67), (71, 91), (80, 100),
+    (16, 6), (47, 26), (49, 11), (56, 53), (62, 19), (64, 60), (87, 24), (93, 73), (95, 75), (98, 78)) j (f, t) where j.f = k), k)
+$$;
+-- Snakes and ladders: the board after player no (1 or 2) rolled roll. It takes the exact number to reach square 100, so a roll that is too big leaves the piece where it is.
+create or replace function public.shiftdesk_snakes_play(b text, no int, roll int) returns text
+language plpgsql immutable set search_path = '' as $$
+declare was int := substr(b, case no when 1 then 1 else 4 end, 3)::int; lands int := was + roll; fin int; p1 int := substr(b, 1, 3)::int; p2 int := substr(b, 4, 3)::int;
+begin
+  if lands > 100 then lands := was; fin := was; else fin := public.shiftdesk_snakes_jump(lands); end if;
+  if no = 1 then p1 := fin; else p2 := fin; end if;
+  return lpad(p1::text, 3, '0') || lpad(p2::text, 3, '0') || (case no when 1 then 'a' else 'b' end) || roll || lpad(was::text, 3, '0') || lpad(lands::text, 3, '0');
+end $$;
+
+-- Ludo: a piece is a number. 0 is in the yard, 1 to 51 is on the way round the board (1 is the start square), 52 to 56 is the home lane and 57 is home. Each player keeps their four pieces in order.
+-- The four pieces of player no (1 or 2) in board b.
+create or replace function public.shiftdesk_ludo_tokens(b text, no int) returns int[]
+language sql immutable set search_path = '' as $$
+  select array_agg(substr(b, (no - 1) * 8 + 2 * i + 1, 2)::int order by i) from generate_series(0, 3) i
+$$;
+-- Four pieces as eight digits, in order.
+create or replace function public.shiftdesk_ludo_sorted(t int[]) returns text
+language sql immutable set search_path = '' as $$
+  select string_agg(lpad(x::text, 2, '0'), '' order by x) from unnest(t) x
+$$;
+-- Ludo: the places (0 to 56) a piece of player no can move from with this roll. A piece leaves the yard on a 6, and it takes the exact number to get home.
+create or replace function public.shiftdesk_ludo_moves(b text, no int, roll int) returns int[]
+language sql immutable set search_path = '' as $$
+  select coalesce(array_agg(q order by q), '{}') from (select distinct q from unnest(public.shiftdesk_ludo_tokens(b, no)) q
+    where case when q = 0 then roll = 6 else q < 57 and q + roll <= 57 end) x
+$$;
+-- Ludo: the board after the piece that stands at place q moves by roll, or null when that is not allowed. The squares with a star or a start square are safe, anywhere else the pieces of the other player on that square go back to the yard.
+create or replace function public.shiftdesk_ludo_play(b text, no int, roll int, q int) returns text
+language plpgsql immutable set search_path = '' as $$
+declare mine int[] := public.shiftdesk_ludo_tokens(b, no); foe int[] := public.shiftdesk_ludo_tokens(b, 3 - no); dest int; ring int; caps int := 0;
+begin
+  if q is null or not q = any (public.shiftdesk_ludo_moves(b, no, roll)) then return null; end if;
+  dest := case when q = 0 then 1 else q + roll end;
+  mine[array_position(mine, q)] := dest;
+  if dest between 1 and 51 then
+    ring := ((no - 1) * 26 + dest - 1) % 52; -- the square on the ring of 52 (player 1 starts at 0 and player 2 at 26)
+    if ring <> all ('{0,8,13,21,26,34,39,47}'::int[]) then
+      for j in 1 .. 4 loop
+        if foe[j] between 1 and 51 and ((2 - no) * 26 + foe[j] - 1) % 52 = ring then foe[j] := 0; caps := caps + 1; end if;
+      end loop;
+    end if;
+  end if;
+  return (case no when 1 then public.shiftdesk_ludo_sorted(mine) || public.shiftdesk_ludo_sorted(foe) else public.shiftdesk_ludo_sorted(foe) || public.shiftdesk_ludo_sorted(mine) end)
+    || '0' || (case no when 1 then 'a' else 'b' end) || roll || lpad(q::text, 2, '0') || caps;
+end $$;
+
+revoke all on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text), public.shiftdesk_snakes_jump(int), public.shiftdesk_snakes_play(text, int, int), public.shiftdesk_ludo_tokens(text, int), public.shiftdesk_ludo_sorted(int[]), public.shiftdesk_ludo_moves(text, int, int), public.shiftdesk_ludo_play(text, int, int, int) from public, anon;
+grant execute on function public.shiftdesk_checkers_to(text, int, boolean), public.shiftdesk_checkers_can(text), public.shiftdesk_checkers_play(text, text), public.shiftdesk_reversi_play(text, int, text), public.shiftdesk_reversi_can(text, text), public.shiftdesk_fleet(text), public.shiftdesk_snakes_jump(int), public.shiftdesk_snakes_play(text, int, int), public.shiftdesk_ludo_tokens(text, int), public.shiftdesk_ludo_sorted(int[]), public.shiftdesk_ludo_moves(text, int, int), public.shiftdesk_ludo_play(text, int, int, int) to authenticated;
 
 -- The rules the database keeps, so a game cannot be bent from the browser by accident or on purpose:
 -- only the two players can see or change a game, the players and the kind of game never change, and a challenge starts on an empty board.
 -- Only the challenged person can accept or turn it down. In a game where you take turns, only the person whose turn it is can move,
 -- a move puts one piece of their own on one empty square and passes the turn. In dots and boxes a line that closes a box also claims it, and then you go again.
 -- In checkers, reversi and battleship the database works out for itself what a move does to the board, who goes next and whether the game is over, and accepts nothing else.
+-- In snakes and ladders and in Ludo it also rolls the die, so nobody can pick their own number: a player only asks for a roll (or, in Ludo, picks which piece moves), and the database plays it.
 -- Nobody can touch a game that is over (except to remove it).
 create or replace function public.shiftdesk_games_guard() returns trigger
 language plpgsql set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
   other uuid; mark text; changed int := 0; i int; edges int; closed int := 0; wasclosed boolean; isclosed boolean; wantbox text; boxes text; wa int; wb int; fullboard boolean;
-  mine text; had text; want text; spot int; sea int; again boolean := false; over boolean := false; champion uuid;
+  mine text; had text; want text; spot int; sea int; again boolean := false; over boolean := false; champion uuid; no int; roll int; pend int; legal int[]; held boolean := false;
 begin
   if tg_op = 'INSERT' then
     if new.board !~ '^[.]*$' then raise exception 'A new game starts with an empty board'; end if;
@@ -159,6 +217,8 @@ begin
       when 'checkers' then '.b.b.b.bb.b.b.b..b.b.b.b' || repeat('.', 16) || 'a.a.a.a..a.a.a.aa.a.a.a.' || 'a00'
       when 'reversi' then repeat('.', 27) || 'ba' || repeat('.', 6) || 'ab' || repeat('.', 27)
       when 'battleship' then repeat('.', 128)
+      when 'snakes' then '000000.0000000'
+      when 'ludo' then repeat('0', 16) || '0.099' || '0'
       else new.board end;
     new.status := 'invited'; new.turn := null; new.m1 := ''; new.m2 := ''; new.winner := null;
     new.created_at := now(); new.updated_at := now();
@@ -183,7 +243,39 @@ begin
     if new.status not in ('playing', 'done') then raise exception 'That change is not allowed'; end if;
     mine := case when me = old.p1 then new.m1 else new.m2 end; had := case when me = old.p1 then old.m1 else old.m2 end;
     if new.board <> old.board and old.turn is distinct from me then raise exception 'It is not your turn'; end if;
-    if new.board <> old.board and old.kind in ('checkers', 'reversi', 'battleship') then
+    if old.kind in ('snakes', 'ludo') and (new.m1 <> old.m1 or new.m2 <> old.m2) then raise exception 'That change is not allowed'; end if;
+    if new.board <> old.board and old.kind in ('snakes', 'ludo') then
+      -- the database rolls the die and plays the move, whatever else the request said. The board it keeps is the one it worked out
+      no := case when me = old.p1 then 1 else 2 end;
+      if old.kind = 'snakes' then
+        if new.board <> 'roll' then raise exception 'That move is not allowed'; end if;
+        roll := 1 + floor(random() * 6)::int;
+        want := public.shiftdesk_snakes_play(old.board, no, roll);
+        over := substr(want, case no when 1 then 1 else 4 end, 3)::int = 100;
+        again := roll = 6; -- a six means another roll
+      else
+        pend := substr(old.board, 17, 1)::int; -- a roll that is waiting for a piece to be chosen
+        if pend = 0 then
+          if new.board <> 'roll' then raise exception 'That move is not allowed'; end if;
+          roll := 1 + floor(random() * 6)::int;
+          legal := public.shiftdesk_ludo_moves(old.board, no, roll);
+          if cardinality(legal) = 0 then want := left(old.board, 16) || '0' || mark || roll || '99' || '0'; -- nothing can move: the turn passes
+          elsif cardinality(legal) > 1 then want := left(old.board, 16) || roll || mark || roll || '99' || '0'; held := true; -- a piece has to be chosen
+          else want := public.shiftdesk_ludo_play(old.board, no, roll, legal[1]); again := roll = 6; end if; -- only one piece can move, so it moves
+        else
+          roll := pend;
+          if new.board !~ '^mv[0-9]{2}$' then raise exception 'That move is not allowed'; end if;
+          want := public.shiftdesk_ludo_play(old.board, no, roll, substr(new.board, 3, 2)::int);
+          if want is null then raise exception 'That move is not allowed'; end if;
+          again := roll = 6;
+        end if;
+        over := substr(want, (no - 1) * 8 + 1, 8) = '57575757';
+      end if;
+      new.board := want;
+      new.status := case when over then 'done' else 'playing' end;
+      new.turn := case when over then null when held or again then me else other end;
+      new.winner := case when over then me end;
+    elsif new.board <> old.board and old.kind in ('checkers', 'reversi', 'battleship') then
       if old.kind = 'checkers' then
         want := public.shiftdesk_checkers_play(old.board, mine);
       elsif old.kind = 'reversi' then
