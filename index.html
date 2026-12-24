@@ -804,15 +804,17 @@ button.ship:focus-visible{outline:2px solid #e8d6a8;outline-offset:1px}
 .lback{position:absolute;inset:0}
 .lback svg{display:block;width:100%;height:100%}
 .lp{--w:max(var(--cs),24px);position:absolute;left:calc(var(--c) * var(--cs) - (var(--w) - var(--cs)) / 2);top:calc(var(--r) * var(--cs) - (var(--w) - var(--cs)) / 2);display:block;width:var(--w);height:var(--w);margin:0;padding:0;border:0;background:none} /* a piece is never a smaller target than 24 pixels, even on a small board */
-.lp .disc{inset:calc((var(--w) - var(--cs) * .76) / 2);box-shadow:0 0 0 1px rgb(0 0 0/.45)}
+.lp .disc{inset:calc((var(--w) - var(--cs) * .76) / 2);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgb(19 32 63/.8)}
+#dlg-game:has(.ludo) .disc.a{background:radial-gradient(circle at 35% 30%,#ff9d92,#d8423c 55%,#9a2420)} /* Ludo is red for the challenger and yellow for the other player, the classic colours */
+#dlg-game:has(.ludo) .disc.b{background:radial-gradient(circle at 35% 30%,#fff2a8,#f2c230 55%,#b58900)}
 .lp.half .disc{inset:calc((var(--w) - var(--cs) * .56) / 2)}.lp.half.l{transform:translateX(-18%)}.lp.half.r{transform:translateX(18%)}
 .lp .cnt{position:absolute;right:0;bottom:0;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#0d1424;color:#f2ecdd;font:600 10px/14px var(--mono);text-align:center}
-.lp.last .disc{box-shadow:0 0 0 2px #13203f,0 0 0 3.5px rgb(255 255 255/.55)}
+.lp.last .disc{box-shadow:0 0 0 2px #fff,0 0 0 4px #13203f}
 .lp.can{z-index:3;cursor:pointer}
-.lp.can .disc{box-shadow:0 0 0 2px #13203f,0 0 0 4px #fff;animation:glow .7s ease-in-out infinite alternate}
+.lp.can .disc{box-shadow:0 0 0 2px #13203f,0 0 0 4px #fff,0 0 0 5.5px #13203f;animation:glow .7s ease-in-out infinite alternate}
 .lp.can:focus-visible{outline:none}.lp.can:focus-visible .disc{box-shadow:0 0 0 2px #13203f,0 0 0 5px #e8d6a8}
 .lghost{position:absolute;left:calc(var(--c) * var(--cs));top:calc(var(--r) * var(--cs));z-index:2;width:var(--cs);height:var(--cs);pointer-events:none}
-.lghost::after{content:"";position:absolute;inset:14%;border-radius:50%;border:2.5px dashed #fff}
+.lghost::after{content:"";position:absolute;inset:14%;border-radius:50%;border:2.5px dashed #13203f;box-shadow:0 0 0 1.5px #fff,inset 0 0 0 1.5px #fff}
 @media (max-height:899px){.snl{--cs:clamp(26px,calc((100vh - 420px) / 10),42px);--cs:clamp(26px,calc((100dvh - 420px) / 10),42px)}.ludo{--cs:clamp(18px,calc((100vh - 394px) / 15),32px);--cs:clamp(18px,calc((100dvh - 394px) / 15),32px)}#dlg-game:has(.dgame) .gnote{display:none}} /* the board gets smaller with the window, and below 900 high the rule goes: the board and the die have to fit */
 @media (max-height:700px){.snl{--cs:clamp(26px,calc((100vh - 378px) / 10),42px);--cs:clamp(26px,calc((100dvh - 378px) / 10),42px)}.ludo{--cs:clamp(18px,calc((100vh - 352px) / 15),32px);--cs:clamp(18px,calc((100dvh - 352px) / 15),32px)}.die{width:44px;height:44px;padding:6px}.die i{width:8px;height:8px}.gstage:has(.dgame){padding:0}}
 @media (max-height:620px){.snl{--cs:clamp(24px,calc((100vh - 386px) / 10),42px);--cs:clamp(24px,calc((100dvh - 386px) / 10),42px)}.slc b{font-size:8px;line-height:10px}.dgame{gap:8px}}
@@ -2928,7 +2930,7 @@ const GAMES = { // cover: its picture on the Games tab, what goes inside an <svg
   snakes: {name: 'Snakes and ladders', blurb: 'Roll, climb the ladders, dodge the snakes', icon: 'ladder', turns: true, blank: '', fits: /^(0\d\d|100){2}[.ab][0-6](0\d\d|100){2}$/, rule: 'Roll the die and move that many squares. A ladder takes you up, a snake takes you down. A six means another roll. First to square 100 wins, with the exact number.',
     cover: '<path d="M30 0v90M55 0v90M80 0v90M105 0v90M130 0v90M0 22h160M0 45h160M0 68h160" stroke="#f2ecdd" stroke-opacity=".14"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M38 84L58 8M52 86L72 10" stroke="#d4b06a" stroke-width="3"/><path d="M41 72.6L55 74.6M46 53.6L60 55.6M51 34.6L65 36.6M56 15.6L70 17.6" stroke="#d4b06a" stroke-width="2.4"/><path d="M122 10c-16 10 14 18-2 28s14 18-4 30" stroke="#0d1424" stroke-width="10"/><path d="M122 10c-16 10 14 18-2 28s14 18-4 30" stroke="#5ec8d8" stroke-width="6"/></g><circle cx="122" cy="10" r="6" fill="#5ec8d8"/><circle cx="119.6" cy="8" r="1.3" fill="#0d1424"/><circle cx="124.6" cy="8" r="1.3" fill="#0d1424"/><circle cx="92" cy="76" r="7" fill="#d4b06a"/><circle cx="106" cy="79" r="7" fill="#f2ecdd" stroke="#13203f" stroke-width="2"/>'},
   ludo: {name: 'Ludo', blurb: 'Roll a six, race four pieces home', icon: 'dice', turns: true, blank: '', fits: /^(0\d|[1-4]\d|5[0-7]){8}[0-6][.ab][0-6]\d\d[0-4]$/, rule: 'A six brings a piece out and means another roll. Go clockwise round the board and up your own lane. Land on their piece to send it back, unless it stands on a star or a start square. First to get all four home wins, with the exact number.',
-    cover: '<path d="M69 4h22v30h35v22h-35v30h-22v-30h-35v-22h35z" fill="#13203f" stroke="#f2ecdd" stroke-opacity=".32" stroke-width="1.5"/><path d="M69 34h22M69 56h22M34 45h92M80 4v82M69 15h22M69 26h22M69 64h22M69 75h22M45 34v22M56 34v22M104 34v22M115 34v22" stroke="#f2ecdd" stroke-opacity=".14"/><path d="M69 34l11 11-11 11z" fill="#d4b06a" fill-opacity=".75"/><path d="M91 34l-11 11 11 11z" fill="#f2ecdd" fill-opacity=".7"/><g fill="none" stroke-linecap="round"><path d="M40 45h0M52 45h0M64 45h0" stroke="#d4b06a" stroke-width="9"/><path d="M96 45h0M108 45h0M120 45h0" stroke="#f2ecdd" stroke-width="9"/></g><g fill="#f2ecdd"><rect x="8" y="7" width="22" height="22" rx="5"/></g><g fill="#13203f"><circle cx="14" cy="13" r="2"/><circle cx="24" cy="13" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="24" cy="23" r="2"/></g>'},
+    cover: '<path d="M69 4h22v30h35v22h-35v30h-22v-30h-35v-22h35z" fill="#efe9da"/><path d="M69 34h22M69 56h22M34 45h92M80 4v82M69 15h22M69 26h22M69 64h22M69 75h22M45 34v22M56 34v22M104 34v22M115 34v22" stroke="#13203f" stroke-opacity=".16"/><path d="M34 40h35v10h-35z" fill="#d8423c"/><path d="M91 40h35v10h-35z" fill="#f2c230"/><path d="M75 4h10v30h-10z" fill="#3aa655"/><path d="M75 56h10v30h-10z" fill="#3d73d6"/><path d="M69 34l11 11-11 11z" fill="#d8423c"/><path d="M91 34l-11 11 11 11z" fill="#f2c230"/><path d="M69 34h22l-11 11z" fill="#3aa655"/><path d="M69 56h22l-11-11z" fill="#3d73d6"/><circle cx="46" cy="45" r="5" fill="#d8423c" stroke="#fff" stroke-width="1.6"/><circle cx="114" cy="45" r="5" fill="#f2c230" stroke="#fff" stroke-width="1.6"/><g fill="#f2ecdd"><rect x="8" y="7" width="22" height="22" rx="5"/></g><g fill="#13203f"><circle cx="14" cy="13" r="2"/><circle cx="24" cy="13" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="24" cy="23" r="2"/></g>'},
   rps: {name: 'Rock paper scissors', blurb: 'Hidden picks, first to win two rounds', icon: 'scissors', turns: false, blank: '',
     cover: '<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2ecdd"><use href="#i-rock" x="14" y="27" width="36" height="36"/><use href="#i-scissors" x="110" y="27" width="36" height="36"/></g><use href="#i-paper" x="62" y="27" width="36" height="36" stroke="#d4b06a"/></g>'},
 };
@@ -3571,21 +3573,22 @@ function slBoard(g, can) {
     start.length ? h('div', {class: 'slstart'}, h('span', {}, 'At the start'), start.map(m => h('span', {class: 'tray'}, h('span', {class: `disc ${m}`}), m === me ? 'You' : n))) : null);
 }
 
-/* Ludo: the board is 15 by 15 squares. The ring of 52 squares goes clockwise and your own lane leads to the middle. The player who sent the challenge has the gold pieces and the yard at the top left, the other player the ivory ones and the yard at the bottom right */
+/* Ludo: the board is 15 by 15 squares. The ring of 52 squares goes clockwise and your own lane leads to the middle. The classic four colours: red top left, green top right, yellow bottom right, blue bottom left. The player who sent the challenge plays red (yard at the top left), the other player yellow (yard at the bottom right); the green and blue corners stay empty */
 let ldBackText = '';
-function ldBack() { // the board itself, in a picture of 15 by 15: yards, the ring, the lanes and the middle
+function ldBack() { // the board itself, in a picture of 15 by 15: yards, the ring, the lanes and the middle, in the classic four colours
   if (ldBackText) return ldBackText;
+  const RED = '#d8423c', GREEN = '#3aa655', YELLOW = '#f2c230', BLUE = '#3d73d6', PAPER = '#efe9da';
   const sq = (r, c, fill) => `<rect x="${c + .05}" y="${r + .05}" width=".9" height=".9" rx=".14" fill="${fill}"/>`;
-  const star = (r, c) => { const cx = c + .5, cy = r + .5, p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? .17 : .36; p.push(`${(cx + Math.cos(a) * d).toFixed(2)},${(cy + Math.sin(a) * d).toFixed(2)}`); } return `<polygon fill="#f2ecdd" fill-opacity=".85" points="${p.join(' ')}"/>`; };
+  const star = (r, c) => { const cx = c + .5, cy = r + .5, p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? .17 : .36; p.push(`${(cx + Math.cos(a) * d).toFixed(2)},${(cy + Math.sin(a) * d).toFixed(2)}`); } return `<polygon fill="#8a8372" points="${p.join(' ')}"/>`; };
   let s = '';
-  for (const [r0, c0, k] of [[0, 0, 'a'], [0, 9, ''], [9, 0, ''], [9, 9, 'b']]) {
-    const dark = {a: '#5a4519', b: '#4a526d', '': '#1b2a50'}[k], inner = {a: '#d4b06a', b: '#f2ecdd', '': '#2b3f73'}[k];
-    s += `<rect x="${c0 + .05}" y="${r0 + .05}" width="5.9" height="5.9" rx=".5" fill="${dark}"/><rect x="${c0 + 1}" y="${r0 + 1}" width="4" height="4" rx=".4" fill="${inner}" fill-opacity="${k ? .3 : .55}"/>`;
-    if (k) for (const [y, x] of LD_YARD[k]) s += `<circle cx="${x + .5}" cy="${y + .5}" r=".62" fill="#13203f" stroke="${inner}" stroke-opacity=".7" stroke-width=".06"/>`;
+  for (const [r0, c0, col] of [[0, 0, RED], [0, 9, GREEN], [9, 9, YELLOW], [9, 0, BLUE]]) {
+    s += `<rect x="${c0 + .05}" y="${r0 + .05}" width="5.9" height="5.9" rx=".5" fill="${col}"/><rect x="${c0 + 1}" y="${r0 + 1}" width="4" height="4" rx=".4" fill="#fbf7ec" fill-opacity=".94"/>`;
+    for (const [y, x] of [[1.5, 1.5], [1.5, 3.5], [3.5, 1.5], [3.5, 3.5]]) s += `<circle cx="${c0 + x + .5}" cy="${r0 + y + .5}" r=".62" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width=".09"/>`;
   }
-  LD_RING.forEach(([r, c], i) => { s += sq(r, c, i === 0 ? '#a98443' : i === 26 ? '#c9c3b2' : [13, 39].includes(i) ? '#3d5290' : '#2b3f73'); if (LD_SAFE.includes(i) && i !== 0 && i !== 26) s += star(r, c); });
-  for (let c = 1; c <= 5; c++) s += sq(7, c, '#8f6d22') + sq(7, 14 - c, '#8d93aa');
-  s += '<path d="M6 6L7.5 7.5L6 9z" fill="#a98443"/><path d="M9 6L7.5 7.5L9 9z" fill="#c9c3b2"/><path d="M6 6L7.5 7.5L9 6z" fill="#2b3f73"/><path d="M6 9L7.5 7.5L9 9z" fill="#2b3f73"/><path d="M6 6L9 9M9 6L6 9" stroke="#13203f" stroke-width=".05"/>';
+  const start = {0: RED, 13: GREEN, 26: YELLOW, 39: BLUE};
+  LD_RING.forEach(([r, c], i) => { s += sq(r, c, start[i] || PAPER); if (LD_SAFE.includes(i) && !start[i]) s += star(r, c); });
+  for (let k = 1; k <= 5; k++) s += sq(7, k, RED) + sq(7, 14 - k, YELLOW) + sq(k, 7, GREEN) + sq(14 - k, 7, BLUE);
+  s += `<path d="M6 6L7.5 7.5L6 9z" fill="${RED}"/><path d="M9 6L7.5 7.5L9 9z" fill="${YELLOW}"/><path d="M6 6L7.5 7.5L9 6z" fill="${GREEN}"/><path d="M6 9L7.5 7.5L9 9z" fill="${BLUE}"/><path d="M6 6L9 9M9 6L6 9" stroke="#fbf7ec" stroke-width=".07"/>`;
   return ldBackText = s;
 }
 function ldBoard(g, can) {
